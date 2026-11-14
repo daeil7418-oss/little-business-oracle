@@ -6,7 +6,7 @@ export type Sale = {
   cost: number | null;
   transactions: number;
   cancelled: boolean;
-  category?: string;
+  category?: string | undefined;
 };
 export const demoSales: Sale[] = Array.from({ length: 14 }, (_, i) => ({
   date: `2026-11-${String(i + 1).padStart(2, "0")}`,
