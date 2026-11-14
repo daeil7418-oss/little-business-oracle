@@ -23,7 +23,9 @@ describe("Business calculations", () => {
     expect(sales[0]?.cost).toBeNull();
   });
   it("keeps explicit sales cost ahead of inventory cost", () => {
-    expect(linkInventoryCosts([{ ...sales[0], cost: 5000 } as typeof sales[number]], stock)[0]?.cost).toBe(5000);
+    const base = sales[0];
+    if (!base) throw new Error("Missing test sale");
+    expect(linkInventoryCosts([{ ...base, cost: 5000 }], stock)[0]?.cost).toBe(5000);
   });
   it("does not match future, unlike-unit or unlike-category inventory", () => {
     expect(linkInventoryCosts(sales, stock.map((r) => ({ ...r, unit: "kg" })))[0]?.cost).toBeNull();
