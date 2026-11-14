@@ -36,3 +36,5 @@ use the editor.
 - Aggregate categories and calendar trends through pure calculation helpers; use latest inventory snapshots and never combine unlike quantity units.
 - Derive missing sales costs from the latest inventory cost on or before each sale, matching product, category and unit; preserve explicit costs and unknown margins to avoid inventing historical profit.
 - Use AI Elements for the consultation UI and a caller-verified streaming server route; save completed answers separately so failed saves can retry without regenerating inference.
+
+- Keep email login, signup, and password recovery requests on the public /auth page using the shared member form; keep password updates on /reset-password so recovery links remain usable.
