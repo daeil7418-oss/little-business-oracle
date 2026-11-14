@@ -57,6 +57,10 @@ import {
 import { askAssistant } from "@/lib/assistant.functions";
 import deskImage from "@/assets/business-desk.jpg";
 import { useBusinessState } from "@/components/business-state";
+import { MemberAuth } from './member-auth';
+import { OperationsAnalysis } from './operations-analysis';
+import { ConsultationChat, ConsultationHistory } from './consultation-chat';
+import { normalizeInventory, latestInventory, type InventoryRow } from '@/lib/business';
 
 type View = "dashboard" | "sales" | "inventory" | "profit" | "operations" | "assistant" | "startup";
 const nav = [
@@ -68,11 +72,6 @@ const nav = [
   { view: "assistant", path: "/assistant", label: "AI 경영비서", icon: Sparkles },
   { view: "startup", path: "/startup", label: "창업 준비", icon: Rocket },
 ] as const;
-const inventory = [
-  { name: "원두 (블렌드)", stock: 2.4, unit: "kg", daily: 0.9, lead: 3, safety: 2, incoming: 0 },
-  { name: "우유", stock: 8, unit: "개", daily: 4, lead: 3, safety: 4, incoming: 0 },
-  { name: "크루아상", stock: 12, unit: "개", daily: 8, lead: 2, safety: 8, incoming: 0 },
-];
 function Modal({
   title,
   onClose,
@@ -103,25 +102,19 @@ function Modal({
   );
 }
 export function BusinessApp({ view = "dashboard" }: { view?: View }) {
-  const { sales, setSales, demo, setDemo, tasks, setTasks, confirmedOrders, setConfirmedOrders } =
-    useBusinessState();
-  const [period, setPeriod] = useState("14");
-  const [granularity, setGranularity] = useState("일별");
+  const { sales, demo, tasks, setTasks, confirmedOrders, setConfirmedOrders, user, loading, storageError, savedFileName, saveUpload, saveInventory, inventoryRows, retryLoad, showDemo, showSaved, period, setPeriod, grouping: granularity, setGrouping: setGranularity } = useBusinessState();
+  const inventory = latestInventory(inventoryRows);
+  const [uploadType, setUploadType] = useState<'sales'|'inventory'>('sales');
   const [mobile, setMobile] = useState(false);
   const [modal, setModal] = useState<string | null>(null);
   const [importError, setImportError] = useState("");
   const [fileName, setFileName] = useState("");
   const [importing, setImporting] = useState(false);
   const [newTask, setNewTask] = useState("");
-  const [order, setOrder] = useState<(typeof inventory)[number] | null>(null);
-  const [question, setQuestion] = useState("");
-  const [messages, setMessages] = useState<{ role: "user" | "assistant"; text: string }[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [chatError, setChatError] = useState("");
-  const ask = useServerFn(askAssistant);
+  const [order, setOrder] = useState<InventoryRow | null>(null);
   const dates = [...new Set(sales.map((s) => s.date))].sort();
   const lastDate = dates.at(-1) ?? "2026-11-14";
-  const days = Number(period);
+  const days = period === "all" ? 36500 : Number(period);
   const end = new Date(`${lastDate}T12:00:00`);
   const begin = new Date(end);
   begin.setDate(end.getDate() - days + 1);
@@ -154,6 +147,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
       .forEach((s) => {
         let key = s.date;
         if (granularity === "월별") key = s.date.slice(0, 7);
+        if (granularity === "분기별") key = `${s.date.slice(0,4)}-Q${Math.ceil(Number(s.date.slice(5,7))/3)}`;
         if (granularity === "주별") {
           const d = new Date(`${s.date}T12:00:00`);
           d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
@@ -163,7 +157,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
       });
     return [...map]
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([date, amount]) => ({ date: date.slice(5).replace("-", "/"), amount }));
+      .map(([date, amount]) => ({ date: granularity === "분기별" || granularity === "월별" ? date : date.slice(5).replace("-", "/"), amount }));
   }, [selected, granularity]);
   const products = useMemo(() => {
     const map = new Map<
@@ -187,31 +181,12 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
     period: days,
     metrics: m,
     products,
-    inventory: demo ? inventory : "재고 데이터 없음",
+    inventory: inventory.length ? inventory : "재고 데이터 없음",
   });
-  async function consult(text: string) {
-    if (busy || !text.trim()) return;
-    setBusy(true);
-    setChatError("");
-    const history = messages.slice(-8);
-    setMessages((v) => [...v, { role: "user", text }]);
-    setQuestion("");
-    try {
-      const response = await ask({ data: { question: text, summary, history } });
-      if (response.error) {
-        setChatError(response.text);
-        setQuestion(text);
-      } else setMessages((v) => [...v, { role: "assistant", text: response.text }]);
-    } catch {
-      setChatError("상담에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.");
-      setQuestion(text);
-    } finally {
-      setBusy(false);
-    }
-  }
   async function importFile(file: File) {
     setImportError("");
     setImporting(true);
+    setFileName("");
     try {
       let rows: Record<string, unknown>[];
       if (file.name.toLowerCase().endsWith(".csv")) {
@@ -236,9 +211,9 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
         });
       }
       if (!rows.length) throw new Error("파일에 데이터가 없습니다.");
-      const valid = normalizeRows(rows);
-      setSales(valid);
-      setDemo(false);
+      if (!user) throw new Error('저장하려면 먼저 로그인해 주세요.');
+      if (uploadType === 'inventory') await saveInventory(file.name, normalizeInventory(rows));
+      else await saveUpload(file.name, normalizeRows(rows));
       setFileName(file.name);
     } catch (e) {
       setImportError(e instanceof Error ? e.message : "파일을 읽지 못했습니다.");
@@ -270,7 +245,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
           <p className="panel-subtitle">선택 기간의 매출 흐름을 확인해 보세요</p>
         </div>
         <div className="segmented">
-          {["일별", "주별", "월별"].map((g) => (
+          {["일별", "주별", "월별", "분기별"].map((g) => (
             <Button
               key={g}
               variant="ghost"
@@ -386,7 +361,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
     <section className="panel">
       <div className="panel-header">
         <h2>
-          재고 주의 알림 <span className="badge warning">{demo ? 3 : 0}</span>
+          재고 주의 알림 <span className="badge warning">{inventory.filter(p=>p.daily>0 && p.stock/p.daily<=3).length}</span>
         </h2>
         <Button variant="ghost" size="sm" asChild>
           <Link to="/inventory">
@@ -394,7 +369,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
           </Link>
         </Button>
       </div>
-      {demo ? (
+      {inventory.length ? (
         inventory.map((p) => (
           <div className="stock-row" key={p.name}>
             <div>
@@ -559,10 +534,13 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
             >
               <Bell size={18} />
             </Button>
-            <span className="avatar">사</span>
+            <Button variant="outline" size="sm" onClick={()=>setModal('auth')}>{user?'내 계정':'로그인'}</Button>
           </div>
         </header>
         <main className="content">
+          {loading && <div className="storage-banner" role="status">저장된 경영 데이터를 불러오고 있습니다…</div>}
+          {storageError && <div className="storage-banner" role="alert">{storageError}<Button variant="link" onClick={retryLoad}>다시 불러오기</Button></div>}
+          {!loading && user && !sales.length && <div className="storage-banner">저장된 매출이 없습니다. 매출 파일을 업로드해 주세요.</div>}
           <div className="page-heading">
             <div>
               <h1>{title}</h1>
@@ -599,93 +577,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
             </div>
           </div>
           {["assistant", "startup"].includes(view) ? (
-            <div className="chat-layout">
-              <div className="chat-intro">
-                <span className="brand-icon">
-                  <Sparkles size={25} />
-                </span>
-                <h2>
-                  {view === "startup"
-                    ? "사장님의 첫 시작을 응원해요."
-                    : "사장님, 오늘은 무엇이 궁금하세요?"}
-                </h2>
-                <p>
-                  {view === "startup"
-                    ? "아이디어부터 사업계획까지, 함께 차근차근 준비해요."
-                    : "매출부터 재고, 고객 응대까지 함께 고민할게요."}
-                </p>
-              </div>
-              <div className="prompt-grid">
-                {(view === "startup"
-                  ? [
-                      "카페 창업을 준비하는데 무엇부터 시작해야 할까요?",
-                      "초기 창업 비용을 정리하는 방법을 알려주세요.",
-                      "사업계획서에 어떤 내용이 필요한가요?",
-                      "창업 전 확인해야 할 체크리스트를 만들어주세요.",
-                    ]
-                  : [
-                      "우리 가게 매출을 분석해 주세요.",
-                      "재고가 부족한 상품은 어떻게 발주할까요?",
-                      "상품별 수익성을 높일 방법이 궁금해요.",
-                      "고객 문의 답변 초안을 작성해 주세요.",
-                    ]
-                ).map((t) => (
-                  <Button key={t} variant="outline" onClick={() => consult(t)} disabled={busy}>
-                    <Sparkles className="text-primary" />
-                    {t}
-                    <ArrowUpRight className="ml-auto" />
-                  </Button>
-                ))}
-              </div>
-              {messages.map((msg, i) => (
-                <div className={`chat-message ${msg.role}`} key={i}>
-                  <strong>{msg.role === "user" ? "사장님" : "AI 경영비서"}</strong>
-                  {msg.text}
-                </div>
-              ))}
-              {busy && (
-                <div className="chat-message flex items-center gap-2">
-                  <LoaderCircle className="animate-spin" size={16} />
-                  경영비서가 답변을 준비하고 있어요…
-                </div>
-              )}
-              {chatError && (
-                <p className="form-error" role="alert">
-                  {chatError}
-                </p>
-              )}
-              <form
-                className="chat-form"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  consult(question);
-                }}
-              >
-                <textarea
-                  aria-label="경영비서에게 질문"
-                  placeholder={
-                    view === "startup"
-                      ? "어떤 사업을 준비하고 계신가요?"
-                      : "사장님의 고민을 편하게 말씀해 주세요."
-                  }
-                  value={question}
-                  onChange={(e) => setQuestion(e.target.value)}
-                  maxLength={2000}
-                />
-                <Button
-                  size="icon"
-                  aria-label="질문 보내기"
-                  type="submit"
-                  disabled={busy || !question.trim()}
-                >
-                  {busy ? <LoaderCircle className="animate-spin" /> : <Send />}
-                </Button>
-              </form>
-              <p className="chat-disclaimer">
-                개인정보를 입력하지 마세요. AI의 제안은 참고 자료이며 중요한 결정은 사장님이 확인해
-                주세요.
-              </p>
-            </div>
+            <ConsultationChat topic={view==='startup'?'startup':'business'} summary={summary} onLogin={()=>setModal('auth')}/>
           ) : (
             <>
               {view === "dashboard" && (
@@ -731,6 +623,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
                   <option value="7">최근 7일</option>
                   <option value="14">최근 14일</option>
                   <option value="30">최근 30일</option>
+                  <option value="all">전체 기간</option>
                 </select>
               </div>
               <div className="kpi-grid">
@@ -799,13 +692,13 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
                     <Package />
                   </div>
                   <div className="kpi-value">
-                    {demo ? 3 : "—"}
+                    {inventory.length ? inventory.filter(p=>p.daily>0&&p.stock/p.daily<=3).length : "—"}
                     <small>개</small>
                   </div>
                   <div className="kpi-note">
                     <b className="warning">
                       <TriangleAlert size={12} />
-                      {demo ? "품절 위험 2개" : "재고 데이터 없음"}
+                      {demo ? `품절 위험 ${inventory.filter(p=>p.daily>0&&p.stock/p.daily<=2).length}개` : "재고 데이터 없음"}
                     </b>
                     {demo ? "발주 확인이 필요해요" : ""}
                   </div>
@@ -885,6 +778,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
                     {stockPanel}
                   </div>
                   {checklist}
+                  <ConsultationHistory />
                 </>
               )}
               {view === "sales" && (
@@ -944,11 +838,11 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
                       <div>
                         <h2>재고 현황 및 발주 추천</h2>
                         <p className="panel-subtitle">
-                          {demo ? "가상 카페의 재고 데이터 · 추천 신뢰도 낮음" : "재고 데이터 없음"}
+                          {demo ? "가상 카페의 재고 데이터 · 추천 신뢰도 낮음" : inventory.length ? "저장된 재고 기준 · 예상치는 검토가 필요합니다" : "재고 데이터 없음"}
                         </p>
                       </div>
                     </div>
-                    {demo ? (
+                    {inventory.length ? (
                       <div className="table-scroll">
                         <table className="product-table">
                           <thead>
@@ -1009,6 +903,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
               )}
               {view === "operations" && (
                 <>
+                  <OperationsAnalysis />
                   {checklist}
                   <div className="lower-grid">
                     <section className="panel">
@@ -1038,7 +933,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
               <ShieldCheck size={12} />
               {demo
                 ? "이 화면의 매출·상품·재고는 가상 시연 데이터입니다."
-                : "업로드 데이터는 현재 화면에서만 분석됩니다. 새로고침하면 초기화됩니다."}
+                : "매출·재고와 상담 기록은 내 계정에 저장됩니다."}
             </span>
             <span>사장님 AI · 작은 사업의 든든한 파트너</span>
           </footer>
@@ -1052,8 +947,11 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
           </Button>
         )}
       </div>
+      {modal === 'auth' && <Modal title={user?'내 계정':'회원 로그인'} onClose={()=>setModal(null)}><MemberAuth/></Modal>}
       {modal === "upload" && (
         <Modal title="경영 데이터 업로드" onClose={() => setModal(null)}>
+          {!user && <div className="storage-banner">내 데이터를 저장하려면 로그인해 주세요.<Button onClick={()=>setModal('auth')}>로그인 / 회원가입</Button></div>}
+          <div className="segmented mb-4">{(['sales','inventory'] as const).map(type=><Button key={type} variant="ghost" className={uploadType===type?'selected':''} onClick={()=>{setUploadType(type);setFileName('');setImportError('');}}>{type==='sales'?'매출 데이터':'재고 데이터'}</Button>)}</div>
           <label className="upload-zone">
             <Upload size={28} />
             <p>{importing ? "데이터를 읽고 있어요…" : "엑셀·CSV 파일을 선택해 주세요"}</p>
@@ -1063,7 +961,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
               type="file"
               className="hidden"
               accept=".csv,.xlsx,.xls"
-              disabled={importing}
+              disabled={importing || !user}
               onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (f) importFile(f);
@@ -1071,15 +969,15 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
             />
           </label>
           <div className="format-note">
-            필수 항목: <code>날짜</code>, <code>매출</code>
+            {uploadType==='sales' ? <>필수 항목: <code>날짜</code>, <code>매출</code></> : <>필수 항목: <code>기준일</code>, <code>상품명</code>, <code>현재재고</code></>}
             <br />
-            선택 항목: 상품명, 수량, 거래건수, 매출원가, 상태
+            선택 항목: 카테고리, 상품명, 수량, 거래건수, 매출원가, 상태 (재고: 단위, 일평균판매, 입고소요일, 안전재고, 입고예정)
             <br />
             날짜 형식: YYYY-MM-DD · 상태가 취소·환불이면 합계에서 제외
             <br />
             개인정보가 포함된 열은 업로드 전에 삭제해 주세요.
             <br />
-            분석 데이터는 새로고침하면 초기화됩니다.
+            로그인 계정에 저장되며 새로고침 후에도 복원됩니다.
           </div>
           {importError && (
             <p role="alert" className="form-error">
@@ -1089,7 +987,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
           {fileName && !importError && (
             <p className="form-success">
               <Check size={14} className="inline mr-1" />
-              {fileName} · {sales.length}개 내역 분석 완료
+              {fileName} · 저장 완료
             </p>
           )}
           <div className="flex justify-between gap-2">
@@ -1097,8 +995,8 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
               variant="outline"
               onClick={() =>
                 download(
-                  "날짜,상품명,수량,매출,거래건수,매출원가,상태\n2026-11-14,아메리카노,10,45000,8,15000,완료\n2026-11-14,카페라떼,5,25000,4,10000,완료",
-                  "매출_양식.csv",
+                  uploadType==='sales' ? "날짜,카테고리,상품명,수량,매출,거래건수,매출원가,상태\n2026-11-14,음료,아메리카노,10,45000,8,15000,완료" : "기준일,카테고리,상품명,현재재고,단위,일평균판매,입고소요일,안전재고,입고예정\n2026-11-14,음료,우유,8,개,4,3,4,0",
+                  uploadType==='sales' ? "매출_양식.csv" : "재고_양식.csv",
                 )
               }
             >
@@ -1164,7 +1062,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
               {order.unit}
             </p>
             <p className="text-muted-foreground text-xs">
-              가상 데이터 기반 예측이며 신뢰도가 낮습니다. 확인은 검토 상태만 변경하며 공급업체에
+              데이터 기반 예측이며 검토가 필요합니다. 확인은 검토 상태만 변경하며 공급업체에
               실제 주문하지 않습니다.
             </p>
           </div>
@@ -1207,7 +1105,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
             <p>2. 매출원가가 있으면 상품 수익성을 계산합니다.</p>
             <p>3. AI 경영비서에게 운영·창업 고민을 물어보세요.</p>
             <p className="text-muted-foreground text-xs">
-              업로드·체크리스트·발주 확인은 현재 화면에만 유지됩니다. 중요한 결정은 AI 답변과 원본
+              매출·재고·상담은 계정별로 저장됩니다. 체크리스트·발주 확인은 현재 화면에만 유지됩니다. 중요한 결정은 AI 답변과 원본
               자료를 함께 검토해 주세요.
             </p>
           </div>
@@ -1228,14 +1126,14 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
             <Button
               variant="outline"
               onClick={() => {
-                setSales(demoSales);
-                setDemo(true);
+                showDemo();
                 setFileName("");
                 setModal(null);
               }}
             >
               샘플 데이터로 돌아가기
             </Button>
+            {savedFileName && <Button variant="outline" onClick={()=>{showSaved();setModal(null);}}>저장된 분석 보기</Button>}
           </div>
         </Modal>
       )}
