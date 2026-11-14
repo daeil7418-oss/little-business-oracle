@@ -3,11 +3,11 @@
 - [x] Add Excel/CSV import and tested business calculations.
 - [x] Connect AI business/startup consultation.
 - [x] Verify desktop, mobile, import, and consultation.
-- [ ] Persist uploaded sales privately per signed-in account.
-- [ ] Restore latest saved analysis after refresh with login and error states.
-- [ ] Verify authenticated upload, refresh, and ownership isolation.
-- [ ] Add category comparisons for revenue, inventory, costs, and gross margin.
-- [ ] Add monthly and quarterly sales/inventory trend charts.
-- [ ] Save AI startup consultations and show readable dashboard history.
-- [ ] Store inventory privately per member and test cross-account isolation.
-- [ ] Add morning AI email briefing; requires a verified sender domain and recipient/time preferences.
+- [x] Persist uploaded sales privately per signed-in account.
+- [x] Restore latest saved analysis after refresh with login and error states.
+- [x] Verify authenticated upload, refresh, and ownership isolation.
+- [x] Add category comparisons for revenue, inventory, costs, and gross margin.
+- [x] Add monthly and quarterly sales/inventory trend charts.
+- [x] Save AI startup consultations and show readable dashboard history.
+- [x] Store inventory privately per member and test cross-account isolation.
+- Morning AI email briefing deferred at user request; no sending or schedule configured.
