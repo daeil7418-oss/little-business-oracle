@@ -7,7 +7,7 @@ export type Sale = {
   transactions: number;
   cancelled: boolean;
   category?: string | undefined;
-  unit?: string;
+  unit?: string | undefined;
 };
 export const demoSales: Sale[] = Array.from({ length: 14 }, (_, i) => ({
   date: `2026-11-${String(i + 1).padStart(2, "0")}`,
@@ -100,7 +100,7 @@ export type InventoryRow = {
   lead: number;
   safety: number;
   incoming: number;
-  unitCost?: number | null;
+  unitCost?: number | null | undefined;
 };
 export function normalizeInventory(rows: Record<string, unknown>[]): InventoryRow[] {
   return rows.map((r, i) => {
