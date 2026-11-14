@@ -32,4 +32,4 @@ use the editor.
 - Keep business calculations in a browser-safe pure module with concrete tests so financial labels reflect available data.
 - Use leaf routes for each business workspace view and a shared presentation shell to keep navigation and design consistent.
 - Keep AI inference in a validated server function, importing the Gateway SDK inside its handler so credentials never enter browser code.
-- Analyze uploaded spreadsheets in browser memory without persisting originals; clearly label demo data and session-only state.
+- Share browser-memory analysis and checklist state through a root provider across leaf routes without persisting originals; clearly label demo data and session-only state.
