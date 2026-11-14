@@ -1,0 +1,15 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { BusinessApp } from "@/components/business-app";
+export const Route = createFileRoute("/sales")({
+  head: () => ({
+    meta: [
+      { title: "사장님 AI | 매출·상품 분석" },
+      { name: "description", content: "기간별 매출과 상품 판매량을 확인하세요." },
+      { property: "og:title", content: "사장님 AI | 매출·상품 분석" },
+      { property: "og:description", content: "기간별 매출과 상품 판매량을 확인하세요." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: () => <BusinessApp view="sales" />,
+});

@@ -1,0 +1,1244 @@
+import { useState, useMemo } from "react";
+import { Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import {
+  ArrowUpRight,
+  ArrowDownToLine,
+  ArrowRight,
+  Bell,
+  CalendarDays,
+  ChartNoAxesCombined,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  CircleHelp,
+  ClipboardList,
+  Coffee,
+  CreditCard,
+  FileSpreadsheet,
+  Home,
+  Leaf,
+  Menu,
+  MessageSquare,
+  Package,
+  Plus,
+  Send,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+  Store,
+  TrendingUp,
+  TriangleAlert,
+  Upload,
+  Wallet,
+  X,
+  LoaderCircle,
+  Rocket,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  demoSales,
+  metrics,
+  won,
+  depletion,
+  recommendedOrder,
+  normalizeRows,
+  type Sale,
+} from "@/lib/business";
+import { askAssistant } from "@/lib/assistant.functions";
+import deskImage from "@/assets/business-desk.jpg";
+import { useBusinessState } from "@/components/business-state";
+
+type View = "dashboard" | "sales" | "inventory" | "profit" | "operations" | "assistant" | "startup";
+const nav = [
+  { view: "dashboard", path: "/", label: "경영 대시보드", icon: ChartNoAxesCombined },
+  { view: "sales", path: "/sales", label: "매출·상품 분석", icon: TrendingUp },
+  { view: "inventory", path: "/inventory", label: "재고·발주 관리", icon: Package },
+  { view: "profit", path: "/profit", label: "수익성 분석", icon: Wallet },
+  { view: "operations", path: "/operations", label: "고객·운영 관리", icon: ClipboardList },
+  { view: "assistant", path: "/assistant", label: "AI 경영비서", icon: Sparkles },
+  { view: "startup", path: "/startup", label: "창업 준비", icon: Rocket },
+] as const;
+const inventory = [
+  { name: "원두 (블렌드)", stock: 2.4, unit: "kg", daily: 0.9, lead: 3, safety: 2, incoming: 0 },
+  { name: "우유", stock: 8, unit: "개", daily: 4, lead: 3, safety: 4, incoming: 0 },
+  { name: "크루아상", stock: 12, unit: "개", daily: 8, lead: 2, safety: 8, incoming: 0 },
+];
+function Modal({
+  title,
+  onClose,
+  children,
+}: {
+  title: string;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <section
+        className="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="modal-heading">
+          <h2>{title}</h2>
+          <Button variant="ghost" size="icon" aria-label="닫기" onClick={onClose}>
+            <X />
+          </Button>
+        </div>
+        {children}
+      </section>
+    </div>
+  );
+}
+export function BusinessApp({ view = "dashboard" }: { view?: View }) {
+  const { sales, setSales, demo, setDemo, tasks, setTasks, confirmedOrders, setConfirmedOrders } =
+    useBusinessState();
+  const [period, setPeriod] = useState("14");
+  const [granularity, setGranularity] = useState("일별");
+  const [mobile, setMobile] = useState(false);
+  const [modal, setModal] = useState<string | null>(null);
+  const [importError, setImportError] = useState("");
+  const [fileName, setFileName] = useState("");
+  const [importing, setImporting] = useState(false);
+  const [newTask, setNewTask] = useState("");
+  const [order, setOrder] = useState<(typeof inventory)[number] | null>(null);
+  const [question, setQuestion] = useState("");
+  const [messages, setMessages] = useState<{ role: "user" | "assistant"; text: string }[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [chatError, setChatError] = useState("");
+  const ask = useServerFn(askAssistant);
+  const dates = [...new Set(sales.map((s) => s.date))].sort();
+  const lastDate = dates.at(-1) ?? "2026-11-14";
+  const days = Number(period);
+  const end = new Date(`${lastDate}T12:00:00`);
+  const begin = new Date(end);
+  begin.setDate(end.getDate() - days + 1);
+  const selected = useMemo(
+    () =>
+      sales.filter(
+        (s) => new Date(`${s.date}T12:00:00`) >= begin && new Date(`${s.date}T12:00:00`) <= end,
+      ),
+    [sales, period, lastDate],
+  );
+  const m = metrics(selected);
+  const previousEnd = new Date(begin);
+  previousEnd.setDate(previousEnd.getDate() - 1);
+  const previousBegin = new Date(previousEnd);
+  previousBegin.setDate(previousEnd.getDate() - days + 1);
+  const previous = metrics(
+    sales.filter(
+      (s) =>
+        new Date(`${s.date}T12:00:00`) >= previousBegin &&
+        new Date(`${s.date}T12:00:00`) <= previousEnd,
+    ),
+  );
+  const growth = previous.revenue
+    ? ((m.revenue - previous.revenue) / previous.revenue) * 100
+    : null;
+  const chart = useMemo(() => {
+    const map = new Map<string, number>();
+    selected
+      .filter((s) => !s.cancelled)
+      .forEach((s) => {
+        let key = s.date;
+        if (granularity === "월별") key = s.date.slice(0, 7);
+        if (granularity === "주별") {
+          const d = new Date(`${s.date}T12:00:00`);
+          d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+          key = d.toISOString().slice(0, 10);
+        }
+        map.set(key, (map.get(key) ?? 0) + s.amount);
+      });
+    return [...map]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([date, amount]) => ({ date: date.slice(5).replace("-", "/"), amount }));
+  }, [selected, granularity]);
+  const products = useMemo(() => {
+    const map = new Map<
+      string,
+      { name: string; quantity: number; amount: number; cost: number | null }
+    >();
+    selected
+      .filter((s) => !s.cancelled)
+      .forEach((s) => {
+        const p = map.get(s.product) ?? { name: s.product, quantity: 0, amount: 0, cost: 0 };
+        p.quantity += s.quantity;
+        p.amount += s.amount;
+        p.cost = p.cost !== null && s.cost !== null ? p.cost + s.cost : null;
+        map.set(s.product, p);
+      });
+    return [...map.values()].sort((a, b) => b.amount - a.amount);
+  }, [selected]);
+  const title = nav.find((n) => n.view === view)?.label ?? "경영 대시보드";
+  const summary = JSON.stringify({
+    dataType: demo ? "가상 카페 시연 데이터" : "업로드한 매출 데이터",
+    period: days,
+    metrics: m,
+    products,
+    inventory: demo ? inventory : "재고 데이터 없음",
+  });
+  async function consult(text: string) {
+    if (busy || !text.trim()) return;
+    setBusy(true);
+    setChatError("");
+    const history = messages.slice(-8);
+    setMessages((v) => [...v, { role: "user", text }]);
+    setQuestion("");
+    try {
+      const response = await ask({ data: { question: text, summary, history } });
+      if (response.error) {
+        setChatError(response.text);
+        setQuestion(text);
+      } else setMessages((v) => [...v, { role: "assistant", text: response.text }]);
+    } catch {
+      setChatError("상담에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      setQuestion(text);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function importFile(file: File) {
+    setImportError("");
+    setImporting(true);
+    try {
+      let rows: Record<string, unknown>[];
+      if (file.name.toLowerCase().endsWith(".csv")) {
+        const Papa = await import("papaparse");
+        const result = Papa.default.parse<Record<string, unknown>>(await file.text(), {
+          header: true,
+          skipEmptyLines: true,
+          transformHeader: (h) => h.trim().replace(/^\uFEFF/, ""),
+        });
+        if (result.errors.length) throw new Error("CSV 형식을 확인해 주세요.");
+        rows = result.data;
+      } else {
+        const XLSX = await import("xlsx");
+        const workbook = XLSX.read(await file.arrayBuffer(), { type: "array", cellDates: true });
+        const sheetName = workbook.SheetNames[0];
+        if (!sheetName) throw new Error("시트가 없습니다.");
+        const sheet = workbook.Sheets[sheetName];
+        if (!sheet) throw new Error("시트를 읽지 못했습니다.");
+        rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, {
+          raw: false,
+          dateNF: "yyyy-mm-dd",
+        });
+      }
+      if (!rows.length) throw new Error("파일에 데이터가 없습니다.");
+      const valid = normalizeRows(rows);
+      setSales(valid);
+      setDemo(false);
+      setFileName(file.name);
+    } catch (e) {
+      setImportError(e instanceof Error ? e.message : "파일을 읽지 못했습니다.");
+    } finally {
+      setImporting(false);
+    }
+  }
+  function download(text: string, name: string) {
+    const url = URL.createObjectURL(
+      new Blob(["\uFEFF" + text], { type: "text/csv;charset=utf-8;" }),
+    );
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+  function exportReport() {
+    download(
+      `지표,값\n데이터,${demo ? "가상 시연 데이터" : "업로드 데이터"}\n총매출,${m.revenue}\n거래 건수,${m.transactions}\n평균 객단가,${Math.round(m.average)}\n매출총이익,${m.grossProfit ?? "데이터 없음"}\n매출총이익률,${m.margin ?? "데이터 없음"}\n\n상품명,판매량,매출\n${products.map((p) => `${JSON.stringify(p.name)},${p.quantity},${p.amount}`).join("\n")}`,
+      "경영_리포트.csv",
+    );
+  }
+  const salesChart = (
+    <section className="panel chart-panel">
+      <div className="panel-header">
+        <div>
+          <h2>매출 추이</h2>
+          <p className="panel-subtitle">선택 기간의 매출 흐름을 확인해 보세요</p>
+        </div>
+        <div className="segmented">
+          {["일별", "주별", "월별"].map((g) => (
+            <Button
+              key={g}
+              variant="ghost"
+              className={granularity === g ? "selected" : ""}
+              onClick={() => setGranularity(g)}
+            >
+              {g}
+            </Button>
+          ))}
+        </div>
+      </div>
+      <div className="chart-legend">
+        <span>
+          <i className="legend-dot" />
+          선택 기간
+        </span>
+        <span>단위: 원</span>
+      </div>
+      <div className="chart-container">
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={chart} margin={{ top: 8, right: 13, left: 4, bottom: 5 }}>
+            <defs>
+              <linearGradient id="salesFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="var(--chart-fill)" stopOpacity={0.9} />
+                <stop offset="100%" stopColor="var(--chart-fill)" stopOpacity={0.15} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid stroke="var(--border)" strokeDasharray="3 4" vertical={false} />
+            <XAxis
+              dataKey="date"
+              axisLine={false}
+              tickLine={false}
+              tick={{ fontSize: 10, fill: "var(--muted-foreground)" }}
+              minTickGap={22}
+              dy={8}
+            />
+            <YAxis
+              axisLine={false}
+              tickLine={false}
+              tick={{ fontSize: 9, fill: "var(--muted-foreground)" }}
+              tickFormatter={(v) => `${v / 10000}만`}
+              width={51}
+            />
+            <Tooltip
+              formatter={(v: number) => [`${won(v)}원`, "매출"]}
+              contentStyle={{
+                background: "var(--card)",
+                border: "1px solid var(--border)",
+                borderRadius: 6,
+                fontSize: 12,
+              }}
+            />
+            <Area
+              type="monotone"
+              dataKey="amount"
+              stroke="var(--primary)"
+              strokeWidth={2.5}
+              fill="url(#salesFill)"
+              activeDot={{ r: 5 }}
+              isAnimationActive={false}
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+    </section>
+  );
+  const productTable = (
+    <section className="panel">
+      <div className="panel-header">
+        <div>
+          <h2>인기 상품 TOP 5</h2>
+          <p className="panel-subtitle">매출 기준으로 가장 많이 판매된 상품이에요</p>
+        </div>
+        <Button variant="ghost" size="sm" asChild>
+          <Link to="/sales">
+            전체 보기 <ChevronRight />
+          </Link>
+        </Button>
+      </div>
+      <div className="table-scroll">
+        <table className="product-table">
+          <thead>
+            <tr>
+              <th>상품명</th>
+              <th>판매 수량</th>
+              <th>매출액</th>
+              <th>매출 비중</th>
+            </tr>
+          </thead>
+          <tbody>
+            {products.slice(0, 5).map((p, i) => (
+              <tr key={p.name}>
+                <td>
+                  <span className="rank">{i + 1}</span>
+                  <span className="product-name">
+                    <span className="product-icon">
+                      {p.name.includes("크루") ? <ShoppingBag size={15} /> : <Coffee size={15} />}
+                    </span>
+                    {p.name}
+                  </span>
+                </td>
+                <td>{won(p.quantity)}개</td>
+                <td>{won(p.amount)}원</td>
+                <td>{m.revenue ? ((p.amount / m.revenue) * 100).toFixed(1) : 0}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+  const stockPanel = (
+    <section className="panel">
+      <div className="panel-header">
+        <h2>
+          재고 주의 알림 <span className="badge warning">{demo ? 3 : 0}</span>
+        </h2>
+        <Button variant="ghost" size="sm" asChild>
+          <Link to="/inventory">
+            전체 보기 <ChevronRight />
+          </Link>
+        </Button>
+      </div>
+      {demo ? (
+        inventory.map((p) => (
+          <div className="stock-row" key={p.name}>
+            <div>
+              <p>{p.name}</p>
+              <small>
+                현재 {p.stock}
+                {p.unit} · 약 {depletion(p.stock, p.daily)?.toFixed(1)}일 후 소진
+              </small>
+            </div>
+            <span className="badge warning">
+              {p.stock / p.daily <= 2 ? "품절 위험" : "재고 부족"}
+            </span>
+          </div>
+        ))
+      ) : (
+        <div className="empty-state">재고 데이터 없음</div>
+      )}
+      <div className="stock-bottom">
+        <TriangleAlert size={12} />
+        {demo
+          ? "입고 소요 기간을 고려해 발주를 확인해 주세요."
+          : "재고 파일을 연결하면 위험 품목을 확인할 수 있어요."}
+      </div>
+    </section>
+  );
+  const checklist = (
+    <section className="panel checklist">
+      <div className="panel-header">
+        <h2>
+          {view === "startup" ? "창업 준비 체크리스트" : "오늘의 운영 체크리스트"}{" "}
+          <span className="badge neutral">
+            {tasks.filter((t) => t.done).length}/{tasks.length}
+          </span>
+        </h2>
+        <Button variant="ghost" size="sm" onClick={() => setModal("task")}>
+          <Plus />
+          업무 추가
+        </Button>
+      </div>
+      {tasks.map((t, i) => (
+        <label className={`checklist-row ${t.done ? "done" : ""}`} key={`${t.text}-${i}`}>
+          <input
+            type="checkbox"
+            checked={t.done}
+            onChange={() =>
+              setTasks((v) => v.map((item, j) => (j === i ? { ...item, done: !item.done } : item)))
+            }
+          />
+          <span>{t.text}</span>
+          <small>{i % 2 ? "매일" : "영업 전"}</small>
+        </label>
+      ))}
+    </section>
+  );
+  return (
+    <div className="app-shell">
+      <aside className={`sidebar ${mobile ? "open" : ""}`}>
+        <Link to="/" className="brand">
+          <span className="brand-icon">
+            <Leaf size={23} />
+          </span>
+          사장님
+          <span>
+            <small>AI</small>
+          </span>
+        </Link>
+        <div className="nav-label">내 사업 관리</div>
+        <nav>
+          {nav.slice(0, 5).map((n) => (
+            <Link
+              key={n.view}
+              to={n.path}
+              className={`nav-item ${view === n.view ? "active" : ""}`}
+              onClick={() => setMobile(false)}
+            >
+              <n.icon />
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="nav-label mt-5">사장님의 든든한 파트너</div>
+        <nav>
+          {nav.slice(5).map((n) => (
+            <Link
+              key={n.view}
+              to={n.path}
+              className={`nav-item ${view === n.view ? "active" : ""}`}
+              onClick={() => setMobile(false)}
+            >
+              <n.icon />
+              {n.label}
+              {n.view === "assistant" && <span className="badge">AI</span>}
+            </Link>
+          ))}
+        </nav>
+        <div className="sidebar-bottom">
+          <div className="sidebar-tip">
+            <div className="flex items-center gap-2">
+              <span className="text-primary">
+                <Sparkles size={16} />
+              </span>
+              <strong>혼자 고민하지 마세요</strong>
+            </div>
+            <p>
+              작은 질문부터 중요한 결정까지
+              <br />
+              AI 경영비서와 함께하세요.
+            </p>
+            <Button variant="outline" className="w-full text-xs" asChild>
+              <Link to="/assistant">
+                경영비서에게 물어보기 <ArrowUpRight />
+              </Link>
+            </Button>
+          </div>
+          <Button variant="ghost" className="nav-item" onClick={() => setModal("help")}>
+            <CircleHelp />
+            도움말
+          </Button>
+          <div className="account">
+            <div className="avatar">사</div>
+            <div>
+              <strong>우리 가게</strong>
+              <small>{demo ? "가상 카페 · 체험 공간" : "내 사업 · 분석 공간"}</small>
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="가게 정보"
+              onClick={() => setModal("store")}
+            >
+              <ChevronDown size={14} />
+            </Button>
+          </div>
+        </div>
+      </aside>
+      <div className="main-shell">
+        <header className="topbar">
+          <div className="breadcrumb">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="mobile-menu"
+              aria-label="메뉴 열기"
+              onClick={() => setMobile(!mobile)}
+            >
+              <Menu />
+            </Button>
+            <Home size={14} />
+            <ChevronRight size={12} />
+            <span>{title}</span>
+          </div>
+          <div className="top-actions">
+            <span className="demo-status">
+              <i className="demo-dot" />
+              {demo ? "샘플 데이터로 체험 중" : "업로드 데이터 분석 중"}
+            </span>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="알림"
+              onClick={() => setModal("notifications")}
+            >
+              <Bell size={18} />
+            </Button>
+            <span className="avatar">사</span>
+          </div>
+        </header>
+        <main className="content">
+          <div className="page-heading">
+            <div>
+              <h1>{title}</h1>
+              <p>
+                {view === "dashboard"
+                  ? "우리 가게의 흐름, 한눈에 확인하고 한발 앞서 준비하세요."
+                  : view === "assistant"
+                    ? "사장님의 고민에 데이터로 답하는 든든한 파트너"
+                    : view === "startup"
+                      ? "막막한 시작도, 하나씩 함께 준비해요."
+                      : "데이터를 바탕으로 더 나은 운영을 준비하세요."}
+              </p>
+            </div>
+            <div className="heading-actions">
+              {!["assistant", "startup"].includes(view) && (
+                <Button variant="outline" onClick={() => setModal("upload")}>
+                  <Upload size={14} />
+                  데이터 업로드
+                </Button>
+              )}
+              {view === "dashboard" ? (
+                <Button onClick={exportReport}>
+                  <ArrowDownToLine size={14} />
+                  리포트 다운로드
+                </Button>
+              ) : (
+                <Button variant="outline" asChild>
+                  <Link to="/assistant">
+                    <Sparkles />
+                    AI에게 물어보기
+                  </Link>
+                </Button>
+              )}
+            </div>
+          </div>
+          {["assistant", "startup"].includes(view) ? (
+            <div className="chat-layout">
+              <div className="chat-intro">
+                <span className="brand-icon">
+                  <Sparkles size={25} />
+                </span>
+                <h2>
+                  {view === "startup"
+                    ? "사장님의 첫 시작을 응원해요."
+                    : "사장님, 오늘은 무엇이 궁금하세요?"}
+                </h2>
+                <p>
+                  {view === "startup"
+                    ? "아이디어부터 사업계획까지, 함께 차근차근 준비해요."
+                    : "매출부터 재고, 고객 응대까지 함께 고민할게요."}
+                </p>
+              </div>
+              <div className="prompt-grid">
+                {(view === "startup"
+                  ? [
+                      "카페 창업을 준비하는데 무엇부터 시작해야 할까요?",
+                      "초기 창업 비용을 정리하는 방법을 알려주세요.",
+                      "사업계획서에 어떤 내용이 필요한가요?",
+                      "창업 전 확인해야 할 체크리스트를 만들어주세요.",
+                    ]
+                  : [
+                      "우리 가게 매출을 분석해 주세요.",
+                      "재고가 부족한 상품은 어떻게 발주할까요?",
+                      "상품별 수익성을 높일 방법이 궁금해요.",
+                      "고객 문의 답변 초안을 작성해 주세요.",
+                    ]
+                ).map((t) => (
+                  <Button key={t} variant="outline" onClick={() => consult(t)} disabled={busy}>
+                    <Sparkles className="text-primary" />
+                    {t}
+                    <ArrowUpRight className="ml-auto" />
+                  </Button>
+                ))}
+              </div>
+              {messages.map((msg, i) => (
+                <div className={`chat-message ${msg.role}`} key={i}>
+                  <strong>{msg.role === "user" ? "사장님" : "AI 경영비서"}</strong>
+                  {msg.text}
+                </div>
+              ))}
+              {busy && (
+                <div className="chat-message flex items-center gap-2">
+                  <LoaderCircle className="animate-spin" size={16} />
+                  경영비서가 답변을 준비하고 있어요…
+                </div>
+              )}
+              {chatError && (
+                <p className="form-error" role="alert">
+                  {chatError}
+                </p>
+              )}
+              <form
+                className="chat-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  consult(question);
+                }}
+              >
+                <textarea
+                  aria-label="경영비서에게 질문"
+                  placeholder={
+                    view === "startup"
+                      ? "어떤 사업을 준비하고 계신가요?"
+                      : "사장님의 고민을 편하게 말씀해 주세요."
+                  }
+                  value={question}
+                  onChange={(e) => setQuestion(e.target.value)}
+                  maxLength={2000}
+                />
+                <Button
+                  size="icon"
+                  aria-label="질문 보내기"
+                  type="submit"
+                  disabled={busy || !question.trim()}
+                >
+                  {busy ? <LoaderCircle className="animate-spin" /> : <Send />}
+                </Button>
+              </form>
+              <p className="chat-disclaimer">
+                개인정보를 입력하지 마세요. AI의 제안은 참고 자료이며 중요한 결정은 사장님이 확인해
+                주세요.
+              </p>
+            </div>
+          ) : (
+            <>
+              {view === "dashboard" && (
+                <section className="welcome">
+                  <img
+                    className="welcome-photo"
+                    src={deskImage}
+                    alt="초록색 커피잔과 업무 수첩"
+                    width={768}
+                    height={512}
+                  />
+                  <div className="welcome-copy">
+                    <div className="eyebrow">
+                      <Sparkles size={13} />
+                      사장님을 위한 오늘의 브리핑
+                    </div>
+                    <h2>가게의 하루를 살피는, 든든한 AI 경영비서</h2>
+                    <p>
+                      {demo
+                        ? "가상 카페의 매출 흐름과 재고를 살펴보고, 오늘의 운영을 준비해 보세요."
+                        : "새로 연결한 매출 데이터를 살펴보고, 다음 운영을 준비해 보세요."}
+                    </p>
+                    <Button variant="link" asChild>
+                      <Link to="/assistant">
+                        오늘의 경영 리포트 확인하기 <ArrowRight size={13} />
+                      </Link>
+                    </Button>
+                  </div>
+                </section>
+              )}
+              <div className="flex items-center justify-between mb-4 gap-3">
+                <div className="flex items-center gap-2 text-xs font-medium">
+                  <CalendarDays size={14} />
+                  {lastDate.slice(0, 4)}년 {lastDate.slice(5, 7)}월 경영 현황{" "}
+                  <span className="badge neutral">{demo ? "가상 데이터" : "업로드 데이터"}</span>
+                </div>
+                <select
+                  aria-label="분석 기간"
+                  className="border border-border rounded-md bg-card text-xs px-2 py-2"
+                  value={period}
+                  onChange={(e) => setPeriod(e.target.value)}
+                >
+                  <option value="7">최근 7일</option>
+                  <option value="14">최근 14일</option>
+                  <option value="30">최근 30일</option>
+                </select>
+              </div>
+              <div className="kpi-grid">
+                <section className="kpi">
+                  <div className="kpi-top">
+                    총매출
+                    <Wallet />
+                  </div>
+                  <div className="kpi-value">
+                    {won(m.revenue)}
+                    <small>원</small>
+                  </div>
+                  <div className="kpi-note">
+                    {growth !== null ? (
+                      <>
+                        <b>
+                          <ArrowUpRight size={12} />
+                          {growth >= 0 ? "+" : ""}
+                          {growth.toFixed(1)}%
+                        </b>
+                        이전 {days}일 대비
+                      </>
+                    ) : (
+                      <>
+                        <b>
+                          <TrendingUp size={12} />
+                          매출 합계
+                        </b>
+                        이전 기간 데이터 없음
+                      </>
+                    )}
+                  </div>
+                </section>
+                <section className="kpi">
+                  <div className="kpi-top">
+                    거래 건수
+                    <CreditCard />
+                  </div>
+                  <div className="kpi-value">
+                    {won(m.transactions)}
+                    <small>건</small>
+                  </div>
+                  <div className="kpi-note">
+                    <b>객단가 {won(m.average)}원</b>선택 기간 기준
+                  </div>
+                </section>
+                <section className="kpi">
+                  <div className="kpi-top">
+                    매출총이익
+                    <ChartNoAxesCombined />
+                  </div>
+                  <div className="kpi-value">
+                    {m.grossProfit === null ? "데이터 없음" : won(m.grossProfit)}
+                    {m.grossProfit !== null && <small>원</small>}
+                  </div>
+                  <div className="kpi-note">
+                    <b>
+                      {m.margin !== null ? `이익률 ${m.margin.toFixed(1)}%` : "원가 데이터 필요"}
+                    </b>
+                    영업비용 제외
+                  </div>
+                </section>
+                <section className="kpi">
+                  <div className="kpi-top">
+                    재고 주의 상품
+                    <Package />
+                  </div>
+                  <div className="kpi-value">
+                    {demo ? 3 : "—"}
+                    <small>개</small>
+                  </div>
+                  <div className="kpi-note">
+                    <b className="warning">
+                      <TriangleAlert size={12} />
+                      {demo ? "품절 위험 2개" : "재고 데이터 없음"}
+                    </b>
+                    {demo ? "발주 확인이 필요해요" : ""}
+                  </div>
+                </section>
+              </div>
+              {view === "dashboard" && (
+                <>
+                  <div className="dashboard-grid">
+                    {salesChart}
+                    <section className="panel insight-panel">
+                      <div className="panel-header">
+                        <h2 className="ai-heading">
+                          <Sparkles size={17} />
+                          경영 인사이트
+                        </h2>
+                        <span className="badge">{demo ? "샘플 분석" : "데이터 분석"}</span>
+                      </div>
+                      <div className="insight-item">
+                        <span className="insight-symbol">
+                          <TrendingUp />
+                        </span>
+                        <div>
+                          <h3>매출 흐름을 확인하세요</h3>
+                          <p>
+                            선택 기간 총매출은{" "}
+                            <strong className="text-primary">{won(m.revenue)}원</strong>이에요.
+                            <br />
+                            요일별 변화와 인기 상품을 함께 살펴보세요.
+                          </p>
+                        </div>
+                      </div>
+                      <div className="insight-item">
+                        <span className="insight-symbol warn">
+                          <Package />
+                        </span>
+                        <div>
+                          <h3>
+                            {demo
+                              ? "우유·크루아상, 발주를 확인하세요"
+                              : "재고 데이터를 연결해 주세요"}
+                          </h3>
+                          <p>
+                            {demo
+                              ? "최근 판매 속도로 보면 2일 이내 소진이 예상돼요. 입고 소요 기간을 확인해 주세요."
+                              : "현재 재고 정보가 없어 발주량을 추천할 수 없어요."}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="insight-item">
+                        <span className="insight-symbol">
+                          <Coffee />
+                        </span>
+                        <div>
+                          <h3>
+                            {products[0]?.name ?? "상품 데이터 없음"}
+                            {products.length ? "의 매출 비중이 가장 높아요" : ""}
+                          </h3>
+                          <p>
+                            {products[0] && m.revenue
+                              ? `전체 매출의 ${((products[0].amount / m.revenue) * 100).toFixed(1)}%를 차지해요. 상품 원가도 함께 점검해 보세요.`
+                              : "상품별 판매 내역을 확인해 주세요."}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="insight-foot">
+                        <span>현재 데이터 기준 · 수치 기반 요약</span>
+                        <Button variant="link" asChild>
+                          <Link to="/assistant">
+                            AI 상세 분석 <ArrowRight size={12} />
+                          </Link>
+                        </Button>
+                      </div>
+                    </section>
+                  </div>
+                  <div className="lower-grid">
+                    {productTable}
+                    {stockPanel}
+                  </div>
+                  {checklist}
+                </>
+              )}
+              {view === "sales" && (
+                <>
+                  {salesChart}
+                  <div className="wide-panel">{productTable}</div>
+                </>
+              )}
+              {view === "profit" && (
+                <section className="panel">
+                  <div className="panel-header">
+                    <div>
+                      <h2>상품별 수익성</h2>
+                      <p className="panel-subtitle">매출과 매출원가를 기준으로 계산한 매출총이익</p>
+                    </div>
+                  </div>
+                  <div className="table-scroll">
+                    <table className="product-table">
+                      <thead>
+                        <tr>
+                          <th>상품명</th>
+                          <th>매출액</th>
+                          <th>매출원가</th>
+                          <th>매출총이익</th>
+                          <th>이익률</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {products.map((p) => (
+                          <tr key={p.name}>
+                            <td>{p.name}</td>
+                            <td>{won(p.amount)}원</td>
+                            <td>{p.cost === null ? "데이터 없음" : `${won(p.cost)}원`}</td>
+                            <td>
+                              {p.cost === null ? "데이터 없음" : `${won(p.amount - p.cost)}원`}
+                            </td>
+                            <td>
+                              {p.cost !== null && p.amount
+                                ? `${(((p.amount - p.cost) / p.amount) * 100).toFixed(1)}%`
+                                : "데이터 없음"}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="section-info">
+                    매출총이익 = 매출액 − 매출원가. 임대료·인건비·수수료 등 영업비용을 제외하기 전
+                    금액이며, 순이익 또는 영업이익이 아닙니다.
+                  </p>
+                </section>
+              )}
+              {view === "inventory" && (
+                <>
+                  <section className="panel">
+                    <div className="panel-header">
+                      <div>
+                        <h2>재고 현황 및 발주 추천</h2>
+                        <p className="panel-subtitle">
+                          {demo ? "가상 카페의 재고 데이터 · 추천 신뢰도 낮음" : "재고 데이터 없음"}
+                        </p>
+                      </div>
+                    </div>
+                    {demo ? (
+                      <div className="table-scroll">
+                        <table className="product-table">
+                          <thead>
+                            <tr>
+                              <th>상품명</th>
+                              <th>현재 재고</th>
+                              <th>예상 소진</th>
+                              <th>추천 수량</th>
+                              <th>발주 상태</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {inventory.map((p) => (
+                              <tr key={p.name}>
+                                <td>{p.name}</td>
+                                <td>
+                                  {p.stock}
+                                  {p.unit}
+                                </td>
+                                <td>{depletion(p.stock, p.daily)?.toFixed(1)}일</td>
+                                <td>
+                                  {recommendedOrder(
+                                    p.daily * p.lead,
+                                    p.safety,
+                                    p.stock,
+                                    p.incoming,
+                                  )}
+                                  {p.unit}
+                                </td>
+                                <td>
+                                  <Button
+                                    variant={
+                                      confirmedOrders.includes(p.name) ? "secondary" : "outline"
+                                    }
+                                    size="sm"
+                                    onClick={() => setOrder(p)}
+                                    disabled={confirmedOrders.includes(p.name)}
+                                  >
+                                    {confirmedOrders.includes(p.name) ? "확인 완료" : "추천 검토"}
+                                  </Button>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    ) : (
+                      <div className="empty-state">
+                        매출 파일에 재고 정보가 없습니다. 현재 화면에서는 발주량을 계산할 수 없어요.
+                      </div>
+                    )}
+                    <div className="section-info">
+                      추천량 = 입고 기간의 예상 수요 + 안전 재고 − 현재고 − 입고 예정량. 예측치는
+                      실제 주문이 아니며, 최소 발주 단위와 유통기한은 사장님이 확인해야 합니다.
+                    </div>
+                  </section>
+                </>
+              )}
+              {view === "operations" && (
+                <>
+                  {checklist}
+                  <div className="lower-grid">
+                    <section className="panel">
+                      <div className="panel-header">
+                        <h2>고객 문의</h2>
+                        <Button variant="outline" size="sm" asChild>
+                          <Link to="/assistant">
+                            답변 초안 작성 <MessageSquare />
+                          </Link>
+                        </Button>
+                      </div>
+                      <div className="empty-state">접수된 문의 데이터가 없습니다.</div>
+                    </section>
+                    <section className="panel">
+                      <div className="panel-header">
+                        <h2>기기 오류 현황</h2>
+                      </div>
+                      <div className="empty-state">기기 오류 데이터 없음</div>
+                    </section>
+                  </div>
+                </>
+              )}
+            </>
+          )}
+          <footer className="footer">
+            <span className="flex items-center gap-1">
+              <ShieldCheck size={12} />
+              {demo
+                ? "이 화면의 매출·상품·재고는 가상 시연 데이터입니다."
+                : "업로드 데이터는 현재 화면에서만 분석됩니다. 새로고침하면 초기화됩니다."}
+            </span>
+            <span>사장님 AI · 작은 사업의 든든한 파트너</span>
+          </footer>
+        </main>
+        {!["assistant", "startup"].includes(view) && (
+          <Button className="floating-ai" asChild>
+            <Link to="/assistant">
+              <Sparkles />
+              AI 경영비서에게 질문하기
+            </Link>
+          </Button>
+        )}
+      </div>
+      {modal === "upload" && (
+        <Modal title="경영 데이터 업로드" onClose={() => setModal(null)}>
+          <label className="upload-zone">
+            <Upload size={28} />
+            <p>{importing ? "데이터를 읽고 있어요…" : "엑셀·CSV 파일을 선택해 주세요"}</p>
+            <small>.xlsx, .xls, .csv · 첫 번째 시트 분석</small>
+            <input
+              aria-label="데이터 파일"
+              type="file"
+              className="hidden"
+              accept=".csv,.xlsx,.xls"
+              disabled={importing}
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) importFile(f);
+              }}
+            />
+          </label>
+          <div className="format-note">
+            필수 항목: <code>날짜</code>, <code>매출</code>
+            <br />
+            선택 항목: 상품명, 수량, 거래건수, 매출원가, 상태
+            <br />
+            날짜 형식: YYYY-MM-DD · 상태가 취소·환불이면 합계에서 제외
+            <br />
+            개인정보가 포함된 열은 업로드 전에 삭제해 주세요.
+            <br />
+            분석 데이터는 새로고침하면 초기화됩니다.
+          </div>
+          {importError && (
+            <p role="alert" className="form-error">
+              {importError}
+            </p>
+          )}
+          {fileName && !importError && (
+            <p className="form-success">
+              <Check size={14} className="inline mr-1" />
+              {fileName} · {sales.length}개 내역 분석 완료
+            </p>
+          )}
+          <div className="flex justify-between gap-2">
+            <Button
+              variant="outline"
+              onClick={() =>
+                download(
+                  "날짜,상품명,수량,매출,거래건수,매출원가,상태\n2026-11-14,아메리카노,10,45000,8,15000,완료\n2026-11-14,카페라떼,5,25000,4,10000,완료",
+                  "매출_양식.csv",
+                )
+              }
+            >
+              <FileSpreadsheet />
+              양식 다운로드
+            </Button>
+            <Button onClick={() => setModal(null)}>확인</Button>
+          </div>
+        </Modal>
+      )}
+      {modal === "task" && (
+        <Modal title="운영 업무 추가" onClose={() => setModal(null)}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (newTask.trim()) {
+                setTasks((v) => [...v, { text: newTask.trim(), done: false }]);
+                setNewTask("");
+                setModal(null);
+              }
+            }}
+          >
+            <label className="block text-xs mb-2" htmlFor="task">
+              업무명
+            </label>
+            <input
+              id="task"
+              className="border rounded-md bg-background p-3 w-full mb-4"
+              placeholder="예: 소모품 재고 확인"
+              value={newTask}
+              onChange={(e) => setNewTask(e.target.value)}
+              required
+            />
+            <Button type="submit" className="w-full">
+              업무 추가
+            </Button>
+          </form>
+        </Modal>
+      )}
+      {order && (
+        <Modal title="발주 추천 검토" onClose={() => setOrder(null)}>
+          <div className="order-details">
+            <strong>{order.name}</strong>
+            <p>
+              일평균 판매: {order.daily}
+              {order.unit}
+              <br />
+              입고 소요: {order.lead}일 · 안전 재고: {order.safety}
+              {order.unit}
+              <br />
+              현재고: {order.stock}
+              {order.unit} · 입고 예정: {order.incoming}
+              {order.unit}
+            </p>
+            <p className="text-primary font-semibold">
+              추천 수량:{" "}
+              {recommendedOrder(
+                order.daily * order.lead,
+                order.safety,
+                order.stock,
+                order.incoming,
+              )}
+              {order.unit}
+            </p>
+            <p className="text-muted-foreground text-xs">
+              가상 데이터 기반 예측이며 신뢰도가 낮습니다. 확인은 검토 상태만 변경하며 공급업체에
+              실제 주문하지 않습니다.
+            </p>
+          </div>
+          <Button
+            className="w-full mt-4"
+            onClick={() => {
+              setConfirmedOrders((v) => [...v, order.name]);
+              setOrder(null);
+            }}
+          >
+            <Check />
+            추천 확인 완료
+          </Button>
+        </Modal>
+      )}
+      {modal === "notifications" && (
+        <Modal title="알림" onClose={() => setModal(null)}>
+          <div className="notification-list">
+            {demo ? (
+              <>
+                <p>
+                  <TriangleAlert size={15} className="inline text-warning mr-2" />
+                  우유와 크루아상 재고를 확인해 주세요.
+                </p>
+                <p>
+                  <FileSpreadsheet size={15} className="inline text-primary mr-2" />
+                  현재 가상 데이터로 체험 중입니다.
+                </p>
+              </>
+            ) : (
+              <p>새로운 알림이 없습니다.</p>
+            )}
+          </div>
+        </Modal>
+      )}
+      {modal === "help" && (
+        <Modal title="사장님 AI 도움말" onClose={() => setModal(null)}>
+          <div className="notification-list">
+            <p>1. 매출 파일을 업로드해 경영 현황을 확인하세요.</p>
+            <p>2. 매출원가가 있으면 상품 수익성을 계산합니다.</p>
+            <p>3. AI 경영비서에게 운영·창업 고민을 물어보세요.</p>
+            <p className="text-muted-foreground text-xs">
+              업로드·체크리스트·발주 확인은 현재 화면에만 유지됩니다. 중요한 결정은 AI 답변과 원본
+              자료를 함께 검토해 주세요.
+            </p>
+          </div>
+        </Modal>
+      )}
+      {modal === "store" && (
+        <Modal title="우리 가게" onClose={() => setModal(null)}>
+          <div className="notification-list">
+            <Store className="text-primary" />
+            <p>
+              {demo
+                ? "가상 카페 데이터를 사용하는 체험 공간입니다."
+                : "업로드한 매출 데이터를 분석하는 공간입니다."}
+            </p>
+            <p className="text-muted-foreground text-xs">
+              실제 사업장 이름·주소·연락처는 저장하지 않습니다.
+            </p>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setSales(demoSales);
+                setDemo(true);
+                setFileName("");
+                setModal(null);
+              }}
+            >
+              샘플 데이터로 돌아가기
+            </Button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
