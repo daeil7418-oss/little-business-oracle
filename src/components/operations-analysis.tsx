@@ -177,22 +177,45 @@ export function OperationsAnalysis() {
                 <XAxis dataKey="period" tick={{ fontSize: 10 }} />
                 <YAxis tickFormatter={(v) => `${v}%`} width={60} />
                 <Tooltip formatter={(value: number) => [`${value.toFixed(1)}%`, "수익률"]} />
-                <Line dataKey="margin" name="수익률" stroke="var(--primary)" strokeWidth={2.5} connectNulls={false} />
+                <Line
+                  dataKey="margin"
+                  name="수익률"
+                  stroke="var(--primary)"
+                  strokeWidth={2.5}
+                  connectNulls={false}
+                />
               </LineChart>
             </ResponsiveContainer>
           </div>
-        ) : <div className="empty-state">연결 가능한 원가 데이터 없음</div>}
+        ) : (
+          <div className="empty-state">연결 가능한 원가 데이터 없음</div>
+        )}
         <div className="table-scroll">
           <table className="product-table">
-            <thead><tr><th>기간</th><th>매출</th><th>매출총이익</th><th>수익률</th></tr></thead>
-            <tbody>{trend.rows.map((r) => <tr key={r.period}>
-              <td>{r.period}</td><td>{won(r.revenue)}원</td>
-              <td>{r.grossProfit === null ? "데이터 없음" : `${won(r.grossProfit)}원`}</td>
-              <td>{r.margin === null ? "데이터 없음" : `${r.margin.toFixed(1)}%`}</td>
-            </tr>)}</tbody>
+            <thead>
+              <tr>
+                <th>기간</th>
+                <th>매출</th>
+                <th>매출총이익</th>
+                <th>수익률</th>
+              </tr>
+            </thead>
+            <tbody>
+              {trend.rows.map((r) => (
+                <tr key={r.period}>
+                  <td>{r.period}</td>
+                  <td>{won(r.revenue)}원</td>
+                  <td>{r.grossProfit === null ? "데이터 없음" : `${won(r.grossProfit)}원`}</td>
+                  <td>{r.margin === null ? "데이터 없음" : `${r.margin.toFixed(1)}%`}</td>
+                </tr>
+              ))}
+            </tbody>
           </table>
         </div>
-        <p className="section-info">매출원가가 없는 거래는 상품명·카테고리·단위가 같은 재고의 거래일 이전 최신 단위원가 × 판매수량으로 계산합니다. 원가가 연결되지 않은 기간은 수익률을 추정하지 않습니다.</p>
+        <p className="section-info">
+          매출원가가 없는 거래는 상품명·카테고리·단위가 같은 재고의 거래일 이전 최신 단위원가 ×
+          판매수량으로 계산합니다. 원가가 연결되지 않은 기간은 수익률을 추정하지 않습니다.
+        </p>
       </section>
       <p className="format-note">
         재고 그래프는 각 월·분기 안의 상품별 마지막 재고를 사용합니다. 기록이 없는 기간은 추정하지

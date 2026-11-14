@@ -28,9 +28,24 @@ describe("Business calculations", () => {
     expect(linkInventoryCosts([{ ...base, cost: 5000 }], stock)[0]?.cost).toBe(5000);
   });
   it("does not match future, unlike-unit or unlike-category inventory", () => {
-    expect(linkInventoryCosts(sales, stock.map((r) => ({ ...r, unit: "kg" })))[0]?.cost).toBeNull();
-    expect(linkInventoryCosts(sales, stock.map((r) => ({ ...r, category: "식품" })))[0]?.cost).toBeNull();
-    expect(linkInventoryCosts(sales, stock.map((r) => ({ ...r, date: "2026-03-01" })))[0]?.cost).toBeNull();
+    expect(
+      linkInventoryCosts(
+        sales,
+        stock.map((r) => ({ ...r, unit: "kg" })),
+      )[0]?.cost,
+    ).toBeNull();
+    expect(
+      linkInventoryCosts(
+        sales,
+        stock.map((r) => ({ ...r, category: "식품" })),
+      )[0]?.cost,
+    ).toBeNull();
+    expect(
+      linkInventoryCosts(
+        sales,
+        stock.map((r) => ({ ...r, date: "2026-03-01" })),
+      )[0]?.cost,
+    ).toBeNull();
   });
   it("calculates monthly and weighted quarterly margin from linked costs", () => {
     expect(trendData(sales, stock, "month").rows.map((r) => r.margin)).toEqual([80, 70]);
@@ -40,8 +55,13 @@ describe("Business calculations", () => {
   it("leaves incomplete period costs unknown and excludes refunds", () => {
     const base = sales[0];
     if (!base) throw new Error("Missing test sale");
-    expect(trendData([...sales, { ...base, product: "미등록" }], stock, "month").rows[0]?.margin).toBeNull();
-    expect(trendData([...sales, { ...base, amount: 99999, cancelled: true }], stock, "month").rows[0]?.revenue).toBe(50000);
+    expect(
+      trendData([...sales, { ...base, product: "미등록" }], stock, "month").rows[0]?.margin,
+    ).toBeNull();
+    expect(
+      trendData([...sales, { ...base, amount: 99999, cancelled: true }], stock, "month").rows[0]
+        ?.revenue,
+    ).toBe(50000);
   });
   it("compares category revenue, cost and gross margin", () => {
     const result = categoryComparison(

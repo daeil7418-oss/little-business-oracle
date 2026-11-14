@@ -147,13 +147,16 @@ export function latestInventory(rows: InventoryRow[]) {
 export function linkInventoryCosts(sales: Sale[], inventory: InventoryRow[]): Sale[] {
   return sales.map((sale) => {
     if (sale.cost !== null) return sale;
-    const candidates = inventory.filter((row) =>
-      row.name.trim() === sale.product.trim() &&
-      row.category === (sale.category ?? "미분류") &&
-      row.unit === (sale.unit ?? "개") && row.date <= sale.date,
+    const candidates = inventory.filter(
+      (row) =>
+        row.name.trim() === sale.product.trim() &&
+        row.category === (sale.category ?? "미분류") &&
+        row.unit === (sale.unit ?? "개") &&
+        row.date <= sale.date,
     );
     const latest = candidates.reduce<InventoryRow | undefined>(
-      (prev, row) => !prev || row.date >= prev.date ? row : prev, undefined,
+      (prev, row) => (!prev || row.date >= prev.date ? row : prev),
+      undefined,
     );
     if (latest?.unitCost === undefined || latest.unitCost === null) return sale;
     return { ...sale, cost: latest.unitCost * sale.quantity };
