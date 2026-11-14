@@ -13,4 +13,4 @@ export const Route=createFileRoute('/api/public/consultation')({server:{handlers
   if(!completed||!text)send({type:'error',text:'완성된 답변을 받지 못했습니다. 질문은 기록되어 있습니다.'});else send({type:'complete',text});
  }catch(error){console.error('Consultation stream failed',error instanceof GatewayError?{code:error.code,ids:error.ids}:'Unexpected error');send({type:'error',text:error instanceof GatewayError&&error.httpStatus===402?'AI 이용 한도를 확인해 주세요.':'AI 상담 연결이 끊겼습니다. 질문은 기록되어 있습니다.'});}finally{controller.close();}}});
  return new Response(stream,{headers:{'Content-Type':'text/event-stream','Cache-Control':'no-store'}});
-}}});
+}}}});
