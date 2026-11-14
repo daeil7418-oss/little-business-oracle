@@ -6,3 +6,7 @@
 - [ ] Persist uploaded sales privately per signed-in account.
 - [ ] Restore latest saved analysis after refresh with login and error states.
 - [ ] Verify authenticated upload, refresh, and ownership isolation.
+- [ ] Add category comparisons for revenue, inventory, costs, and gross margin.
+- [ ] Add monthly and quarterly sales/inventory trend charts.
+- [ ] Save AI startup consultations and show readable dashboard history.
+- [ ] Store inventory privately per member and test cross-account isolation.
