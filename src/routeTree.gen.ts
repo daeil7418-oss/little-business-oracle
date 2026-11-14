@@ -14,6 +14,7 @@ import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as InventoryRouteImport } from './routes/inventory'
 import { Route as OperationsRouteImport } from './routes/operations'
 import { Route as ProfitRouteImport } from './routes/profit'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SalesRouteImport } from './routes/sales'
 import { Route as StartupRouteImport } from './routes/startup'
 
@@ -42,6 +43,11 @@ const ProfitRoute = ProfitRouteImport.update({
   path: '/profit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SalesRoute = SalesRouteImport.update({
   id: '/sales',
   path: '/sales',
@@ -59,6 +65,7 @@ export interface FileRoutesByFullPath {
   '/inventory': typeof InventoryRoute
   '/operations': typeof OperationsRoute
   '/profit': typeof ProfitRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
   '/startup': typeof StartupRoute
 }
@@ -68,6 +75,7 @@ export interface FileRoutesByTo {
   '/inventory': typeof InventoryRoute
   '/operations': typeof OperationsRoute
   '/profit': typeof ProfitRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
   '/startup': typeof StartupRoute
 }
@@ -78,6 +86,7 @@ export interface FileRoutesById {
   '/inventory': typeof InventoryRoute
   '/operations': typeof OperationsRoute
   '/profit': typeof ProfitRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
   '/startup': typeof StartupRoute
 }
@@ -89,6 +98,7 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/operations'
     | '/profit'
+    | '/reset-password'
     | '/sales'
     | '/startup'
   fileRoutesByTo: FileRoutesByTo
@@ -98,6 +108,7 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/operations'
     | '/profit'
+    | '/reset-password'
     | '/sales'
     | '/startup'
   id:
@@ -107,6 +118,7 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/operations'
     | '/profit'
+    | '/reset-password'
     | '/sales'
     | '/startup'
   fileRoutesById: FileRoutesById
@@ -117,6 +129,7 @@ export interface RootRouteChildren {
   InventoryRoute: typeof InventoryRoute
   OperationsRoute: typeof OperationsRoute
   ProfitRoute: typeof ProfitRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SalesRoute: typeof SalesRoute
   StartupRoute: typeof StartupRoute
 }
@@ -158,6 +171,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfitRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sales': {
       id: '/sales'
       path: '/sales'
@@ -181,6 +201,7 @@ const rootRouteChildren: RootRouteChildren = {
   InventoryRoute: InventoryRoute,
   OperationsRoute: OperationsRoute,
   ProfitRoute: ProfitRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SalesRoute: SalesRoute,
   StartupRoute: StartupRoute,
 }
