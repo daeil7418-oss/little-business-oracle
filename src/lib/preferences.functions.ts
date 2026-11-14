@@ -21,14 +21,12 @@ export const saveAnalysisPreferences = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ context, data }) => {
-    const { error } = await context.supabase
-      .from("analysis_preferences")
-      .upsert({
-        user_id: context.userId,
-        period: data.period,
-        grouping: data.grouping,
-        updated_at: new Date().toISOString(),
-      });
+    const { error } = await context.supabase.from("analysis_preferences").upsert({
+      user_id: context.userId,
+      period: data.period,
+      grouping: data.grouping,
+      updated_at: new Date().toISOString(),
+    });
     if (error) throw new Error("분석 조건을 저장하지 못했습니다.");
     return data;
   });

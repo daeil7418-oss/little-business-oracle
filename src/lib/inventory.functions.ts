@@ -24,14 +24,12 @@ export const saveInventoryUpload = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(inventoryUploadSchema)
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase
-      .from("inventory_uploads")
-      .insert({
-        id: data.id,
-        user_id: context.userId,
-        file_name: data.fileName,
-        inventory: data.inventory,
-      });
+    const { error } = await context.supabase.from("inventory_uploads").insert({
+      id: data.id,
+      user_id: context.userId,
+      file_name: data.fileName,
+      inventory: data.inventory,
+    });
     if (error) throw new Error("재고를 저장하지 못했습니다. 기존 데이터는 유지됩니다.");
     return { id: data.id, fileName: data.fileName, inventory: data.inventory };
   });

@@ -24,14 +24,12 @@ export const saveSalesUpload = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(uploadSchema)
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase
-      .from("sales_uploads")
-      .insert({
-        id: data.id,
-        user_id: context.userId,
-        file_name: data.fileName,
-        sales: data.sales,
-      });
+    const { error } = await context.supabase.from("sales_uploads").insert({
+      id: data.id,
+      user_id: context.userId,
+      file_name: data.fileName,
+      sales: data.sales,
+    });
     if (error && error.code !== "23505")
       throw new Error("매출을 저장하지 못했습니다. 기존 분석은 유지됩니다. 다시 시도해 주세요.");
     const { data: saved, error: readError } = await context.supabase

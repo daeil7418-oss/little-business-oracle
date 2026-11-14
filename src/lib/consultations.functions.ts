@@ -45,15 +45,13 @@ export const saveConsultation = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ context, data }) => {
-    const { error } = await context.supabase
-      .from("consultation_messages")
-      .insert({
-        id: data.id,
-        user_id: context.userId,
-        role: data.role,
-        parts: [{ type: "text", text: data.text }],
-        topic: data.topic,
-      });
+    const { error } = await context.supabase.from("consultation_messages").insert({
+      id: data.id,
+      user_id: context.userId,
+      role: data.role,
+      parts: [{ type: "text", text: data.text }],
+      topic: data.topic,
+    });
     if (error && error.code !== "23505") throw new Error("상담 내용을 저장하지 못했습니다.");
     const { data: row, error: readError } = await context.supabase
       .from("consultation_messages")
