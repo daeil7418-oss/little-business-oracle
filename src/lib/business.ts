@@ -24,7 +24,7 @@ export const demoSales: Sale[] = Array.from({ length: 14 }, (_, i) => ({
     ][i] ?? 170000,
   transactions: [74, 63, 80, 71, 90, 108, 98, 86, 79, 96, 106, 118, 131, 112][i] ?? 80,
   cancelled: false,
-  category: i % 4 === 3 ? '베이커리' : '음료',
+  category: i % 4 === 3 ? "베이커리" : "음료",
 }));
 export function metrics(sales: Sale[]) {
   const valid = sales.filter((s) => !s.cancelled);
@@ -75,7 +75,7 @@ export function normalizeRows(rows: Record<string, unknown>[]): Sale[] {
     return {
       date: date.replaceAll("/", "-").slice(0, 10),
       product: String(r["상품명"] ?? r["product"] ?? "상품 데이터 없음"),
-      category: String(r['카테고리'] ?? r['category'] ?? '미분류'),
+      category: String(r["카테고리"] ?? r["category"] ?? "미분류"),
       amount,
       transactions,
       quantity,
@@ -88,35 +88,104 @@ export function normalizeRows(rows: Record<string, unknown>[]): Sale[] {
 }
 export const won = (n: number) => Math.round(n).toLocaleString("ko-KR");
 
-export type InventoryRow = { date: string; name: string; category: string; stock: number; unit: string; daily: number; lead: number; safety: number; incoming: number };
+export type InventoryRow = {
+  date: string;
+  name: string;
+  category: string;
+  stock: number;
+  unit: string;
+  daily: number;
+  lead: number;
+  safety: number;
+  incoming: number;
+};
 export function normalizeInventory(rows: Record<string, unknown>[]): InventoryRow[] {
   return rows.map((r, i) => {
-    const num = (v: unknown) => Number(String(v ?? 0).replace(/[,\s]/g, ''));
-    const date = String(r['기준일'] ?? r['날짜'] ?? r['date'] ?? '').replaceAll('/', '-').slice(0,10);
-    const raw = r['현재재고'] ?? r['현재 재고'] ?? r['재고'] ?? r['stock'];
-    const item = { date, name: String(r['상품명'] ?? r['name'] ?? ''), category: String(r['카테고리'] ?? r['category'] ?? '미분류'), stock: num(raw), unit: String(r['단위'] ?? r['unit'] ?? '개'), daily: num(r['일평균판매'] ?? r['daily']), lead: num(r['입고소요일'] ?? r['lead']), safety: num(r['안전재고'] ?? r['safety']), incoming: num(r['입고예정'] ?? r['incoming']) };
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !item.name || raw === undefined || [item.stock,item.daily,item.lead,item.safety,item.incoming].some(n => !Number.isFinite(n) || n < 0)) throw new Error(`${i+2}행의 기준일·상품명·재고를 확인해 주세요.`);
+    const num = (v: unknown) => Number(String(v ?? 0).replace(/[,\s]/g, ""));
+    const date = String(r["기준일"] ?? r["날짜"] ?? r["date"] ?? "")
+      .replaceAll("/", "-")
+      .slice(0, 10);
+    const raw = r["현재재고"] ?? r["현재 재고"] ?? r["재고"] ?? r["stock"];
+    const item = {
+      date,
+      name: String(r["상품명"] ?? r["name"] ?? ""),
+      category: String(r["카테고리"] ?? r["category"] ?? "미분류"),
+      stock: num(raw),
+      unit: String(r["단위"] ?? r["unit"] ?? "개"),
+      daily: num(r["일평균판매"] ?? r["daily"]),
+      lead: num(r["입고소요일"] ?? r["lead"]),
+      safety: num(r["안전재고"] ?? r["safety"]),
+      incoming: num(r["입고예정"] ?? r["incoming"]),
+    };
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+      !item.name ||
+      raw === undefined ||
+      [item.stock, item.daily, item.lead, item.safety, item.incoming].some(
+        (n) => !Number.isFinite(n) || n < 0,
+      )
+    )
+      throw new Error(`${i + 2}행의 기준일·상품명·재고를 확인해 주세요.`);
     return item;
   });
 }
 export function latestInventory(rows: InventoryRow[]) {
-  const map = new Map<string,InventoryRow>();
-  rows.forEach(r => { const key = `${r.name}|${r.unit}`; const prev = map.get(key); if (!prev || r.date >= prev.date) map.set(key,r); });
+  const map = new Map<string, InventoryRow>();
+  rows.forEach((r) => {
+    const key = `${r.name}|${r.unit}`;
+    const prev = map.get(key);
+    if (!prev || r.date >= prev.date) map.set(key, r);
+  });
   return [...map.values()];
 }
 export function categoryComparison(sales: Sale[], inventory: InventoryRow[]) {
   const stocks = latestInventory(inventory);
-  const categories = [...new Set([...sales.map(s=>s.category ?? '미분류'), ...stocks.map(r=>r.category)])];
-  return categories.map(category => {
-    const rows = sales.filter(s=>(s.category ?? '미분류')===category); const m=metrics(rows);
-    const valid=rows.filter(s=>!s.cancelled);
-    const units = new Map<string,number>(); stocks.filter(r=>r.category===category).forEach(r=>units.set(r.unit,(units.get(r.unit)??0)+r.stock));
-    return { category, ...m, cost: valid.length && valid.every(s=>s.cost!==null) ? valid.reduce((n,s)=>n+(s.cost??0),0) : null, inventory: [...units].map(([unit,stock])=>({unit,stock})) };
+  const categories = [
+    ...new Set([...sales.map((s) => s.category ?? "미분류"), ...stocks.map((r) => r.category)]),
+  ];
+  return categories.map((category) => {
+    const rows = sales.filter((s) => (s.category ?? "미분류") === category);
+    const m = metrics(rows);
+    const valid = rows.filter((s) => !s.cancelled);
+    const units = new Map<string, number>();
+    stocks
+      .filter((r) => r.category === category)
+      .forEach((r) => units.set(r.unit, (units.get(r.unit) ?? 0) + r.stock));
+    return {
+      category,
+      ...m,
+      cost:
+        valid.length && valid.every((s) => s.cost !== null)
+          ? valid.reduce((n, s) => n + (s.cost ?? 0), 0)
+          : null,
+      inventory: [...units].map(([unit, stock]) => ({ unit, stock })),
+    };
   });
 }
-export function trendData(sales: Sale[], inventory: InventoryRow[], grouping: 'month'|'quarter') {
-  const key = (date: string) => grouping==='month' ? date.slice(0,7) : `${date.slice(0,4)}-Q${Math.ceil(Number(date.slice(5,7))/3)}`;
-  const periods=[...new Set([...sales.map(s=>key(s.date)),...inventory.map(r=>key(r.date))])].sort();
-  const units=[...new Set(inventory.map(r=>r.unit))];
-  return { units, rows: periods.map(period=>{const m=metrics(sales.filter(s=>key(s.date)===period)); const snapshot=latestInventory(inventory.filter(r=>key(r.date)===period)); return { period, revenue:m.revenue, ...Object.fromEntries(units.map(unit=>{const matching=snapshot.filter(r=>r.unit===unit);return [unit,matching.length?matching.reduce((n,r)=>n+r.stock,0):null];})) };}) };
+export function trendData(sales: Sale[], inventory: InventoryRow[], grouping: "month" | "quarter") {
+  const key = (date: string) =>
+    grouping === "month"
+      ? date.slice(0, 7)
+      : `${date.slice(0, 4)}-Q${Math.ceil(Number(date.slice(5, 7)) / 3)}`;
+  const periods = [
+    ...new Set([...sales.map((s) => key(s.date)), ...inventory.map((r) => key(r.date))]),
+  ].sort();
+  const units = [...new Set(inventory.map((r) => r.unit))];
+  return {
+    units,
+    rows: periods.map((period) => {
+      const m = metrics(sales.filter((s) => key(s.date) === period));
+      const snapshot = latestInventory(inventory.filter((r) => key(r.date) === period));
+      return {
+        period,
+        revenue: m.revenue,
+        ...Object.fromEntries(
+          units.map((unit) => {
+            const matching = snapshot.filter((r) => r.unit === unit);
+            return [unit, matching.length ? matching.reduce((n, r) => n + r.stock, 0) : null];
+          }),
+        ),
+      };
+    }),
+  };
 }

@@ -17,6 +17,7 @@ import { Route as ProfitRouteImport } from './routes/profit'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SalesRouteImport } from './routes/sales'
 import { Route as StartupRouteImport } from './routes/startup'
+import { Route as ApiPublicConsultationRouteImport } from './routes/api.public.consultation'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -58,6 +59,11 @@ const StartupRoute = StartupRouteImport.update({
   path: '/startup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicConsultationRoute = ApiPublicConsultationRouteImport.update({
+  id: '/api/public/consultation',
+  path: '/api/public/consultation',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -68,6 +74,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
   '/startup': typeof StartupRoute
+  '/api/public/consultation': typeof ApiPublicConsultationRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -78,6 +85,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
   '/startup': typeof StartupRoute
+  '/api/public/consultation': typeof ApiPublicConsultationRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -89,6 +97,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
   '/startup': typeof StartupRoute
+  '/api/public/consultation': typeof ApiPublicConsultationRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -101,6 +110,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/sales'
     | '/startup'
+    | '/api/public/consultation'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -111,6 +121,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/sales'
     | '/startup'
+    | '/api/public/consultation'
   id:
     | '__root__'
     | '/'
@@ -121,6 +132,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/sales'
     | '/startup'
+    | '/api/public/consultation'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -132,6 +144,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SalesRoute: typeof SalesRoute
   StartupRoute: typeof StartupRoute
+  ApiPublicConsultationRoute: typeof ApiPublicConsultationRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -192,6 +205,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StartupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/consultation': {
+      id: '/api/public/consultation'
+      path: '/api/public/consultation'
+      fullPath: '/api/public/consultation'
+      preLoaderRoute: typeof ApiPublicConsultationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -204,6 +224,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SalesRoute: SalesRoute,
   StartupRoute: StartupRoute,
+  ApiPublicConsultationRoute: ApiPublicConsultationRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -57,10 +57,10 @@ import {
 import { askAssistant } from "@/lib/assistant.functions";
 import deskImage from "@/assets/business-desk.jpg";
 import { useBusinessState } from "@/components/business-state";
-import { MemberAuth } from './member-auth';
-import { OperationsAnalysis } from './operations-analysis';
-import { ConsultationChat, ConsultationHistory } from './consultation-chat';
-import { normalizeInventory, latestInventory, type InventoryRow } from '@/lib/business';
+import { MemberAuth } from "./member-auth";
+import { OperationsAnalysis } from "./operations-analysis";
+import { ConsultationChat, ConsultationHistory } from "./consultation-chat";
+import { normalizeInventory, latestInventory, type InventoryRow } from "@/lib/business";
 
 type View = "dashboard" | "sales" | "inventory" | "profit" | "operations" | "assistant" | "startup";
 const nav = [
@@ -102,9 +102,30 @@ function Modal({
   );
 }
 export function BusinessApp({ view = "dashboard" }: { view?: View }) {
-  const { sales, demo, tasks, setTasks, confirmedOrders, setConfirmedOrders, user, loading, storageError, savedFileName, saveUpload, saveInventory, inventoryRows, retryLoad, showDemo, showSaved, period, setPeriod, grouping: granularity, setGrouping: setGranularity } = useBusinessState();
+  const {
+    sales,
+    demo,
+    tasks,
+    setTasks,
+    confirmedOrders,
+    setConfirmedOrders,
+    user,
+    loading,
+    storageError,
+    savedFileName,
+    saveUpload,
+    saveInventory,
+    inventoryRows,
+    retryLoad,
+    showDemo,
+    showSaved,
+    period,
+    setPeriod,
+    grouping: granularity,
+    setGrouping: setGranularity,
+  } = useBusinessState();
   const inventory = latestInventory(inventoryRows);
-  const [uploadType, setUploadType] = useState<'sales'|'inventory'>('sales');
+  const [uploadType, setUploadType] = useState<"sales" | "inventory">("sales");
   const [mobile, setMobile] = useState(false);
   const [modal, setModal] = useState<string | null>(null);
   const [importError, setImportError] = useState("");
@@ -147,7 +168,8 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
       .forEach((s) => {
         let key = s.date;
         if (granularity === "월별") key = s.date.slice(0, 7);
-        if (granularity === "분기별") key = `${s.date.slice(0,4)}-Q${Math.ceil(Number(s.date.slice(5,7))/3)}`;
+        if (granularity === "분기별")
+          key = `${s.date.slice(0, 4)}-Q${Math.ceil(Number(s.date.slice(5, 7)) / 3)}`;
         if (granularity === "주별") {
           const d = new Date(`${s.date}T12:00:00`);
           d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
@@ -157,7 +179,13 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
       });
     return [...map]
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([date, amount]) => ({ date: granularity === "분기별" || granularity === "월별" ? date : date.slice(5).replace("-", "/"), amount }));
+      .map(([date, amount]) => ({
+        date:
+          granularity === "분기별" || granularity === "월별"
+            ? date
+            : date.slice(5).replace("-", "/"),
+        amount,
+      }));
   }, [selected, granularity]);
   const products = useMemo(() => {
     const map = new Map<
@@ -211,8 +239,8 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
         });
       }
       if (!rows.length) throw new Error("파일에 데이터가 없습니다.");
-      if (!user) throw new Error('저장하려면 먼저 로그인해 주세요.');
-      if (uploadType === 'inventory') await saveInventory(file.name, normalizeInventory(rows));
+      if (!user) throw new Error("저장하려면 먼저 로그인해 주세요.");
+      if (uploadType === "inventory") await saveInventory(file.name, normalizeInventory(rows));
       else await saveUpload(file.name, normalizeRows(rows));
       setFileName(file.name);
     } catch (e) {
@@ -361,7 +389,10 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
     <section className="panel">
       <div className="panel-header">
         <h2>
-          재고 주의 알림 <span className="badge warning">{inventory.filter(p=>p.daily>0 && p.stock/p.daily<=3).length}</span>
+          재고 주의 알림{" "}
+          <span className="badge warning">
+            {inventory.filter((p) => p.daily > 0 && p.stock / p.daily <= 3).length}
+          </span>
         </h2>
         <Button variant="ghost" size="sm" asChild>
           <Link to="/inventory">
@@ -534,13 +565,30 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
             >
               <Bell size={18} />
             </Button>
-            <Button variant="outline" size="sm" onClick={()=>setModal('auth')}>{user?'내 계정':'로그인'}</Button>
+            <Button variant="outline" size="sm" onClick={() => setModal("auth")}>
+              {user ? "내 계정" : "로그인"}
+            </Button>
           </div>
         </header>
         <main className="content">
-          {loading && <div className="storage-banner" role="status">저장된 경영 데이터를 불러오고 있습니다…</div>}
-          {storageError && <div className="storage-banner" role="alert">{storageError}<Button variant="link" onClick={retryLoad}>다시 불러오기</Button></div>}
-          {!loading && user && !sales.length && <div className="storage-banner">저장된 매출이 없습니다. 매출 파일을 업로드해 주세요.</div>}
+          {loading && (
+            <div className="storage-banner" role="status">
+              저장된 경영 데이터를 불러오고 있습니다…
+            </div>
+          )}
+          {storageError && (
+            <div className="storage-banner" role="alert">
+              {storageError}
+              <Button variant="link" onClick={retryLoad}>
+                다시 불러오기
+              </Button>
+            </div>
+          )}
+          {!loading && user && !sales.length && (
+            <div className="storage-banner">
+              저장된 매출이 없습니다. 매출 파일을 업로드해 주세요.
+            </div>
+          )}
           <div className="page-heading">
             <div>
               <h1>{title}</h1>
@@ -577,7 +625,11 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
             </div>
           </div>
           {["assistant", "startup"].includes(view) ? (
-            <ConsultationChat topic={view==='startup'?'startup':'business'} summary={summary} onLogin={()=>setModal('auth')}/>
+            <ConsultationChat
+              topic={view === "startup" ? "startup" : "business"}
+              summary={summary}
+              onLogin={() => setModal("auth")}
+            />
           ) : (
             <>
               {view === "dashboard" && (
@@ -692,13 +744,17 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
                     <Package />
                   </div>
                   <div className="kpi-value">
-                    {inventory.length ? inventory.filter(p=>p.daily>0&&p.stock/p.daily<=3).length : "—"}
+                    {inventory.length
+                      ? inventory.filter((p) => p.daily > 0 && p.stock / p.daily <= 3).length
+                      : "—"}
                     <small>개</small>
                   </div>
                   <div className="kpi-note">
                     <b className="warning">
                       <TriangleAlert size={12} />
-                      {demo ? `품절 위험 ${inventory.filter(p=>p.daily>0&&p.stock/p.daily<=2).length}개` : "재고 데이터 없음"}
+                      {demo
+                        ? `품절 위험 ${inventory.filter((p) => p.daily > 0 && p.stock / p.daily <= 2).length}개`
+                        : "재고 데이터 없음"}
                     </b>
                     {demo ? "발주 확인이 필요해요" : ""}
                   </div>
@@ -838,7 +894,11 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
                       <div>
                         <h2>재고 현황 및 발주 추천</h2>
                         <p className="panel-subtitle">
-                          {demo ? "가상 카페의 재고 데이터 · 추천 신뢰도 낮음" : inventory.length ? "저장된 재고 기준 · 예상치는 검토가 필요합니다" : "재고 데이터 없음"}
+                          {demo
+                            ? "가상 카페의 재고 데이터 · 추천 신뢰도 낮음"
+                            : inventory.length
+                              ? "저장된 재고 기준 · 예상치는 검토가 필요합니다"
+                              : "재고 데이터 없음"}
                         </p>
                       </div>
                     </div>
@@ -947,11 +1007,35 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
           </Button>
         )}
       </div>
-      {modal === 'auth' && <Modal title={user?'내 계정':'회원 로그인'} onClose={()=>setModal(null)}><MemberAuth/></Modal>}
+      {modal === "auth" && (
+        <Modal title={user ? "내 계정" : "회원 로그인"} onClose={() => setModal(null)}>
+          <MemberAuth />
+        </Modal>
+      )}
       {modal === "upload" && (
         <Modal title="경영 데이터 업로드" onClose={() => setModal(null)}>
-          {!user && <div className="storage-banner">내 데이터를 저장하려면 로그인해 주세요.<Button onClick={()=>setModal('auth')}>로그인 / 회원가입</Button></div>}
-          <div className="segmented mb-4">{(['sales','inventory'] as const).map(type=><Button key={type} variant="ghost" className={uploadType===type?'selected':''} onClick={()=>{setUploadType(type);setFileName('');setImportError('');}}>{type==='sales'?'매출 데이터':'재고 데이터'}</Button>)}</div>
+          {!user && (
+            <div className="storage-banner">
+              내 데이터를 저장하려면 로그인해 주세요.
+              <Button onClick={() => setModal("auth")}>로그인 / 회원가입</Button>
+            </div>
+          )}
+          <div className="segmented mb-4">
+            {(["sales", "inventory"] as const).map((type) => (
+              <Button
+                key={type}
+                variant="ghost"
+                className={uploadType === type ? "selected" : ""}
+                onClick={() => {
+                  setUploadType(type);
+                  setFileName("");
+                  setImportError("");
+                }}
+              >
+                {type === "sales" ? "매출 데이터" : "재고 데이터"}
+              </Button>
+            ))}
+          </div>
           <label className="upload-zone">
             <Upload size={28} />
             <p>{importing ? "데이터를 읽고 있어요…" : "엑셀·CSV 파일을 선택해 주세요"}</p>
@@ -969,9 +1053,18 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
             />
           </label>
           <div className="format-note">
-            {uploadType==='sales' ? <>필수 항목: <code>날짜</code>, <code>매출</code></> : <>필수 항목: <code>기준일</code>, <code>상품명</code>, <code>현재재고</code></>}
+            {uploadType === "sales" ? (
+              <>
+                필수 항목: <code>날짜</code>, <code>매출</code>
+              </>
+            ) : (
+              <>
+                필수 항목: <code>기준일</code>, <code>상품명</code>, <code>현재재고</code>
+              </>
+            )}
             <br />
-            선택 항목: 카테고리, 상품명, 수량, 거래건수, 매출원가, 상태 (재고: 단위, 일평균판매, 입고소요일, 안전재고, 입고예정)
+            선택 항목: 카테고리, 상품명, 수량, 거래건수, 매출원가, 상태 (재고: 단위, 일평균판매,
+            입고소요일, 안전재고, 입고예정)
             <br />
             날짜 형식: YYYY-MM-DD · 상태가 취소·환불이면 합계에서 제외
             <br />
@@ -995,8 +1088,10 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
               variant="outline"
               onClick={() =>
                 download(
-                  uploadType==='sales' ? "날짜,카테고리,상품명,수량,매출,거래건수,매출원가,상태\n2026-11-14,음료,아메리카노,10,45000,8,15000,완료" : "기준일,카테고리,상품명,현재재고,단위,일평균판매,입고소요일,안전재고,입고예정\n2026-11-14,음료,우유,8,개,4,3,4,0",
-                  uploadType==='sales' ? "매출_양식.csv" : "재고_양식.csv",
+                  uploadType === "sales"
+                    ? "날짜,카테고리,상품명,수량,매출,거래건수,매출원가,상태\n2026-11-14,음료,아메리카노,10,45000,8,15000,완료"
+                    : "기준일,카테고리,상품명,현재재고,단위,일평균판매,입고소요일,안전재고,입고예정\n2026-11-14,음료,우유,8,개,4,3,4,0",
+                  uploadType === "sales" ? "매출_양식.csv" : "재고_양식.csv",
                 )
               }
             >
@@ -1062,8 +1157,8 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
               {order.unit}
             </p>
             <p className="text-muted-foreground text-xs">
-              데이터 기반 예측이며 검토가 필요합니다. 확인은 검토 상태만 변경하며 공급업체에
-              실제 주문하지 않습니다.
+              데이터 기반 예측이며 검토가 필요합니다. 확인은 검토 상태만 변경하며 공급업체에 실제
+              주문하지 않습니다.
             </p>
           </div>
           <Button
@@ -1105,8 +1200,8 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
             <p>2. 매출원가가 있으면 상품 수익성을 계산합니다.</p>
             <p>3. AI 경영비서에게 운영·창업 고민을 물어보세요.</p>
             <p className="text-muted-foreground text-xs">
-              매출·재고·상담은 계정별로 저장됩니다. 체크리스트·발주 확인은 현재 화면에만 유지됩니다. 중요한 결정은 AI 답변과 원본
-              자료를 함께 검토해 주세요.
+              매출·재고·상담은 계정별로 저장됩니다. 체크리스트·발주 확인은 현재 화면에만 유지됩니다.
+              중요한 결정은 AI 답변과 원본 자료를 함께 검토해 주세요.
             </p>
           </div>
         </Modal>
@@ -1133,7 +1228,17 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
             >
               샘플 데이터로 돌아가기
             </Button>
-            {savedFileName && <Button variant="outline" onClick={()=>{showSaved();setModal(null);}}>저장된 분석 보기</Button>}
+            {savedFileName && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  showSaved();
+                  setModal(null);
+                }}
+              >
+                저장된 분석 보기
+              </Button>
+            )}
           </div>
         </Modal>
       )}
