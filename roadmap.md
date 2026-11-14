@@ -16,4 +16,4 @@
 - [x] Demonstrate startup consultation with follow-up questions.
 - [x] Finish only the requested scope; do not add further features.
 
-- [ ] Simplify email login, signup, and password recovery into a dedicated page and verify navigation.
+- [x] Simplify email login, signup, and password recovery into a dedicated page and verify navigation.
