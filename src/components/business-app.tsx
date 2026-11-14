@@ -1,6 +1,5 @@
 import { useState, useMemo } from "react";
 import { Link } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import {
   Area,
   AreaChart,
@@ -31,7 +30,6 @@ import {
   MessageSquare,
   Package,
   Plus,
-  Send,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
@@ -41,20 +39,16 @@ import {
   Upload,
   Wallet,
   X,
-  LoaderCircle,
   Rocket,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  demoSales,
   metrics,
   won,
   depletion,
   recommendedOrder,
   normalizeRows,
-  type Sale,
 } from "@/lib/business";
-import { askAssistant } from "@/lib/assistant.functions";
 import deskImage from "@/assets/business-desk.jpg";
 import { useBusinessState } from "@/components/business-state";
 import { MemberAuth } from "./member-auth";
@@ -407,11 +401,11 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
               <p>{p.name}</p>
               <small>
                 현재 {p.stock}
-                {p.unit} · 약 {depletion(p.stock, p.daily)?.toFixed(1)}일 후 소진
+                {p.unit} · {p.daily > 0 ? `약 ${depletion(p.stock, p.daily)?.toFixed(1)}일 후 소진` : '판매 속도 데이터 없음'}
               </small>
             </div>
             <span className="badge warning">
-              {p.stock / p.daily <= 2 ? "품절 위험" : "재고 부족"}
+              {p.daily <= 0 ? '분석 대기' : p.stock / p.daily <= 2 ? "품절 위험" : p.stock / p.daily <= 3 ? "재고 부족" : '정상'}
             </span>
           </div>
         ))
@@ -420,7 +414,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
       )}
       <div className="stock-bottom">
         <TriangleAlert size={12} />
-        {demo
+        {inventory.length
           ? "입고 소요 기간을 고려해 발주를 확인해 주세요."
           : "재고 파일을 연결하면 위험 품목을 확인할 수 있어요."}
       </div>
@@ -648,7 +642,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
                     </div>
                     <h2>가게의 하루를 살피는, 든든한 AI 경영비서</h2>
                     <p>
-                      {demo
+                      {inventory.length
                         ? "가상 카페의 매출 흐름과 재고를 살펴보고, 오늘의 운영을 준비해 보세요."
                         : "새로 연결한 매출 데이터를 살펴보고, 다음 운영을 준비해 보세요."}
                     </p>
@@ -756,7 +750,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
                         ? `품절 위험 ${inventory.filter((p) => p.daily > 0 && p.stock / p.daily <= 2).length}개`
                         : "재고 데이터 없음"}
                     </b>
-                    {demo ? "발주 확인이 필요해요" : ""}
+                    {inventory.length ? "입고 일정 확인" : ""}
                   </div>
                 </section>
               </div>
@@ -792,14 +786,10 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
                         </span>
                         <div>
                           <h3>
-                            {demo
-                              ? "우유·크루아상, 발주를 확인하세요"
-                              : "재고 데이터를 연결해 주세요"}
+                            {inventory.length ? "저장된 재고를 확인하세요" : "재고 데이터를 연결해 주세요"}
                           </h3>
                           <p>
-                            {demo
-                              ? "최근 판매 속도로 보면 2일 이내 소진이 예상돼요. 입고 소요 기간을 확인해 주세요."
-                              : "현재 재고 정보가 없어 발주량을 추천할 수 없어요."}
+                            {inventory.length ? `등록된 ${inventory.length}개 품목의 판매 속도와 입고 일정을 함께 확인해 주세요.` : "현재 재고 정보가 없어 발주량을 추천할 수 없어요."}
                           </p>
                         </div>
                       </div>
