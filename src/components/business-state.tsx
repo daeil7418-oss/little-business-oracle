@@ -8,12 +8,14 @@ import {
   type SetStateAction,
   type ReactNode,
 } from "react";
-import { demoSales, type Sale } from "@/lib/business";
-import { supabase } from '@/integrations/supabase/client';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useServerFn } from '@tanstack/react-start';
-import { getLatestSales, saveSalesUpload } from '@/lib/sales.functions';
-import type { User } from '@supabase/supabase-js';
+import { demoSales, type Sale, type InventoryRow } from "@/lib/business";
+import { supabase } from "@/integrations/supabase/client";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { getLatestSales, saveSalesUpload } from "@/lib/sales.functions";
+import { getLatestInventory, saveInventoryUpload } from "@/lib/inventory.functions";
+import { getAnalysisPreferences, saveAnalysisPreferences } from "@/lib/preferences.functions";
+import type { User } from "@supabase/supabase-js";
 type Task = { text: string; done: boolean };
 type State = {
   sales: Sale[];
@@ -22,10 +24,16 @@ type State = {
   loading: boolean;
   storageError: string;
   savedFileName: string;
-  saveUpload: (fileName: string, sales: Sale[]) => Promise<void>;
+  saveUpload: (name: string, rows: Sale[]) => Promise<void>;
+  saveInventory: (name: string, rows: InventoryRow[]) => Promise<void>;
+  inventoryRows: InventoryRow[];
   retryLoad: () => void;
   showDemo: () => void;
   showSaved: () => void;
+  period: string;
+  grouping: string;
+  setPeriod: (value: string) => void;
+  setGrouping: (value: string) => void;
   tasks: Task[];
   setTasks: Dispatch<SetStateAction<Task[]>>;
   confirmedOrders: string[];
@@ -35,44 +43,79 @@ const BusinessContext = createContext<State | null>(null);
 export function BusinessProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
-  const [authError, setAuthError] = useState('');
+  const [authError, setAuthError] = useState("");
   const [demoOverride, setDemoOverride] = useState(false);
   const currentUser = useRef<string | null>(null);
-  const queryClient = useQueryClient();
-  const getSaved = useServerFn(getLatestSales);
-  const saveSaved = useServerFn(saveSalesUpload);
-  const saved = useQuery({ queryKey: ['saved-sales', user?.id], queryFn: () => getSaved(), enabled: authReady && Boolean(user), retry: false });
-  const demo = demoOverride || !saved.data;
-  const sales = demo ? demoSales : saved.data.sales;
-  useEffect(() => {
-    let active = true;
-    const update = (next: User | null) => {
-      if (!active) return;
-      if (currentUser.current !== (next?.id ?? null)) {
-        queryClient.removeQueries({ queryKey: ['saved-sales'] });
-        setDemoOverride(false);
-      }
-      currentUser.current = next?.id ?? null;
-      setUser(next); setAuthReady(true); setAuthError('');
-    };
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (['INITIAL_SESSION','SIGNED_IN','SIGNED_OUT','USER_UPDATED'].includes(event)) update(session?.user ?? null);
-    });
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (!active) return;
-      if (error) { setAuthError('로그인 상태를 확인할 수 없습니다. 다시 로그인해 주세요.'); setAuthReady(true); }
-      else update(data.session?.user ?? null);
-    });
-    return () => { active = false; subscription.unsubscribe(); };
-  }, [queryClient]);
-  async function saveUpload(fileName: string, rows: Sale[]) {
-    const owner = user?.id;
-    if (!owner) throw new Error('내 매출을 저장하려면 먼저 로그인해 주세요.');
-    const result = await saveSaved({ data: { id: crypto.randomUUID(), fileName, sales: rows } });
-    if (currentUser.current !== owner) throw new Error('로그인 계정이 변경되었습니다. 다시 업로드해 주세요.');
-    queryClient.setQueryData(['saved-sales', owner], result);
-    setDemoOverride(false);
-  }
+  const cache = useQueryClient();
+  const getSales = useServerFn(getLatestSales);
+  const putSales = useServerFn(saveSalesUpload);
+  const getStock = useServerFn(getLatestInventory);
+  const putStock = useServerFn(saveInventoryUpload);
+  const getPrefs = useServerFn(getAnalysisPreferences);
+  const putPrefs = useServerFn(saveAnalysisPreferences);
+  const enabled = authReady && Boolean(user);
+  const saved = useQuery({
+    queryKey: ["member", "sales", user?.id],
+    queryFn: () => getSales(),
+    enabled,
+    retry: false,
+  });
+  const stock = useQuery({
+    queryKey: ["member", "inventory", user?.id],
+    queryFn: () => getStock(),
+    enabled,
+    retry: false,
+  });
+  const prefs = useQuery({
+    queryKey: ["member", "preferences", user?.id],
+    queryFn: () => getPrefs(),
+    enabled,
+    retry: false,
+  });
+  const demo = demoOverride || (!user && !saved.data);
+  const sales = demo ? demoSales : (saved.data?.sales ?? []);
+  const inventoryRows = demo
+    ? [
+        {
+          date: "2026-11-14",
+          name: "원두 (블렌드)",
+          category: "음료",
+          stock: 2.4,
+          unit: "kg",
+          daily: 0.9,
+          lead: 3,
+          safety: 2,
+          incoming: 0,
+        },
+        {
+          date: "2026-11-14",
+          name: "우유",
+          category: "음료",
+          stock: 8,
+          unit: "개",
+          daily: 4,
+          lead: 3,
+          safety: 4,
+          incoming: 0,
+        },
+        {
+          date: "2026-11-14",
+          name: "크루아상",
+          category: "베이커리",
+          stock: 12,
+          unit: "개",
+          daily: 8,
+          lead: 2,
+          safety: 8,
+          incoming: 0,
+        },
+      ]
+    : (stock.data?.inventory ?? []);
+  const [localPeriod, setLocalPeriod] = useState<string | null>(null);
+  const [localGrouping, setLocalGrouping] = useState<string | null>(null);
+  const period = localPeriod ?? prefs.data?.period ?? "14";
+  const grouping = localGrouping ?? prefs.data?.grouping ?? "일별";
+  const [prefsError, setPrefsError] = useState("");
   const [tasks, setTasks] = useState(
     [
       "영업 전 기기·결제 시스템 점검",
@@ -82,19 +125,123 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
     ].map((text, i) => ({ text, done: i === 1 })),
   );
   const [confirmedOrders, setConfirmedOrders] = useState<string[]>([]);
+  useEffect(() => {
+    let active = true;
+    const update = (next: User | null) => {
+      if (!active) return;
+      if (currentUser.current !== (next?.id ?? null)) {
+        void cache.cancelQueries({ queryKey: ["member"] });
+        cache.removeQueries({ queryKey: ["member"] });
+        setDemoOverride(false);
+        setLocalPeriod(null);
+        setLocalGrouping(null);
+        setConfirmedOrders([]);
+      }
+      currentUser.current = next?.id ?? null;
+      setUser(next);
+      setAuthReady(true);
+    };
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (["INITIAL_SESSION", "SIGNED_IN", "SIGNED_OUT", "USER_UPDATED"].includes(event))
+        update(session?.user ?? null);
+    });
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return;
+      if (error) {
+        setAuthError("로그인 상태를 확인하지 못했습니다.");
+        setAuthReady(true);
+      } else update(data.session?.user ?? null);
+    });
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [cache]);
+  async function saveUpload(fileName: string, rows: Sale[]) {
+    const owner = user?.id;
+    if (!owner) throw new Error("내 매출을 저장하려면 로그인해 주세요.");
+    const result = await putSales({ data: { id: crypto.randomUUID(), fileName, sales: rows } });
+    if (currentUser.current !== owner) throw new Error("계정이 변경되었습니다.");
+    cache.setQueryData(["member", "sales", owner], result);
+    setDemoOverride(false);
+  }
+  async function saveInventory(fileName: string, rows: InventoryRow[]) {
+    const owner = user?.id;
+    if (!owner) throw new Error("내 재고를 저장하려면 로그인해 주세요.");
+    const result = await putStock({ data: { id: crypto.randomUUID(), fileName, inventory: rows } });
+    if (currentUser.current !== owner) throw new Error("계정이 변경되었습니다.");
+    cache.setQueryData(["member", "inventory", owner], result);
+    setDemoOverride(false);
+  }
+  async function savePreferences(nextPeriod: string, nextGrouping: string) {
+    if (!user) return;
+    try {
+      await putPrefs({
+        data: {
+          period:
+            nextPeriod === "all"
+              ? "all"
+              : nextPeriod === "7"
+                ? "7"
+                : nextPeriod === "30"
+                  ? "30"
+                  : "14",
+          grouping:
+            nextGrouping === "분기별"
+              ? "분기별"
+              : nextGrouping === "월별"
+                ? "월별"
+                : nextGrouping === "주별"
+                  ? "주별"
+                  : "일별",
+        },
+      });
+      setPrefsError("");
+    } catch {
+      setPrefsError("분석 조건을 저장하지 못했습니다.");
+    }
+  }
+  const storageError =
+    authError ||
+    prefsError ||
+    [saved.error, stock.error, prefs.error]
+      .map((e) => (e instanceof Error ? e.message : ""))
+      .find(Boolean) ||
+    "";
   return (
     <BusinessContext.Provider
       value={{
         sales,
         demo,
         user,
-        loading: !authReady || Boolean(user && saved.isPending),
-        storageError: authError || (saved.error instanceof Error ? saved.error.message : ''),
-        savedFileName: saved.data?.fileName ?? '',
+        loading:
+          !authReady || Boolean(user && (saved.isPending || stock.isPending || prefs.isPending)),
+        storageError,
+        savedFileName: saved.data?.fileName ?? "",
         saveUpload,
-        retryLoad: () => { void saved.refetch(); },
+        saveInventory,
+        inventoryRows,
+        retryLoad: () => {
+          if (user) {
+            void saved.refetch();
+            void stock.refetch();
+            void prefs.refetch();
+          }
+        },
         showDemo: () => setDemoOverride(true),
         showSaved: () => setDemoOverride(false),
+        period,
+        grouping,
+        setPeriod: (value) => {
+          setLocalPeriod(value);
+          void savePreferences(value, grouping);
+        },
+        setGrouping: (value) => {
+          setLocalGrouping(value);
+          void savePreferences(period, value);
+        },
         tasks,
         setTasks,
         confirmedOrders,

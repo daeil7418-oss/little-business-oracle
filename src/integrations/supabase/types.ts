@@ -14,6 +14,78 @@ export type Database = {
   }
   public: {
     Tables: {
+      analysis_preferences: {
+        Row: {
+          grouping: string
+          period: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          grouping?: string
+          period?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          grouping?: string
+          period?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      consultation_messages: {
+        Row: {
+          created_at: string
+          id: string
+          parts: Json
+          role: string
+          topic: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          parts: Json
+          role: string
+          topic?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          parts?: Json
+          role?: string
+          topic?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      inventory_uploads: {
+        Row: {
+          created_at: string
+          file_name: string
+          id: string
+          inventory: Json
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          file_name: string
+          id?: string
+          inventory: Json
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          file_name?: string
+          id?: string
+          inventory?: Json
+          user_id?: string
+        }
+        Relationships: []
+      }
       sales_uploads: {
         Row: {
           created_at: string
