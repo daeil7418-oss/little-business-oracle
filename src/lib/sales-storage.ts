@@ -8,6 +8,7 @@ export const saleSchema = z.object({
   transactions: z.number().finite().nonnegative(),
   cancelled: z.boolean(),
   category: z.string().optional(),
+  unit: z.string().optional(),
 });
 export const uploadSchema = z.object({
   id: z.string().uuid(),
@@ -24,6 +25,7 @@ export const inventorySchema = z.object({
   lead: z.number().finite().nonnegative(),
   safety: z.number().finite().nonnegative(),
   incoming: z.number().finite().nonnegative(),
+  unitCost: z.number().finite().nonnegative().nullable().optional(),
 });
 export const inventoryUploadSchema = z.object({
   id: z.string().uuid(),

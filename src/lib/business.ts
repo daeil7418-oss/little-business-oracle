@@ -7,6 +7,7 @@ export type Sale = {
   transactions: number;
   cancelled: boolean;
   category?: string | undefined;
+  unit?: string;
 };
 export const demoSales: Sale[] = Array.from({ length: 14 }, (_, i) => ({
   date: `2026-11-${String(i + 1).padStart(2, "0")}`,
@@ -76,6 +77,7 @@ export function normalizeRows(rows: Record<string, unknown>[]): Sale[] {
       date: date.replaceAll("/", "-").slice(0, 10),
       product: String(r["상품명"] ?? r["product"] ?? "상품 데이터 없음"),
       category: String(r["카테고리"] ?? r["category"] ?? "미분류"),
+      unit: String(r["단위"] ?? r["unit"] ?? "개"),
       amount,
       transactions,
       quantity,
@@ -98,10 +100,12 @@ export type InventoryRow = {
   lead: number;
   safety: number;
   incoming: number;
+  unitCost?: number | null;
 };
 export function normalizeInventory(rows: Record<string, unknown>[]): InventoryRow[] {
   return rows.map((r, i) => {
-    const num = (v: unknown) => Number(String(v ?? 0).replace(/[,\s]/g, ""));
+    const num = (v: unknown) => Number(String(v ?? 0).replace(/[,₩원\s]/g, ""));
+    const rawCost = r["단위원가"] ?? r["매입단가"] ?? r["원가"] ?? r["unitCost"];
     const date = String(r["기준일"] ?? r["날짜"] ?? r["date"] ?? "")
       .replaceAll("/", "-")
       .slice(0, 10);
@@ -116,11 +120,13 @@ export function normalizeInventory(rows: Record<string, unknown>[]): InventoryRo
       lead: num(r["입고소요일"] ?? r["lead"]),
       safety: num(r["안전재고"] ?? r["safety"]),
       incoming: num(r["입고예정"] ?? r["incoming"]),
+      unitCost: rawCost === undefined || rawCost === "" || rawCost === null ? null : num(rawCost),
     };
     if (
       !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
       !item.name ||
       raw === undefined ||
+      (item.unitCost !== null && (!Number.isFinite(item.unitCost) || item.unitCost < 0)) ||
       [item.stock, item.daily, item.lead, item.safety, item.incoming].some(
         (n) => !Number.isFinite(n) || n < 0,
       )
@@ -132,13 +138,29 @@ export function normalizeInventory(rows: Record<string, unknown>[]): InventoryRo
 export function latestInventory(rows: InventoryRow[]) {
   const map = new Map<string, InventoryRow>();
   rows.forEach((r) => {
-    const key = `${r.name}|${r.unit}`;
+    const key = JSON.stringify([r.name, r.category, r.unit]);
     const prev = map.get(key);
     if (!prev || r.date >= prev.date) map.set(key, r);
   });
   return [...map.values()];
 }
+export function linkInventoryCosts(sales: Sale[], inventory: InventoryRow[]): Sale[] {
+  return sales.map((sale) => {
+    if (sale.cost !== null) return sale;
+    const candidates = inventory.filter((row) =>
+      row.name.trim() === sale.product.trim() &&
+      row.category === (sale.category ?? "미분류") &&
+      row.unit === (sale.unit ?? "개") && row.date <= sale.date,
+    );
+    const latest = candidates.reduce<InventoryRow | undefined>(
+      (prev, row) => !prev || row.date >= prev.date ? row : prev, undefined,
+    );
+    if (latest?.unitCost === undefined || latest.unitCost === null) return sale;
+    return { ...sale, cost: latest.unitCost * sale.quantity };
+  });
+}
 export function categoryComparison(sales: Sale[], inventory: InventoryRow[]) {
+  sales = linkInventoryCosts(sales, inventory);
   const stocks = latestInventory(inventory);
   const categories = [
     ...new Set([...sales.map((s) => s.category ?? "미분류"), ...stocks.map((r) => r.category)]),
@@ -163,6 +185,7 @@ export function categoryComparison(sales: Sale[], inventory: InventoryRow[]) {
   });
 }
 export function trendData(sales: Sale[], inventory: InventoryRow[], grouping: "month" | "quarter") {
+  sales = linkInventoryCosts(sales, inventory);
   const key = (date: string) =>
     grouping === "month"
       ? date.slice(0, 7)
@@ -179,6 +202,8 @@ export function trendData(sales: Sale[], inventory: InventoryRow[], grouping: "m
       return {
         period,
         revenue: m.revenue,
+        grossProfit: m.grossProfit,
+        margin: m.margin,
         ...Object.fromEntries(
           units.map((unit) => {
             const matching = snapshot.filter((r) => r.unit === unit);

@@ -8,7 +8,7 @@ import {
   type SetStateAction,
   type ReactNode,
 } from "react";
-import { demoSales, type Sale, type InventoryRow } from "@/lib/business";
+import { demoSales, linkInventoryCosts, type Sale, type InventoryRow } from "@/lib/business";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -73,7 +73,7 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
     retry: false,
   });
   const demo = demoOverride || (!user && !saved.data);
-  const sales = demo ? demoSales : (saved.data?.sales ?? []);
+  const originalSales = demo ? demoSales : (saved.data?.sales ?? []);
   const inventoryRows = demo
     ? [
         {
@@ -111,6 +111,7 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
         },
       ]
     : (stock.data?.inventory ?? []);
+  const sales = linkInventoryCosts(originalSales, inventoryRows);
   const [localPeriod, setLocalPeriod] = useState<string | null>(null);
   const [localGrouping, setLocalGrouping] = useState<string | null>(null);
   const period = localPeriod ?? prefs.data?.period ?? "14";

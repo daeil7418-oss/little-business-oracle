@@ -7,8 +7,40 @@ import {
   normalizeInventory,
   categoryComparison,
   trendData,
+  linkInventoryCosts,
 } from "../lib/business";
 describe("Business calculations", () => {
+  const stock = normalizeInventory([
+    { 기준일: "2026-01-01", 상품명: "라떼", 카테고리: "음료", 현재재고: 20, 단위원가: "1,000원" },
+    { 기준일: "2026-02-01", 상품명: "라떼", 카테고리: "음료", 현재재고: 10, 단위원가: 1500 },
+  ]);
+  const sales = normalizeRows([
+    { 거래일: "2026-01-15", 상품명: "라떼", 카테고리: "음료", 판매수량: 10, 매출: 50000 },
+    { 거래일: "2026-02-15", 상품명: "라떼", 카테고리: "음료", 판매수량: 20, 매출: 100000 },
+  ]);
+  it("multiplies dated inventory unit cost by sold quantity", () => {
+    expect(linkInventoryCosts(sales, stock).map((r) => r.cost)).toEqual([10000, 30000]);
+    expect(sales[0]?.cost).toBeNull();
+  });
+  it("keeps explicit sales cost ahead of inventory cost", () => {
+    expect(linkInventoryCosts([{ ...sales[0], cost: 5000 } as typeof sales[number]], stock)[0]?.cost).toBe(5000);
+  });
+  it("does not match future, unlike-unit or unlike-category inventory", () => {
+    expect(linkInventoryCosts(sales, stock.map((r) => ({ ...r, unit: "kg" })))[0]?.cost).toBeNull();
+    expect(linkInventoryCosts(sales, stock.map((r) => ({ ...r, category: "식품" })))[0]?.cost).toBeNull();
+    expect(linkInventoryCosts(sales, stock.map((r) => ({ ...r, date: "2026-03-01" })))[0]?.cost).toBeNull();
+  });
+  it("calculates monthly and weighted quarterly margin from linked costs", () => {
+    expect(trendData(sales, stock, "month").rows.map((r) => r.margin)).toEqual([80, 70]);
+    expect(trendData(sales, stock, "quarter").rows[0]?.margin).toBeCloseTo(73.333333);
+    expect(categoryComparison(sales, stock)[0]?.cost).toBe(40000);
+  });
+  it("leaves incomplete period costs unknown and excludes refunds", () => {
+    const base = sales[0];
+    if (!base) throw new Error("Missing test sale");
+    expect(trendData([...sales, { ...base, product: "미등록" }], stock, "month").rows[0]?.margin).toBeNull();
+    expect(trendData([...sales, { ...base, amount: 99999, cancelled: true }], stock, "month").rows[0]?.revenue).toBe(50000);
+  });
   it("compares category revenue, cost and gross margin", () => {
     const result = categoryComparison(
       normalizeRows([

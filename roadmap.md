@@ -15,3 +15,4 @@
 - [ ] Verify category and monthly charts with an Excel upload.
 - [ ] Prepare email domain and daily morning schedule (blocked pending sender domain).
 - [ ] Demonstrate startup consultation with follow-up questions.
+- [ ] Finish only the requested scope; do not add further features.
