@@ -11,3 +11,7 @@
 - [x] Save AI startup consultations and show readable dashboard history.
 - [x] Store inventory privately per member and test cross-account isolation.
 - Morning AI email briefing deferred at user request; no sending or schedule configured.
+- [ ] Link inventory unit costs to sales and show margin trends.
+- [ ] Verify category and monthly charts with an Excel upload.
+- [ ] Prepare email domain and daily morning schedule (blocked pending sender domain).
+- [ ] Demonstrate startup consultation with follow-up questions.
