@@ -10,3 +10,4 @@
 - [ ] Add monthly and quarterly sales/inventory trend charts.
 - [ ] Save AI startup consultations and show readable dashboard history.
 - [ ] Store inventory privately per member and test cross-account isolation.
+- [ ] Add morning AI email briefing; requires a verified sender domain and recipient/time preferences.
