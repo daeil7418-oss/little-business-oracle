@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Area,
   AreaChart,
@@ -45,7 +45,6 @@ import { Button } from "@/components/ui/button";
 import { metrics, won, depletion, recommendedOrder, normalizeRows } from "@/lib/business";
 import deskImage from "@/assets/business-desk.jpg";
 import { useBusinessState } from "@/components/business-state";
-import { MemberAuth } from "./member-auth";
 import { OperationsAnalysis } from "./operations-analysis";
 import { ConsultationChat, ConsultationHistory } from "./consultation-chat";
 import { normalizeInventory, latestInventory, type InventoryRow } from "@/lib/business";
@@ -90,6 +89,7 @@ function Modal({
   );
 }
 export function BusinessApp({ view = "dashboard" }: { view?: View }) {
+  const navigate = useNavigate();
   const {
     sales,
     demo,
@@ -558,7 +558,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
             >
               <Bell size={18} />
             </Button>
-            <Button variant="outline" size="sm" onClick={() => setModal("auth")}>
+            <Button variant="outline" size="sm" onClick={() => navigate({ to: "/auth" })}>
               {user ? "내 계정" : "로그인"}
             </Button>
           </div>
@@ -621,7 +621,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
             <ConsultationChat
               topic={view === "startup" ? "startup" : "business"}
               summary={summary}
-              onLogin={() => setModal("auth")}
+              onLogin={() => navigate({ to: "/auth" })}
             />
           ) : (
             <>
@@ -1000,17 +1000,12 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
           </Button>
         )}
       </div>
-      {modal === "auth" && (
-        <Modal title={user ? "내 계정" : "회원 로그인"} onClose={() => setModal(null)}>
-          <MemberAuth />
-        </Modal>
-      )}
       {modal === "upload" && (
         <Modal title="경영 데이터 업로드" onClose={() => setModal(null)}>
           {!user && (
             <div className="storage-banner">
               내 데이터를 저장하려면 로그인해 주세요.
-              <Button onClick={() => setModal("auth")}>로그인 / 회원가입</Button>
+              <Button onClick={() => navigate({ to: "/auth" })}>로그인 / 회원가입</Button>
             </div>
           )}
           <div className="segmented mb-4">
