@@ -60,8 +60,8 @@ export function MemberAuth() {
     });
     if (result.error) {
       setError("로그인에 연결하지 못했습니다. 다시 시도해 주세요.");
-      setBusy(false);
     }
+    setBusy(false);
   }
   if (user)
     return (

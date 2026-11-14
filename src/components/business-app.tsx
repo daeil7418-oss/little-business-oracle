@@ -133,12 +133,8 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
   const end = new Date(`${lastDate}T12:00:00`);
   const begin = new Date(end);
   begin.setDate(end.getDate() - days + 1);
-  const selected = useMemo(
-    () =>
-      sales.filter(
-        (s) => new Date(`${s.date}T12:00:00`) >= begin && new Date(`${s.date}T12:00:00`) <= end,
-      ),
-    [sales, period, lastDate],
+  const selected = sales.filter(
+    (s) => new Date(`${s.date}T12:00:00`) >= begin && new Date(`${s.date}T12:00:00`) <= end,
   );
   const m = metrics(selected);
   const previousEnd = new Date(begin);
