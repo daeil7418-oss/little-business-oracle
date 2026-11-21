@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { ASSISTANT_INSTRUCTIONS } from "@/lib/assistant-policy";
+import { ASSISTANT_INSTRUCTIONS, GENERAL_INSTRUCTIONS } from "@/lib/assistant-policy";
 import { redactPersonalInfo } from "@/lib/privacy";
+import { isOperator } from "@/lib/operator-check.server-safe";
 import { calculateDailyStartupCustomers } from "@/lib/startup-calculations";
 
 export const Route = createFileRoute("/api/public/consultation")({
@@ -40,8 +41,9 @@ export const Route = createFileRoute("/api/public/consultation")({
           .safeParse(await request.json().catch(() => null));
         if (!parsed.success) return new Response("질문 형식을 확인해 주세요.", { status: 400 });
         const { buildAssistantContext } = await import("@/lib/assistant-context.server");
-        let summary: unknown;
-        try {
+        const operator = await isOperator(client as never, user.user.id);
+        let summary: unknown = null;
+        if (operator) try {
           summary = await buildAssistantContext(client, user.user.id, process.env["DATA_GO_KEY"]);
         } catch {
           return new Response("경영 요약을 준비하지 못했습니다. 잠시 후 다시 시도해 주세요.", {
@@ -66,11 +68,12 @@ export const Route = createFileRoute("/api/public/consultation")({
               const response = await streamResponse(
                 {
                   model: "openai/gpt-6-astra",
-                  instructions:
-                    data.topic === "startup"
+                  instructions: !operator
+                    ? GENERAL_INSTRUCTIONS
+                    : data.topic === "startup"
                       ? `${ASSISTANT_INSTRUCTIONS}\n창업 상담 질문에는 실제 준비 순서와 확인 기준을 답하되, 제공된 기록이 없는 수치는 기록 없음이라고 답한다. 앱이 계산한 창업 필요 고객 수가 null이 아니면 dailyCustomers 값을 그대로 사용하고 이 값을 기록 없음이라고 하지 않는다.`
                       : ASSISTANT_INSTRUCTIONS,
-                  input: `경영 요약 및 오늘 수신 외부 정보: ${JSON.stringify(summary)}\n앱이 계산한 창업 필요 고객 수: ${JSON.stringify(data.topic === "startup" ? calculateDailyStartupCustomers(data.question) : null)}\n최근 대화: ${JSON.stringify(data.history)}\n질문: ${data.question}`,
+                  input: `${operator ? `경영 요약 및 오늘 수신 외부 정보: ${JSON.stringify(summary)}\n` : ""}앱이 계산한 창업 필요 고객 수: ${JSON.stringify(data.topic === "startup" ? calculateDailyStartupCustomers(data.question) : null)}\n최근 대화: ${JSON.stringify(data.history)}\n질문: ${data.question}`,
                   max_output_tokens: 1800,
                 },
                 { signal: request.signal },

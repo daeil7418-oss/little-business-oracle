@@ -1,14 +1,9 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { requireOperator } from "@/lib/operator-guard";
+import { createFileRoute } from "@tanstack/react-router";
 import { BusinessApp } from "@/components/business-app";
-import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/admin/consulting")({
   ssr: false,
-  beforeLoad: async () => {
-    const { data } = await supabase.auth.getUser();
-    if (!data.user) throw redirect({ to: "/auth" });
-    const { data: ok } = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
-    if (ok !== true) throw redirect({ to: "/" });
-  },
+  beforeLoad: requireOperator,
   head: () => ({
     meta: [
       { title: "사장님 AI | 컨설팅 준비" },

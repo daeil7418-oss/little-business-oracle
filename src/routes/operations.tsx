@@ -1,6 +1,9 @@
+import { requireOperator } from "@/lib/operator-guard";
 import { createFileRoute } from "@tanstack/react-router";
 import { BusinessApp } from "@/components/business-app";
 export const Route = createFileRoute("/operations")({
+  ssr: false,
+  beforeLoad: requireOperator,
   head: () => ({
     meta: [
       { title: "사장님 AI | 고객·운영 관리" },

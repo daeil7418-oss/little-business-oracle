@@ -35,7 +35,7 @@ export function ConsultationChat({
   topic: "startup" | "business";
   onLogin: () => void;
 }) {
-  const { user } = useBusinessState();
+  const { user, isOperator } = useBusinessState();
   const get = useServerFn(getConsultations);
   const save = useServerFn(saveConsultation);
   const cache = useQueryClient();
@@ -260,7 +260,7 @@ export function ConsultationChat({
           </div>
         </section>
       )}
-      {topic === "business" && (
+      {topic === "business" && isOperator && (
         <DailyBriefing
           onAsk={() => {
             textarea.current?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -354,7 +354,7 @@ export function ConsultationChat({
   );
 }
 export function ConsultationHistory() {
-  const { user } = useBusinessState();
+  const { user, isOperator } = useBusinessState();
   const get = useServerFn(getConsultations);
   const query = useQuery({
     queryKey: ["member", "consultations", user?.id],

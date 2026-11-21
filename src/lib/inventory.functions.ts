@@ -1,9 +1,11 @@
+import { assertOperator } from "@/lib/operator-check.server-safe";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { inventorySchema, inventoryUploadSchema } from "./sales-storage";
 export const getLatestInventory = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    await assertOperator(context.supabase, context.userId);
     const { data, error } = await context.supabase
       .from("inventory_uploads")
       .select("id,file_name,inventory,created_at")
@@ -24,6 +26,7 @@ export const saveInventoryUpload = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(inventoryUploadSchema)
   .handler(async ({ data, context }) => {
+    await assertOperator(context.supabase, context.userId);
     const { error } = await context.supabase.from("inventory_uploads").insert({
       id: data.id,
       user_id: context.userId,

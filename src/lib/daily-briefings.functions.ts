@@ -1,3 +1,4 @@
+import { assertOperator } from "@/lib/operator-check.server-safe";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -25,6 +26,7 @@ export const getDailyBriefing = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ regenerate: z.boolean().optional() }).optional())
   .handler(async ({ context, data }) => {
+    await assertOperator(context.supabase, context.userId);
     const today = kstDateString(new Date());
     const regenerate = data?.regenerate ?? false;
     const select = () =>

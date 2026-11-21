@@ -21,6 +21,7 @@ type State = {
   sales: Sale[];
   demo: boolean;
   user: User | null;
+  isOperator: boolean;
   loading: boolean;
   storageError: string;
   savedFileName: string;
@@ -53,7 +54,16 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
   const putStock = useServerFn(saveInventoryUpload);
   const getPrefs = useServerFn(getAnalysisPreferences);
   const putPrefs = useServerFn(saveAnalysisPreferences);
-  const enabled = authReady && Boolean(user);
+  const role = useQuery({
+    queryKey: ["member", "is-operator", user?.id],
+    enabled: authReady && Boolean(user),
+    queryFn: async () => {
+      const { data } = await supabase.rpc("has_role", { _user_id: user!.id, _role: "admin" });
+      return data === true;
+    },
+  });
+  const isOperator = role.data === true;
+  const enabled = authReady && isOperator;
   const saved = useQuery({
     queryKey: ["member", "sales", user?.id],
     queryFn: () => getSales(),
@@ -217,8 +227,9 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
         sales,
         demo,
         user,
+        isOperator,
         loading:
-          !authReady || Boolean(user && (saved.isPending || stock.isPending || prefs.isPending)),
+          !authReady || Boolean(user && role.isPending) || Boolean(enabled && (saved.isPending || stock.isPending || prefs.isPending)),
         storageError,
         savedFileName: saved.data?.fileName ?? "",
         saveUpload,

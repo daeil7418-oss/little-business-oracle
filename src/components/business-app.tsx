@@ -79,7 +79,7 @@ const nav = [
   { view: "inventory", path: "/inventory", label: "재고·발주 관리", icon: Package },
   { view: "profit", path: "/profit", label: "수익성 분석", icon: Wallet },
   { view: "operations", path: "/operations", label: "고객·운영 관리", icon: ClipboardList },
-  { view: "assistant", path: "/", label: "AI 비서 대화", icon: Sparkles },
+  { view: "assistant", path: "/assistant", label: "AI 비서 대화", icon: Sparkles },
   { view: "startup", path: "/startup", label: "창업 상담", icon: Rocket },
   { view: "support", path: "/support", label: "지원사업", icon: HandCoins },
   { view: "lectures", path: "/lectures", label: "강의·컨설팅", icon: Rocket },
@@ -136,6 +136,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
     setPeriod,
     grouping: granularity,
     setGrouping: setGranularity,
+    isOperator,
   } = useBusinessState();
   const inventory = latestInventory(inventoryRows);
   const [uploadType, setUploadType] = useState<"sales" | "inventory">("sales");
@@ -217,14 +218,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
   const title =
     [...nav, ...adminNav].find((n) => n.view === view)?.label ??
     (view === "startup" ? "창업 상담" : "경영 대시보드");
-  const isAdmin = useQuery({
-    queryKey: ["member", "is-admin", user?.id],
-    enabled: Boolean(user),
-    queryFn: async () => {
-      const { data } = await supabase.rpc("has_role", { _user_id: user!.id, _role: "admin" });
-      return data === true;
-    },
-  }).data === true;
+  const isAdmin = isOperator;
   async function importFile(file: File, kind: "sales" | "inventory" = uploadType) {
     setImportError("");
     setImporting(true);
@@ -508,9 +502,11 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
             <small>AI</small>
           </span>
         </Link>
+        {isAdmin && (
+          <>
         <div className="nav-label">내 사업 관리</div>
         <nav>
-          {nav.slice(0, 5).map((n) => (
+          {[...nav.slice(0, 5), ...adminNav].map((n) => (
             <Link
               key={n.view}
               to={n.path}
@@ -522,9 +518,11 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
             </Link>
           ))}
         </nav>
-        <div className="nav-label mt-5">사장님의 든든한 파트너</div>
+          </>
+        )}
+        <div className={`nav-label ${isAdmin ? "mt-5" : ""}`}>사장님의 든든한 파트너</div>
         <nav>
-          {nav.slice(5).filter((n) => n.view !== "startup").map((n) => (
+          {nav.slice(5).filter((n) => n.view !== "startup").sort((a, b) => ["assistant", "lectures", "support"].indexOf(a.view) - ["assistant", "lectures", "support"].indexOf(b.view)).map((n) => (
             <Link
               key={n.view}
               to={n.path}
@@ -537,24 +535,6 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
             </Link>
           ))}
         </nav>
-        {isAdmin && (
-          <>
-            <div className="nav-label mt-5">운영자</div>
-            <nav>
-              {adminNav.map((n) => (
-                <Link
-                  key={n.view}
-                  to={n.path}
-                  className={`nav-item ${view === n.view ? "active" : ""}`}
-                  onClick={() => setMobile(false)}
-                >
-                  <n.icon />
-                  {n.label}
-                </Link>
-              ))}
-            </nav>
-          </>
-        )}
         <div className="sidebar-bottom">
           <div className="sidebar-tip">
             <div className="flex items-center gap-2">
