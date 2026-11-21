@@ -1,0 +1,2 @@
+ALTER TABLE public.applications ADD COLUMN attachments jsonb NOT NULL DEFAULT '[]'::jsonb;
+CREATE POLICY "Operators read application files" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'application-files' AND public.has_role(auth.uid(), 'admin'));

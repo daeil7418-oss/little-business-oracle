@@ -1,7 +1,41 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertOperator } from "@/lib/operator-check.server-safe";
-import { applicationSchema, LECTURES } from "@/lib/applications";
+import { z } from "zod";
+import { applicationSchema, fileExt, fileMetaSchema, fileProblem, LECTURES, MAX_FILES } from "@/lib/applications";
+
+const BUCKET = "application-files";
+
+/** Public: hands out one-time upload slots for allowed files only. */
+export const createUploadUrls = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => z.object({ files: z.array(fileMetaSchema).min(1).max(MAX_FILES) }).parse(input))
+  .handler(async ({ data }) => {
+    data.files.forEach((f, i) => {
+      const p = fileProblem(f.name, f.size, i);
+      if (p) throw new Error(p);
+    });
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const uploadId = crypto.randomUUID();
+    const slots = [];
+    for (const [i, f] of data.files.entries()) {
+      const path = `pending/${uploadId}/${i}.${fileExt(f.name)}`;
+      const { data: s, error } = await supabaseAdmin.storage.from(BUCKET).createSignedUploadUrl(path);
+      if (error || !s) throw new Error("파일을 올릴 준비를 하지 못했습니다.");
+      slots.push({ name: f.name, size: f.size, path, token: s.token });
+    }
+    return { uploadId, slots };
+  });
+
+/** Operator only: short-lived link to open an attached file. */
+export const getAttachmentUrl = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ path: z.string().startsWith("pending/").max(400) }).parse(input))
+  .handler(async ({ context, data }) => {
+    await assertOperator(context.supabase, context.userId);
+    const { data: s, error } = await context.supabase.storage.from(BUCKET).createSignedUrl(data.path, 300);
+    if (error || !s) throw new Error("파일을 열지 못했습니다.");
+    return { url: s.signedUrl };
+  });
 
 /** Public: anyone can apply. Saved with server credentials; no one but operators can read. */
 export const submitApplication = createServerFn({ method: "POST" })
@@ -10,6 +44,13 @@ export const submitApplication = createServerFn({ method: "POST" })
     if (data.kind === "lecture" && !LECTURES.some((l) => l.title === data.lectureTitle))
       throw new Error("강의를 다시 선택해 주세요.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let attachments: { name: string; path: string; size: number }[] = [];
+    if (data.kind === "consulting" && data.attachments?.files.length) {
+      const prefix = `pending/${data.attachments.uploadId}`;
+      const { data: listed } = await supabaseAdmin.storage.from(BUCKET).list(prefix, { limit: 100 });
+      const present = new Set((listed ?? []).map((o) => `${prefix}/${o.name}`));
+      attachments = data.attachments.files.filter((f) => f.path.startsWith(prefix + "/") && present.has(f.path));
+    }
     const row =
       data.kind === "consulting"
         ? {
@@ -19,6 +60,7 @@ export const submitApplication = createServerFn({ method: "POST" })
             concern: data.concern,
             preferred_date: data.preferredDate,
             preferred_slot: data.preferredSlot,
+            attachments,
           }
         : { kind: "lecture", lecture_title: data.lectureTitle };
     const { data: saved, error } = await supabaseAdmin

@@ -39,6 +39,7 @@ export type Database = {
         Row: {
           applicant_type: string
           areas: string[]
+          attachments: Json
           concern: string
           consent: boolean
           created_at: string
@@ -55,6 +56,7 @@ export type Database = {
         Insert: {
           applicant_type: string
           areas?: string[]
+          attachments?: Json
           concern?: string
           consent?: boolean
           created_at?: string
@@ -71,6 +73,7 @@ export type Database = {
         Update: {
           applicant_type?: string
           areas?: string[]
+          attachments?: Json
           concern?: string
           consent?: boolean
           created_at?: string

@@ -3,7 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
-import { Check, Phone } from "lucide-react";
+import { Check, FileUp, Phone, X } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import { Calendar } from "@/components/ui/calendar";
 import {
   APPLICANT_TYPES,
@@ -11,12 +12,15 @@ import {
   DONE_MESSAGE,
   LECTURES,
   PHONE_NUMBER,
+  NO_FILE_NOTE,
+  SALES_DATA_NOTE,
+  fileProblem,
   SLOTS,
   canProceedAreas,
   isValidPhone,
   toggleArea,
 } from "@/lib/applications";
-import { listApplications, submitApplication } from "@/lib/applications.functions";
+import { createUploadUrls, getAttachmentUrl, listApplications, submitApplication } from "@/lib/applications.functions";
 
 const big = "text-[17px] leading-relaxed";
 const btn = "min-h-14 rounded-xl px-6 text-[18px] font-bold disabled:opacity-40";
@@ -64,14 +68,61 @@ function Field({ label, required, group, children }: { label: string; required?:
     </Tag>
   );
 }
-function Consent({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) {
+function Consent({ value, onChange, withSales }: { value: boolean; onChange: (v: boolean) => void; withSales?: boolean }) {
   return (
     <div className="rounded-xl border-2 border-border bg-card p-5">
       <p className={big}>수집 항목: 이름, 연락처, 구분 등 신청서에 적은 내용 · 이용 목적: 신청 확인 연락 · 보관: 상담 종료 후 1년</p>
+      {withSales && <p className={`${big} mt-2 font-semibold`}>{SALES_DATA_NOTE}</p>}
       <label className={`${big} mt-3 flex items-center gap-3 font-bold`}>
         <input type="checkbox" className="size-7 accent-[var(--warm)]" checked={value} onChange={(e) => onChange(e.target.checked)} />
         개인정보 수집·이용에 동의합니다 (필수)
       </label>
+    </div>
+  );
+}
+function FilePicker({ files, setFiles }: { files: File[]; setFiles: (f: File[]) => void }) {
+  const [msg, setMsg] = useState("");
+  const [over, setOver] = useState(false);
+  function add(list: FileList | null) {
+    if (!list) return;
+    const next = [...files];
+    const problems: string[] = [];
+    for (const f of Array.from(list)) {
+      const p = fileProblem(f.name, f.size, next.length);
+      if (p) problems.push(p); else next.push(f);
+    }
+    setFiles(next);
+    setMsg(problems.join(" "));
+  }
+  return (
+    <div className="space-y-3">
+      <p className={`${big} font-bold`}>자료 올리기 <span className="font-normal">(선택)</span></p>
+      <p className={`${big} rounded-xl bg-secondary p-4`}>{NO_FILE_NOTE}</p>
+      <div
+        onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }}
+        className={`rounded-2xl border-[3px] border-dashed p-8 text-center ${over ? "border-warm bg-secondary" : "border-border bg-card"}`}
+      >
+        <FileUp className="mx-auto mb-3 size-10 text-primary" />
+        <p className={big}>매출 엑셀(.xlsx, .xls, .csv), PDF, 사진을 여기에 끌어다 놓으세요</p>
+        <p className={`${big} mb-4`}>여러 개 올릴 수 있어요 (한 파일 20MB, 최대 10개)</p>
+        <label className={`${primaryBtn} inline-flex cursor-pointer items-center`}>
+          파일 선택
+          <input type="file" multiple className="sr-only" accept=".xlsx,.xls,.csv,.pdf,image/*" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
+        </label>
+      </div>
+      {msg && <p className={`${big} text-destructive`}>{msg}</p>}
+      {files.length > 0 && (
+        <ul className="space-y-2">
+          {files.map((f, i) => (
+            <li key={i} className="flex items-center gap-3 rounded-xl border-2 border-border bg-card p-3">
+              <span className={`${big} flex-1 break-all`}>{f.name} <span className="text-muted-foreground">({(f.size / 1024 / 1024).toFixed(1)}MB)</span></span>
+              <button type="button" className={`${ghostBtn} flex items-center gap-1`} onClick={() => setFiles(files.filter((_, j) => j !== i))}><X />빼기</button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -100,6 +151,8 @@ export function ConsultingApply() {
   const [date, setDate] = useState<Date>();
   const [slot, setSlot] = useState("");
   const [consent, setConsent] = useState(false);
+  const [files, setFiles] = useState<File[]>([]);
+  const getSlots = useServerFn(createUploadUrls);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
@@ -108,7 +161,16 @@ export function ConsultingApply() {
   async function send() {
     setBusy(true); setError("");
     try {
-      await submit({ data: { kind: "consulting", areas, applicantType: type, name, phone, industry, concern, preferredDate: format(date!, "yyyy-MM-dd"), preferredSlot: slot, consent } });
+      let attachments: { uploadId: string; files: { name: string; path: string; size: number }[] } | undefined;
+      if (files.length) {
+        const { uploadId, slots } = await getSlots({ data: { files: files.map((f) => ({ name: f.name, size: f.size })) } });
+        for (const [i, s] of slots.entries()) {
+          const { error: upErr } = await supabase.storage.from("application-files").uploadToSignedUrl(s.path, s.token, files[i]!);
+          if (upErr) throw upErr;
+        }
+        attachments = { uploadId, files: slots.map(({ name, path, size }) => ({ name, path, size })) };
+      }
+      await submit({ data: { attachments, kind: "consulting", areas, applicantType: type, name, phone, industry, concern, preferredDate: format(date!, "yyyy-MM-dd"), preferredSlot: slot, consent } });
       setDone(true);
     } catch { setError("신청을 저장하지 못했습니다. 다시 눌러 주시거나 전화로 신청해 주세요."); }
     setBusy(false);
@@ -155,9 +217,10 @@ export function ConsultingApply() {
                 <Calendar mode="single" selected={date} onSelect={setDate} locale={ko} disabled={{ before: new Date() }} className="pointer-events-auto rounded-xl border-2 border-border bg-card p-3 [--cell-size:3rem] text-[17px]" />
               </div>
               <Field label="희망 시간" required group><Choice options={SLOTS} value={slot} onChange={setSlot} /></Field>
-              <Consent value={consent} onChange={setConsent} />
+              <FilePicker files={files} setFiles={setFiles} />
+              <Consent value={consent} onChange={setConsent} withSales />
               {error && <p className="text-destructive">{error}</p>}
-              <div className="flex gap-3"><button className={`${ghostBtn} flex-1`} onClick={() => setStep(2)}>이전</button><button className={`${warmBtn} flex-1`} disabled={!step3Ok || busy} onClick={send}>{busy ? "보내는 중…" : "신청하기"}</button></div>
+              <div className="flex gap-3"><button className={`${ghostBtn} flex-1`} onClick={() => setStep(2)}>이전</button><button className={`${warmBtn} flex-1`} disabled={!step3Ok || busy} onClick={send}>{busy ? (files.length ? "자료 올리는 중…" : "보내는 중…") : "신청하기"}</button></div>
             </>
           )}
         </>
@@ -241,7 +304,7 @@ export function ApplicationsList() {
       <Choice options={["전체", "컨설팅", "강의"]} value={{ all: "전체", consulting: "컨설팅", lecture: "강의" }[filter]} onChange={(v) => setFilter(v === "컨설팅" ? "consulting" : v === "강의" ? "lecture" : "all")} />
       <div className="overflow-x-auto rounded-xl border-2 border-border bg-card">
         <table className="w-full min-w-[900px] text-left">
-          <thead className="bg-secondary"><tr>{["신청일", "종류", "분야 / 강의", "이름", "연락처", "구분", "업종", "고민", "희망 일정"].map((h) => <th key={h} className="p-3">{h}</th>)}</tr></thead>
+          <thead className="bg-secondary"><tr>{["신청일", "종류", "분야 / 강의", "이름", "연락처", "구분", "업종", "고민", "희망 일정", "첨부 자료"].map((h) => <th key={h} className="p-3">{h}</th>)}</tr></thead>
           <tbody>
             {shown.map((r) => (
               <tr key={r.id} className="border-t border-border align-top">
@@ -254,11 +317,31 @@ export function ApplicationsList() {
                 <td className="p-3">{r.industry || "-"}</td>
                 <td className="p-3">{r.concern || "-"}</td>
                 <td className="p-3">{r.preferred_date ? `${r.preferred_date} ${r.preferred_slot ?? ""}` : "-"}</td>
+                <td className="p-3"><Attachments value={r.attachments} /></td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
     </section>
+  );
+}
+
+function Attachments({ value }: { value: unknown }) {
+  const open = useServerFn(getAttachmentUrl);
+  const files = Array.isArray(value) ? (value as { name: string; path: string }[]) : [];
+  if (!files.length) return <>-</>;
+  return (
+    <ul className="space-y-1">
+      {files.map((f) => (
+        <li key={f.path}>
+          <button type="button" className="text-left text-primary underline" onClick={async () => {
+            const w = window.open("", "_blank");
+            try { const { url } = await open({ data: { path: f.path } }); if (w) w.location.href = url; else window.location.href = url; }
+            catch { w?.close(); alert("파일을 열지 못했습니다."); }
+          }}>{f.name}</button>
+        </li>
+      ))}
+    </ul>
   );
 }

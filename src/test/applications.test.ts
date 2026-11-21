@@ -19,3 +19,15 @@ describe("application rules", () => {
   });
   it("has two example lectures", () => expect(LECTURES).toHaveLength(2));
 });
+
+import { fileProblem } from "@/lib/applications";
+describe("consulting file upload rules", () => {
+  it("accepts sales excel, csv, pdf and photos", () => {
+    for (const n of ["매출.xlsx", "a.xls", "b.csv", "c.pdf", "d.jpg", "e.PNG", "f.heic"]) expect(fileProblem(n, 1000, 0)).toBeNull();
+  });
+  it("rejects other file types, files over 20MB, and an 11th file", () => {
+    expect(fileProblem("a.exe", 1000, 0)).not.toBeNull();
+    expect(fileProblem("a.pdf", 20 * 1024 * 1024 + 1, 0)).not.toBeNull();
+    expect(fileProblem("a.pdf", 1000, 10)).not.toBeNull();
+  });
+});
