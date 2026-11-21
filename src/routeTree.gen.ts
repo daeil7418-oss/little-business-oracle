@@ -25,6 +25,7 @@ import { Route as StartupRouteImport } from './routes/startup'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as AdminApplicationsRouteImport } from './routes/admin.applications'
 import { Route as AdminConsultingRouteImport } from './routes/admin.consulting'
+import { Route as AdminApplicationsIdRouteImport } from './routes/admin.applications_.$id'
 import { Route as ApiPublicConsultationRouteImport } from './routes/api.public.consultation'
 
 const IndexRoute = IndexRouteImport.update({
@@ -107,6 +108,11 @@ const AdminConsultingRoute = AdminConsultingRouteImport.update({
   path: '/admin/consulting',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminApplicationsIdRoute = AdminApplicationsIdRouteImport.update({
+  id: '/admin/applications_/$id',
+  path: '/admin/applications/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicConsultationRoute = ApiPublicConsultationRouteImport.update({
   id: '/api/public/consultation',
   path: '/api/public/consultation',
@@ -130,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/support': typeof SupportRoute
   '/admin/applications': typeof AdminApplicationsRoute
   '/admin/consulting': typeof AdminConsultingRoute
+  '/admin/applications/$id': typeof AdminApplicationsIdRoute
   '/api/public/consultation': typeof ApiPublicConsultationRoute
 }
 export interface FileRoutesByTo {
@@ -149,6 +156,7 @@ export interface FileRoutesByTo {
   '/support': typeof SupportRoute
   '/admin/applications': typeof AdminApplicationsRoute
   '/admin/consulting': typeof AdminConsultingRoute
+  '/admin/applications/$id': typeof AdminApplicationsIdRoute
   '/api/public/consultation': typeof ApiPublicConsultationRoute
 }
 export interface FileRoutesById {
@@ -169,6 +177,7 @@ export interface FileRoutesById {
   '/support': typeof SupportRoute
   '/admin/applications': typeof AdminApplicationsRoute
   '/admin/consulting': typeof AdminConsultingRoute
+  '/admin/applications_/$id': typeof AdminApplicationsIdRoute
   '/api/public/consultation': typeof ApiPublicConsultationRoute
 }
 export interface FileRouteTypes {
@@ -190,6 +199,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/admin/applications'
     | '/admin/consulting'
+    | '/admin/applications/$id'
     | '/api/public/consultation'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -209,6 +219,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/admin/applications'
     | '/admin/consulting'
+    | '/admin/applications/$id'
     | '/api/public/consultation'
   id:
     | '__root__'
@@ -228,6 +239,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/admin/applications'
     | '/admin/consulting'
+    | '/admin/applications_/$id'
     | '/api/public/consultation'
   fileRoutesById: FileRoutesById
 }
@@ -248,6 +260,7 @@ export interface RootRouteChildren {
   SupportRoute: typeof SupportRoute
   AdminApplicationsRoute: typeof AdminApplicationsRoute
   AdminConsultingRoute: typeof AdminConsultingRoute
+  AdminApplicationsIdRoute: typeof AdminApplicationsIdRoute
   ApiPublicConsultationRoute: typeof ApiPublicConsultationRoute
 }
 
@@ -365,6 +378,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminConsultingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/applications_/$id': {
+      id: '/admin/applications_/$id'
+      path: '/admin/applications/$id'
+      fullPath: '/admin/applications/$id'
+      preLoaderRoute: typeof AdminApplicationsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/consultation': {
       id: '/api/public/consultation'
       path: '/api/public/consultation'
@@ -392,6 +412,7 @@ const rootRouteChildren: RootRouteChildren = {
   SupportRoute: SupportRoute,
   AdminApplicationsRoute: AdminApplicationsRoute,
   AdminConsultingRoute: AdminConsultingRoute,
+  AdminApplicationsIdRoute: AdminApplicationsIdRoute,
   ApiPublicConsultationRoute: ApiPublicConsultationRoute,
 }
 export const routeTree = rootRouteImport

@@ -31,3 +31,15 @@ describe("consulting file upload rules", () => {
     expect(fileProblem("a.pdf", 1000, 10)).not.toBeNull();
   });
 });
+
+import { clientTabs, displayName } from "@/lib/clients";
+describe("client businesses", () => {
+  it("shows the business name, or the applicant name when none was given", () => {
+    expect(displayName({ business_name: "행복분식", name: "김영희" })).toBe("행복분식");
+    expect(displayName({ business_name: "", name: "김영희" })).toBe("김영희");
+  });
+  it("shows tabs only for the areas the client chose", () => {
+    expect(clientTabs(["수익성 분석", "매출·상품 분석"]).map((t) => t.view)).toEqual(["sales", "profit"]);
+    expect(clientTabs([])).toEqual([]);
+  });
+});

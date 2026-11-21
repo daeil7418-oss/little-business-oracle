@@ -1,5 +1,8 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { StatusSelect } from "@/components/client-views";
+import { displayName } from "@/lib/clients";
 import { useServerFn } from "@tanstack/react-start";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
@@ -147,6 +150,8 @@ export function ConsultingApply() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [industry, setIndustry] = useState("");
+  const [businessName, setBusinessName] = useState("");
+  const [useName, setUseName] = useState(false);
   const [concern, setConcern] = useState("");
   const [date, setDate] = useState<Date>();
   const [slot, setSlot] = useState("");
@@ -170,7 +175,7 @@ export function ConsultingApply() {
         }
         attachments = { uploadId, files: slots.map(({ name, path, size }) => ({ name, path, size })) };
       }
-      await submit({ data: { attachments, kind: "consulting", areas, applicantType: type, name, phone, industry, concern, preferredDate: format(date!, "yyyy-MM-dd"), preferredSlot: slot, consent } });
+      await submit({ data: { businessName: useName ? "" : businessName, attachments, kind: "consulting", areas, applicantType: type, name, phone, industry, concern, preferredDate: format(date!, "yyyy-MM-dd"), preferredSlot: slot, consent } });
       setDone(true);
     } catch { setError("신청을 저장하지 못했습니다. 다시 눌러 주시거나 전화로 신청해 주세요."); }
     setBusy(false);
@@ -205,6 +210,14 @@ export function ConsultingApply() {
           {step === 2 && (
             <>
               <About {...{ type, setType, name, setName, phone, setPhone }} />
+              <div className="space-y-2">
+                <p className="font-bold">업체명(가게 이름)</p>
+                <input aria-label="업체명" className={inputCls} placeholder="예: 행복분식" value={useName ? name : businessName} disabled={useName} maxLength={60} onChange={(e) => setBusinessName(e.target.value)} />
+                <button type="button" aria-pressed={useName} onClick={() => setUseName(!useName)}
+                  className={`${btn} border-2 ${useName ? "border-warm bg-warm text-warm-foreground" : "border-border bg-card text-foreground"}`}>
+                  {useName && <Check className="mr-1 inline" />}이름으로 대신하기
+                </button>
+              </div>
               <Field label="업종"><input className={inputCls} placeholder="예: 음식점, 미용실" value={industry} maxLength={50} onChange={(e) => setIndustry(e.target.value)} /></Field>
               <div className="flex gap-3"><button className={`${ghostBtn} flex-1`} onClick={() => setStep(1)}>이전</button><button className={`${primaryBtn} flex-1`} disabled={!step2Ok} onClick={() => setStep(3)}>다음</button></div>
             </>
@@ -285,63 +298,61 @@ export function LectureApply() {
 
 export function ApplicationsList() {
   const list = useServerFn(listApplications);
-  const q = useQuery({ queryKey: ["applications"], queryFn: () => list() });
-  const [filter, setFilter] = useState<"all" | "consulting" | "lecture">("all");
+  const navigate = useNavigate();
+  const q = useQuery({ queryKey: ["member", "clients-all"], queryFn: () => list() });
   const rows = q.data ?? [];
+  const clients = rows.filter((r) => r.kind === "consulting");
+  const lectures = rows.filter((r) => r.kind === "lecture");
   const counts = useMemo(() => {
     const m = new Map<string, number>();
-    for (const r of rows) for (const k of r.kind === "consulting" ? r.areas : [r.lecture_title ?? "강의"]) m.set(k, (m.get(k) ?? 0) + 1);
+    for (const r of clients) for (const k of r.areas) m.set(k, (m.get(k) ?? 0) + 1);
     return [...m];
-  }, [rows]);
+  }, [clients]);
   if (q.isLoading) return <p className={big}>불러오는 중…</p>;
   if (q.error) return <p className={`${big} text-destructive`}>신청 목록을 불러오지 못했습니다.</p>;
-  const shown = rows.filter((r) => filter === "all" || r.kind === filter);
   return (
     <section className={`space-y-5 ${big}`}>
       <div className="flex flex-wrap gap-3">
-        {counts.length ? counts.map(([k, n]) => <span key={k} className="rounded-xl border-2 border-border bg-card px-4 py-2 font-semibold">{k} <b className="text-warm">{n}건</b></span>) : <p>아직 들어온 신청이 없습니다.</p>}
+        {counts.map(([k, n]) => <span key={k} className="rounded-xl border-2 border-border bg-card px-4 py-2 font-semibold">{k} <b className="text-warm">{n}건</b></span>)}
       </div>
-      <Choice options={["전체", "컨설팅", "강의"]} value={{ all: "전체", consulting: "컨설팅", lecture: "강의" }[filter]} onChange={(v) => setFilter(v === "컨설팅" ? "consulting" : v === "강의" ? "lecture" : "all")} />
-      <div className="overflow-x-auto rounded-xl border-2 border-border bg-card">
-        <table className="w-full min-w-[900px] text-left">
-          <thead className="bg-secondary"><tr>{["신청일", "종류", "분야 / 강의", "이름", "연락처", "구분", "업종", "고민", "희망 일정", "첨부 자료"].map((h) => <th key={h} className="p-3">{h}</th>)}</tr></thead>
-          <tbody>
-            {shown.map((r) => (
-              <tr key={r.id} className="border-t border-border align-top">
-                <td className="p-3">{format(new Date(r.created_at), "M/d HH:mm")}</td>
-                <td className="p-3 font-bold">{r.kind === "consulting" ? "컨설팅" : "강의"}</td>
-                <td className="p-3">{r.kind === "consulting" ? r.areas.join(", ") : r.lecture_title}</td>
-                <td className="p-3">{r.name}</td>
-                <td className="p-3"><a className="text-primary underline" href={`tel:${r.phone}`}>{r.phone}</a></td>
-                <td className="p-3">{r.applicant_type}</td>
-                <td className="p-3">{r.industry || "-"}</td>
-                <td className="p-3">{r.concern || "-"}</td>
-                <td className="p-3">{r.preferred_date ? `${r.preferred_date} ${r.preferred_slot ?? ""}` : "-"}</td>
-                <td className="p-3"><Attachments value={r.attachments} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <h2 className="text-[22px] font-bold">컨설팅 신청 업체</h2>
+      {!clients.length ? <p>아직 들어온 컨설팅 신청이 없습니다.</p> : (
+        <div className="overflow-x-auto rounded-xl border-2 border-border bg-card">
+          <table className="w-full min-w-[760px] text-left">
+            <thead className="bg-secondary"><tr>{["업체명", "업종", "신청 분야", "신청일", "상태"].map((h) => <th key={h} className="p-3">{h}</th>)}</tr></thead>
+            <tbody>
+              {clients.map((r) => (
+                <tr key={r.id} className="cursor-pointer border-t border-border align-top hover:bg-secondary" onClick={() => navigate({ to: "/admin/applications/$id", params: { id: r.id } })}>
+                  <td className="p-3"><Link to="/admin/applications/$id" params={{ id: r.id }} className="font-bold text-primary underline" onClick={(e) => e.stopPropagation()}>{displayName(r)}</Link></td>
+                  <td className="p-3">{r.industry || "-"}</td>
+                  <td className="p-3">{r.areas.join(", ")}</td>
+                  <td className="p-3">{format(new Date(r.created_at), "yyyy-MM-dd")}</td>
+                  <td className="p-3"><StatusSelect id={r.id} value={r.status} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <h2 className="text-[22px] font-bold">강의 신청</h2>
+      {!lectures.length ? <p>아직 들어온 강의 신청이 없습니다.</p> : (
+        <div className="overflow-x-auto rounded-xl border-2 border-border bg-card">
+          <table className="w-full min-w-[640px] text-left">
+            <thead className="bg-secondary"><tr>{["신청일", "강의", "이름", "연락처", "구분"].map((h) => <th key={h} className="p-3">{h}</th>)}</tr></thead>
+            <tbody>
+              {lectures.map((r) => (
+                <tr key={r.id} className="border-t border-border">
+                  <td className="p-3">{format(new Date(r.created_at), "M/d HH:mm")}</td>
+                  <td className="p-3">{r.lecture_title}</td>
+                  <td className="p-3">{r.name}</td>
+                  <td className="p-3"><a className="text-primary underline" href={`tel:${r.phone}`}>{r.phone}</a></td>
+                  <td className="p-3">{r.applicant_type}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </section>
-  );
-}
-
-function Attachments({ value }: { value: unknown }) {
-  const open = useServerFn(getAttachmentUrl);
-  const files = Array.isArray(value) ? (value as { name: string; path: string }[]) : [];
-  if (!files.length) return <>-</>;
-  return (
-    <ul className="space-y-1">
-      {files.map((f) => (
-        <li key={f.path}>
-          <button type="button" className="text-left text-primary underline" onClick={async () => {
-            const w = window.open("", "_blank");
-            try { const { url } = await open({ data: { path: f.path } }); if (w) w.location.href = url; else window.location.href = url; }
-            catch { w?.close(); alert("파일을 열지 못했습니다."); }
-          }}>{f.name}</button>
-        </li>
-      ))}
-    </ul>
   );
 }

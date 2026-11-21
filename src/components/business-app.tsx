@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Area,
@@ -55,6 +55,8 @@ import { ConsultationChat, ConsultationHistory } from "./consultation-chat";
 import { WeatherCard } from "./weather-card";
 import { SupportPrograms } from "./support-programs";
 import { ApplicationsList, ConsultingApply, LectureApply } from "./application-forms";
+import { ClientDetailHeader, ClientPicker } from "./client-views";
+import type { AnalysisView } from "@/lib/clients";
 import { normalizeInventory, latestInventory, type InventoryRow } from "@/lib/business";
 
 type View =
@@ -68,11 +70,13 @@ type View =
   | "support"
   | "lectures"
   | "consultingApply"
+  | "clientDetail"
   | "lecturesApply"
   | "applications"
   | "consulting";
 const placeholderViews: string[] = ["lectures", "consulting"];
 const formViews: string[] = ["consultingApply", "lecturesApply", "applications"];
+const clientViews: string[] = ["sales", "inventory", "profit", "operations", "clientDetail"];
 const PARTNER_ORDER: string[] = ["assistant", "consultingApply", "lecturesApply", "support"];
 const adminNav = [
   { view: "applications", path: "/admin/applications", label: "신청 관리", icon: ClipboardList },
@@ -119,7 +123,7 @@ function Modal({
     </div>
   );
 }
-export function BusinessApp({ view = "dashboard" }: { view?: View }) {
+export function BusinessApp({ view = "dashboard", applicationId }: { view?: View; applicationId?: string }) {
   const navigate = useNavigate();
   const {
     sales,
@@ -143,7 +147,16 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
     grouping: granularity,
     setGrouping: setGranularity,
     isOperator,
+    clientId,
+    setClientId,
   } = useBusinessState();
+  const [detailTab, setDetailTab] = useState<AnalysisView | null>(null);
+  const aView: string = view === "clientDetail" ? (detailTab ?? "none") : view;
+  useEffect(() => {
+    if (view === "clientDetail" && applicationId) setClientId(applicationId);
+    else if (!clientViews.includes(view) && clientId) setClientId(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, applicationId]);
   const inventory = latestInventory(inventoryRows);
   const [uploadType, setUploadType] = useState<"sales" | "inventory">("sales");
   const [mobile, setMobile] = useState(false);
@@ -223,7 +236,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
   }, [selected]);
   const title =
     [...nav, ...adminNav].find((n) => n.view === view)?.label ??
-    (view === "startup" ? "창업 상담" : "경영 대시보드");
+    (view === "startup" ? "창업 상담" : view === "clientDetail" ? "업체 상세" : "경영 대시보드");
   const isAdmin = isOperator;
   async function importFile(file: File, kind: "sales" | "inventory" = uploadType) {
     setImportError("");
@@ -700,8 +713,20 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
             />
           ) : (
             <>
-              {view === "dashboard" && <WeatherCard />}
-              {view === "dashboard" && (
+              {["sales", "inventory", "profit", "operations"].includes(view) && <ClientPicker />}
+              {view === "clientDetail" && applicationId && (
+                <ClientDetailHeader
+                  applicationId={applicationId}
+                  tab={detailTab}
+                  setTab={setDetailTab}
+                  hasData={sales.length > 0 || inventoryRows.length > 0}
+                  importFile={importFile}
+                  importing={importing}
+                  importError={importError}
+                />
+              )}
+              {aView === "dashboard" && <WeatherCard />}
+              {aView === "dashboard" && (
                 <section
                   className={`panel dashboard-sales-upload${draggingSales ? " is-dragging" : ""}`}
                   aria-labelledby="dashboard-sales-upload-title"
@@ -778,7 +803,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
                   )}
                 </section>
               )}
-              {view === "dashboard" && (
+              {aView === "dashboard" && (
                 <section className="welcome">
                   <img
                     className="welcome-photo"
@@ -906,7 +931,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
                   </div>
                 </section>
               </div>
-              {view === "dashboard" && (
+              {aView === "dashboard" && (
                 <>
                   <div className="dashboard-grid">
                     {salesChart}
@@ -984,13 +1009,13 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
                   <ConsultationHistory />
                 </>
               )}
-              {view === "sales" && (
+              {aView === "sales" && (
                 <>
                   {salesChart}
                   <div className="wide-panel">{productTable}</div>
                 </>
               )}
-              {view === "profit" && (
+              {aView === "profit" && (
                 <section className="panel">
                   <div className="panel-header">
                     <div>
@@ -1034,7 +1059,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
                   </p>
                 </section>
               )}
-              {view === "inventory" && (
+              {aView === "inventory" && (
                 <>
                   <section className="panel">
                     <div className="panel-header">
@@ -1108,7 +1133,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
                   </section>
                 </>
               )}
-              {view === "operations" && (
+              {aView === "operations" && (
                 <>
                   <OperationsAnalysis />
                   {checklist}

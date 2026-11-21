@@ -80,6 +80,7 @@ export const applicationSchema = z.discriminatedUnion("kind", [
     preferredDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     preferredSlot: z.enum(SLOTS),
     attachments: attachmentSchema.optional(),
+    businessName: z.string().trim().max(60).optional(),
   }),
   z.object({
     kind: z.literal("lecture"),

@@ -61,6 +61,7 @@ export const submitApplication = createServerFn({ method: "POST" })
             preferred_date: data.preferredDate,
             preferred_slot: data.preferredSlot,
             attachments,
+            business_name: data.businessName ?? "",
           }
         : { kind: "lecture", lecture_title: data.lectureTitle };
     const { data: saved, error } = await supabaseAdmin

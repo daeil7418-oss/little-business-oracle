@@ -26,3 +26,10 @@ describe("App routing", () => {
       expect(router.matchRoutes(path).at(-1)?.routeId).toBe(path);
   });
 });
+
+describe("client detail page", () => {
+  it("opens a client's own detail page instead of the list", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes("/admin/applications/abc").at(-1)?.routeId).toBe("/admin/applications_/$id");
+  });
+});

@@ -40,6 +40,7 @@ export type Database = {
           applicant_type: string
           areas: string[]
           attachments: Json
+          business_name: string
           concern: string
           consent: boolean
           created_at: string
@@ -51,12 +52,14 @@ export type Database = {
           phone: string
           preferred_date: string | null
           preferred_slot: string | null
+          status: string
           user_id: string | null
         }
         Insert: {
           applicant_type: string
           areas?: string[]
           attachments?: Json
+          business_name?: string
           concern?: string
           consent?: boolean
           created_at?: string
@@ -68,12 +71,14 @@ export type Database = {
           phone: string
           preferred_date?: string | null
           preferred_slot?: string | null
+          status?: string
           user_id?: string | null
         }
         Update: {
           applicant_type?: string
           areas?: string[]
           attachments?: Json
+          business_name?: string
           concern?: string
           consent?: boolean
           created_at?: string
@@ -85,9 +90,74 @@ export type Database = {
           phone?: string
           preferred_date?: string | null
           preferred_slot?: string | null
+          status?: string
           user_id?: string | null
         }
         Relationships: []
+      }
+      client_inventory_uploads: {
+        Row: {
+          application_id: string
+          created_at: string
+          file_name: string
+          id: string
+          inventory: Json
+        }
+        Insert: {
+          application_id: string
+          created_at?: string
+          file_name: string
+          id?: string
+          inventory: Json
+        }
+        Update: {
+          application_id?: string
+          created_at?: string
+          file_name?: string
+          id?: string
+          inventory?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_inventory_uploads_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      client_sales_uploads: {
+        Row: {
+          application_id: string
+          created_at: string
+          file_name: string
+          id: string
+          sales: Json
+        }
+        Insert: {
+          application_id: string
+          created_at?: string
+          file_name: string
+          id?: string
+          sales: Json
+        }
+        Update: {
+          application_id?: string
+          created_at?: string
+          file_name?: string
+          id?: string
+          sales?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_sales_uploads_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       consultation_messages: {
         Row: {

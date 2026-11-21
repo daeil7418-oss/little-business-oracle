@@ -14,6 +14,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getLatestSales, saveSalesUpload } from "@/lib/sales.functions";
 import { getLatestInventory, saveInventoryUpload } from "@/lib/inventory.functions";
+import { getClientData, saveClientInventory, saveClientSales } from "@/lib/clients.functions";
 import { getAnalysisPreferences, saveAnalysisPreferences } from "@/lib/preferences.functions";
 import type { User } from "@supabase/supabase-js";
 type Task = { text: string; done: boolean };
@@ -22,6 +23,8 @@ type State = {
   demo: boolean;
   user: User | null;
   isOperator: boolean;
+  clientId: string | null;
+  setClientId: (id: string | null) => void;
   loading: boolean;
   storageError: string;
   savedFileName: string;
@@ -64,6 +67,24 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
   });
   const isOperator = role.data === true;
   const enabled = authReady && isOperator;
+  const [clientId, setClientIdState] = useState<string | null>(null);
+  useEffect(() => {
+    setClientIdState(sessionStorage.getItem("selected-client"));
+  }, []);
+  const setClientId = (id: string | null) => {
+    setClientIdState(id);
+    if (id) sessionStorage.setItem("selected-client", id);
+    else sessionStorage.removeItem("selected-client");
+  };
+  const getClient = useServerFn(getClientData);
+  const putClientSales = useServerFn(saveClientSales);
+  const putClientStock = useServerFn(saveClientInventory);
+  const client = useQuery({
+    queryKey: ["member", "client", clientId],
+    queryFn: () => getClient({ data: { applicationId: clientId! } }),
+    enabled: enabled && Boolean(clientId),
+    retry: false,
+  });
   const saved = useQuery({
     queryKey: ["member", "sales", user?.id],
     queryFn: () => getSales(),
@@ -82,9 +103,12 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
     enabled,
     retry: false,
   });
-  const demo = demoOverride || (!user && !saved.data);
-  const originalSales = demo ? demoSales : (saved.data?.sales ?? []);
-  const inventoryRows = demo
+  const viewingClient = Boolean(clientId && isOperator);
+  const demo = !viewingClient && (demoOverride || (!user && !saved.data));
+  const originalSales = viewingClient ? (client.data?.sales ?? []) : demo ? demoSales : (saved.data?.sales ?? []);
+  const inventoryRows = viewingClient
+    ? (client.data?.inventory ?? [])
+    : demo
     ? [
         {
           date: "2026-11-14",
@@ -171,6 +195,11 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
     };
   }, [cache]);
   async function saveUpload(fileName: string, rows: Sale[]) {
+    if (viewingClient && clientId) {
+      await putClientSales({ data: { applicationId: clientId, fileName, sales: rows } });
+      await cache.invalidateQueries({ queryKey: ["member", "client", clientId] });
+      return;
+    }
     const owner = user?.id;
     if (!owner) throw new Error("내 매출을 저장하려면 로그인해 주세요.");
     const result = await putSales({ data: { id: crypto.randomUUID(), fileName, sales: rows } });
@@ -179,6 +208,11 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
     setDemoOverride(false);
   }
   async function saveInventory(fileName: string, rows: InventoryRow[]) {
+    if (viewingClient && clientId) {
+      await putClientStock({ data: { applicationId: clientId, fileName, inventory: rows } });
+      await cache.invalidateQueries({ queryKey: ["member", "client", clientId] });
+      return;
+    }
     const owner = user?.id;
     if (!owner) throw new Error("내 재고를 저장하려면 로그인해 주세요.");
     const result = await putStock({ data: { id: crypto.randomUUID(), fileName, inventory: rows } });
@@ -217,7 +251,7 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
   const storageError =
     authError ||
     prefsError ||
-    [saved.error, stock.error, prefs.error]
+    [saved.error, stock.error, prefs.error, viewingClient ? client.error : null]
       .map((e) => (e instanceof Error ? e.message : ""))
       .find(Boolean) ||
     "";
@@ -228,15 +262,18 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
         demo,
         user,
         isOperator,
+        clientId: viewingClient ? clientId : null,
+        setClientId,
         loading:
-          !authReady || Boolean(user && role.isPending) || Boolean(enabled && (saved.isPending || stock.isPending || prefs.isPending)),
+          !authReady || Boolean(user && role.isPending) || Boolean(enabled && (saved.isPending || stock.isPending || prefs.isPending)) || Boolean(viewingClient && client.isPending),
         storageError,
-        savedFileName: saved.data?.fileName ?? "",
+        savedFileName: viewingClient ? (client.data?.salesFileName ?? "") : (saved.data?.fileName ?? ""),
         saveUpload,
         saveInventory,
         inventoryRows,
         retryLoad: () => {
           if (user) {
+            if (viewingClient) void client.refetch();
             void saved.refetch();
             void stock.refetch();
             void prefs.refetch();
