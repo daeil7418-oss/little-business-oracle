@@ -18,6 +18,6 @@
 
 - [x] Simplify email login, signup, and password recovery into a dedicated page and verify navigation.
 - [x] Add Seongnam weather card at top of dashboard from data.go.kr forecast API.
-- [ ] Add a K-Startup support-program screen with saved eligibility conditions and five evidence-based recommendations.
-- [ ] Verify condition persistence, recommendation evidence, live announcements, and desktop/mobile interactions end to end.
-- [ ] Apply the verified support-program scope only, with no additional feature work.
+- [x] Add a K-Startup support-program screen with saved eligibility conditions and five evidence-based recommendations.
+- [x] Verify condition persistence, recommendation evidence, live announcements, and desktop/mobile interactions end to end.
+- [x] Apply the verified support-program scope only, with no additional feature work.

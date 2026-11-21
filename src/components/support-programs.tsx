@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
@@ -39,6 +39,7 @@ export function SupportPrograms() {
   const getPreferences = useServerFn(getSupportPreferences);
   const putPreferences = useServerFn(saveSupportPreferences);
   const [preferences, setPreferences] = useState<SupportPreferences>(DEFAULT_SUPPORT_PREFERENCES);
+  const loadedFor = useRef<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
   const saved = useQuery({
@@ -54,11 +55,16 @@ export function SupportPrograms() {
     retry: false,
   });
   useEffect(() => {
-    if (saved.data) {
+    if (!user) {
+      loadedFor.current = null;
+      return;
+    }
+    if (saved.data && loadedFor.current !== user.id) {
       setPreferences(saved.data);
       setSaveMessage("저장된 내 조건을 불러왔습니다.");
+      loadedFor.current = user.id;
     }
-  }, [saved.data]);
+  }, [saved.data, user]);
   const recommendations = useMemo(
     () => rankAnnouncements(announcements.data?.announcements ?? [], preferences, new Date()),
     [announcements.data?.announcements, preferences],
@@ -110,18 +116,20 @@ export function SupportPrograms() {
         </div>
         <form onSubmit={submit}>
           <div className="support-profile-fields">
-            <label>
+            <label htmlFor="support-industry">
               <span>업종</span>
               <input
+                id="support-industry"
                 value={preferences.industry}
                 onChange={(event) => update("industry", event.target.value)}
                 placeholder="예: 음식점업"
                 maxLength={50}
               />
             </label>
-            <label>
+            <label htmlFor="support-region">
               <span>지역</span>
               <select
+                id="support-region"
                 value={preferences.region}
                 onChange={(event) => update("region", event.target.value as SupportPreferences["region"])}
               >
@@ -132,9 +140,10 @@ export function SupportPrograms() {
                 ))}
               </select>
             </label>
-            <label>
+            <label htmlFor="support-business-age">
               <span>업력</span>
               <select
+                id="support-business-age"
                 value={preferences.businessAge}
                 onChange={(event) => update("businessAge", event.target.value as SupportPreferences["businessAge"])}
               >
@@ -145,9 +154,10 @@ export function SupportPrograms() {
                 ))}
               </select>
             </label>
-            <label>
+            <label htmlFor="support-annual-revenue">
               <span>연 매출 규모</span>
               <select
+                id="support-annual-revenue"
                 value={preferences.annualRevenue}
                 onChange={(event) => update("annualRevenue", event.target.value as SupportPreferences["annualRevenue"])}
               >
