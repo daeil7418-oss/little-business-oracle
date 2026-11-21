@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ncstBase, ultraFcstBase, dailyFcstBase, skyLabel, summarize } from "@/lib/weather";
+import { resolveWeatherRegion } from "@/lib/weather-regions";
+import { REGIONS } from "@/lib/support-recommendations";
 
 describe("weather base times (KST)", () => {
   it("uses previous hour before minute 40 for 실황", () => {
@@ -38,5 +40,13 @@ describe("weather base times (KST)", () => {
       "20261121",
     );
     expect(result.tomorrow).toEqual({ min: -2, max: 8, sky: "맑음" });
+  });
+  it("uses the selected region instead of fixing the briefing to Yangpyeong", () => {
+    expect(resolveWeatherRegion("서울")).toEqual({ label: "서울", nx: "60", ny: "127" });
+    expect(resolveWeatherRegion("부산")).toEqual({ label: "부산", nx: "98", ny: "76" });
+    expect(resolveWeatherRegion("양평")).toBeNull();
+  });
+  it("provides an explicit weather observation point for every selectable region", () => {
+    for (const region of REGIONS) expect(resolveWeatherRegion(region)).not.toBeNull();
   });
 });

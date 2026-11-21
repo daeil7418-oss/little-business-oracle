@@ -29,3 +29,6 @@
 - [x] Automatically refresh accepting support announcements daily and when returning to the screen.
 - [x] Show uploaded-sales cost, margin, and monthly/quarterly margin trends directly on the dashboard without estimating missing costs.
 - [x] Finish and verify only the currently requested scope; add no further features.
+- [x] Add a dashboard sales Excel button and drag-and-drop upload that recalculates cost and margin.
+- [x] Add a daily-briefing button that moves directly to a blank follow-up question input.
+- [x] Make briefing industry, region, business age, and annual revenue editable, saved, and reflected in weather and AI reports.

@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Area,
@@ -44,6 +44,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { metrics, won, depletion, recommendedOrder, normalizeRows } from "@/lib/business";
+import { spreadsheetFileError } from "@/lib/sales-storage";
 import deskImage from "@/assets/business-desk.jpg";
 import { useBusinessState } from "@/components/business-state";
 import { OperationsAnalysis } from "./operations-analysis";
@@ -131,6 +132,8 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
   const [importError, setImportError] = useState("");
   const [fileName, setFileName] = useState("");
   const [importing, setImporting] = useState(false);
+  const [draggingSales, setDraggingSales] = useState(false);
+  const dashboardFileRef = useRef<HTMLInputElement>(null);
   const [newTask, setNewTask] = useState("");
   const [order, setOrder] = useState<InventoryRow | null>(null);
   const dates = [...new Set(sales.map((s) => s.date))].sort();
@@ -200,11 +203,13 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
     return [...map.values()].sort((a, b) => b.amount - a.amount);
   }, [selected]);
   const title = nav.find((n) => n.view === view)?.label ?? "경영 대시보드";
-  async function importFile(file: File) {
+  async function importFile(file: File, kind: "sales" | "inventory" = uploadType) {
     setImportError("");
     setImporting(true);
     setFileName("");
     try {
+      const fileError = spreadsheetFileError(file.name, file.size);
+      if (fileError) throw new Error(fileError);
       let rows: Record<string, unknown>[];
       if (file.name.toLowerCase().endsWith(".csv")) {
         const Papa = await import("papaparse");
@@ -229,7 +234,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
       }
       if (!rows.length) throw new Error("파일에 데이터가 없습니다.");
       if (!user) throw new Error("저장하려면 먼저 로그인해 주세요.");
-      if (uploadType === "inventory") await saveInventory(file.name, normalizeInventory(rows));
+      if (kind === "inventory") await saveInventory(file.name, normalizeInventory(rows));
       else await saveUpload(file.name, normalizeRows(rows));
       setFileName(file.name);
     } catch (e) {
@@ -634,6 +639,83 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
           ) : (
             <>
               {view === "dashboard" && <WeatherCard />}
+              {view === "dashboard" && (
+                <section
+                  className={`panel dashboard-sales-upload${draggingSales ? " is-dragging" : ""}`}
+                  aria-labelledby="dashboard-sales-upload-title"
+                  onDragEnter={(e) => {
+                    e.preventDefault();
+                    if (!importing) setDraggingSales(true);
+                  }}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = "copy";
+                  }}
+                  onDragLeave={(e) => {
+                    const next = e.relatedTarget;
+                    if (!(next instanceof Node && e.currentTarget.contains(next))) {
+                      setDraggingSales(false);
+                    }
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setDraggingSales(false);
+                    if (importing) return;
+                    if (!user) {
+                      setImportError("매출을 저장하려면 먼저 로그인해 주세요.");
+                      return;
+                    }
+                    const file = e.dataTransfer.files[0];
+                    if (file) importFile(file, "sales");
+                  }}
+                >
+                  <input
+                    ref={dashboardFileRef}
+                    aria-label="대시보드 매출 엑셀 파일"
+                    type="file"
+                    className="hidden"
+                    accept=".xlsx,.xls,.csv"
+                    disabled={importing || !user}
+                    onChange={(e) => {
+                      const file = e.currentTarget.files?.[0];
+                      if (file) importFile(file, "sales");
+                      e.currentTarget.value = "";
+                    }}
+                  />
+                  <div className="dashboard-upload-icon">
+                    <FileSpreadsheet />
+                  </div>
+                  <div className="dashboard-upload-copy">
+                    <h2 id="dashboard-sales-upload-title">매출 엑셀 바로 업로드</h2>
+                    <p>
+                      {draggingSales
+                        ? "여기에 놓으면 바로 업로드됩니다."
+                        : "원가·수익률을 직접 입력하지 말고 매출 파일을 끌어다 놓으세요."}
+                    </p>
+                    <small>.xlsx, .xls, .csv · 10MB 이하 · 매출원가와 수익률 자동 계산</small>
+                  </div>
+                  <Button
+                    disabled={importing}
+                    onClick={() => {
+                      if (!user) navigate({ to: "/auth" });
+                      else dashboardFileRef.current?.click();
+                    }}
+                  >
+                    <Upload />
+                    {importing ? "읽는 중…" : user ? "매출 엑셀 업로드" : "로그인 후 업로드"}
+                  </Button>
+                  {(fileName || importError) && (
+                    <p className={importError ? "form-error" : "form-success"} role="status">
+                      {importError || (
+                        <>
+                          <Check size={14} className="inline mr-1" />
+                          {fileName} · 저장 및 원가·수익률 계산 완료
+                        </>
+                      )}
+                    </p>
+                  )}
+                </section>
+              )}
               {view === "dashboard" && (
                 <section className="welcome">
                   <img

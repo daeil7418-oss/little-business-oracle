@@ -7,6 +7,7 @@ import { fetchStartupAnnouncements } from "./startup-announcements-service";
 import { preferenceSchema } from "./support-preferences.functions";
 import { rankAnnouncements } from "./support-recommendations";
 import { kstDateString } from "./startup-announcements";
+import { resolveWeatherRegion } from "./weather-regions";
 
 function previousDay(value: string): string {
   const date = new Date(`${value}T00:00:00.000Z`);
@@ -60,10 +61,17 @@ export async function buildAssistantContext(
     : null;
   const preferences = savedPreferences?.success ? savedPreferences.data : null;
   const key = dataGoKey;
+  const weatherLocation = resolveWeatherRegion(preferences?.region ?? "");
 
-  const weatherPromise = key
-    ? fetchWeatherSummary({ key, region: "경기도 양평군", nx: "69", ny: "125" })
-    : Promise.resolve(null);
+  const weatherPromise =
+    key && weatherLocation
+      ? fetchWeatherSummary({
+          key,
+          region: weatherLocation.label,
+          nx: weatherLocation.nx,
+          ny: weatherLocation.ny,
+        })
+      : Promise.resolve(null);
   const announcementsPromise =
     key && preferences ? fetchStartupAnnouncements(key) : Promise.resolve(null);
   const [weatherResult, announcementsResult] = await Promise.allSettled([
@@ -100,6 +108,12 @@ export async function buildAssistantContext(
 
   return {
     ...summary,
+    businessProfile: preferences ?? {
+      industry: "기록 없음",
+      region: "기록 없음",
+      businessAge: "기록 없음",
+      annualRevenue: "기록 없음",
+    },
     tasks: buildTodayTasks(summary, newSupport.length),
     weather: weather
       ? {

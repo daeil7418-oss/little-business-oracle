@@ -258,7 +258,14 @@ export function ConsultationChat({
           </div>
         </section>
       )}
-      {topic === "business" && <DailyBriefing />}
+      {topic === "business" && (
+        <DailyBriefing
+          onAsk={() => {
+            textarea.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+            textarea.current?.focus({ preventScroll: true });
+          }}
+        />
+      )}
       <div className="prompt-grid">
         {prompts.map((t) => (
           <Button

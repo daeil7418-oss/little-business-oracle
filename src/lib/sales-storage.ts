@@ -1,4 +1,17 @@
 import { z } from "zod";
+
+export const MAX_SPREADSHEET_FILE_SIZE = 10 * 1024 * 1024;
+
+export function spreadsheetFileError(fileName: string, size: number): string | null {
+  if (!/\.(csv|xlsx|xls)$/i.test(fileName)) {
+    return "엑셀 또는 CSV 파일만 업로드할 수 있습니다.";
+  }
+  if (size > MAX_SPREADSHEET_FILE_SIZE) {
+    return "파일은 10MB 이하만 업로드할 수 있습니다.";
+  }
+  return null;
+}
+
 export const saleSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   product: z.string(),
