@@ -19,4 +19,10 @@ describe("App routing", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes("/dashboard").at(-1)?.routeId).toBe("/dashboard");
   });
+
+  it("has operator pages and the lectures page", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    for (const path of ["/admin/applications", "/admin/consulting", "/lectures"])
+      expect(router.matchRoutes(path).at(-1)?.routeId).toBe(path);
+  });
 });

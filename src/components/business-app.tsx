@@ -1,3 +1,5 @@
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { useState, useMemo, useRef } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
@@ -62,7 +64,15 @@ type View =
   | "operations"
   | "assistant"
   | "startup"
-  | "support";
+  | "support"
+  | "lectures"
+  | "applications"
+  | "consulting";
+const placeholderViews: string[] = ["lectures", "applications", "consulting"];
+const adminNav = [
+  { view: "applications", path: "/admin/applications", label: "신청 관리", icon: ClipboardList },
+  { view: "consulting", path: "/admin/consulting", label: "컨설팅 준비", icon: Rocket },
+] as const;
 const nav = [
   { view: "dashboard", path: "/dashboard", label: "경영 대시보드", icon: ChartNoAxesCombined },
   { view: "sales", path: "/sales", label: "매출·상품 분석", icon: TrendingUp },
@@ -72,6 +82,7 @@ const nav = [
   { view: "assistant", path: "/", label: "AI 비서 대화", icon: Sparkles },
   { view: "startup", path: "/startup", label: "창업 상담", icon: Rocket },
   { view: "support", path: "/support", label: "지원사업", icon: HandCoins },
+  { view: "lectures", path: "/lectures", label: "강의·컨설팅", icon: Rocket },
 ] as const;
 function Modal({
   title,
@@ -203,7 +214,17 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
       });
     return [...map.values()].sort((a, b) => b.amount - a.amount);
   }, [selected]);
-  const title = nav.find((n) => n.view === view)?.label ?? "경영 대시보드";
+  const title =
+    [...nav, ...adminNav].find((n) => n.view === view)?.label ??
+    (view === "startup" ? "창업 상담" : "경영 대시보드");
+  const isAdmin = useQuery({
+    queryKey: ["member", "is-admin", user?.id],
+    enabled: Boolean(user),
+    queryFn: async () => {
+      const { data } = await supabase.rpc("has_role", { _user_id: user!.id, _role: "admin" });
+      return data === true;
+    },
+  }).data === true;
   async function importFile(file: File, kind: "sales" | "inventory" = uploadType) {
     setImportError("");
     setImporting(true);
@@ -503,7 +524,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
         </nav>
         <div className="nav-label mt-5">사장님의 든든한 파트너</div>
         <nav>
-          {nav.slice(5).map((n) => (
+          {nav.slice(5).filter((n) => n.view !== "startup").map((n) => (
             <Link
               key={n.view}
               to={n.path}
@@ -516,6 +537,24 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
             </Link>
           ))}
         </nav>
+        {isAdmin && (
+          <>
+            <div className="nav-label mt-5">운영자</div>
+            <nav>
+              {adminNav.map((n) => (
+                <Link
+                  key={n.view}
+                  to={n.path}
+                  className={`nav-item ${view === n.view ? "active" : ""}`}
+                  onClick={() => setMobile(false)}
+                >
+                  <n.icon />
+                  {n.label}
+                </Link>
+              ))}
+            </nav>
+          </>
+        )}
         <div className="sidebar-bottom">
           <div className="sidebar-tip">
             <div className="flex items-center gap-2">
@@ -625,7 +664,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
               </p>
             </div>
             <div className="heading-actions">
-              {!["assistant", "startup", "support"].includes(view) && (
+              {!["assistant", "startup", "support", ...placeholderViews].includes(view) && (
                 <Button variant="outline" onClick={() => setModal("upload")}>
                   <Upload size={14} />
                   데이터 업로드
@@ -652,7 +691,9 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
               )}
             </div>
           </div>
-          {view === "support" ? (
+          {placeholderViews.includes(view) ? (
+            <div className="storage-banner">준비 중입니다. 곧 이 화면에서 이용하실 수 있어요.</div>
+          ) : view === "support" ? (
             <SupportPrograms />
           ) : ["assistant", "startup"].includes(view) ? (
             <ConsultationChat

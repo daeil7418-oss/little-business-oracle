@@ -14,12 +14,15 @@ import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as InventoryRouteImport } from './routes/inventory'
+import { Route as LecturesRouteImport } from './routes/lectures'
 import { Route as OperationsRouteImport } from './routes/operations'
 import { Route as ProfitRouteImport } from './routes/profit'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SalesRouteImport } from './routes/sales'
 import { Route as StartupRouteImport } from './routes/startup'
 import { Route as SupportRouteImport } from './routes/support'
+import { Route as AdminApplicationsRouteImport } from './routes/admin.applications'
+import { Route as AdminConsultingRouteImport } from './routes/admin.consulting'
 import { Route as ApiPublicConsultationRouteImport } from './routes/api.public.consultation'
 
 const IndexRoute = IndexRouteImport.update({
@@ -45,6 +48,11 @@ const DashboardRoute = DashboardRouteImport.update({
 const InventoryRoute = InventoryRouteImport.update({
   id: '/inventory',
   path: '/inventory',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LecturesRoute = LecturesRouteImport.update({
+  id: '/lectures',
+  path: '/lectures',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OperationsRoute = OperationsRouteImport.update({
@@ -77,6 +85,16 @@ const SupportRoute = SupportRouteImport.update({
   path: '/support',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminApplicationsRoute = AdminApplicationsRouteImport.update({
+  id: '/admin/applications',
+  path: '/admin/applications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminConsultingRoute = AdminConsultingRouteImport.update({
+  id: '/admin/consulting',
+  path: '/admin/consulting',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicConsultationRoute = ApiPublicConsultationRouteImport.update({
   id: '/api/public/consultation',
   path: '/api/public/consultation',
@@ -89,12 +107,15 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
   '/inventory': typeof InventoryRoute
+  '/lectures': typeof LecturesRoute
   '/operations': typeof OperationsRoute
   '/profit': typeof ProfitRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
   '/startup': typeof StartupRoute
   '/support': typeof SupportRoute
+  '/admin/applications': typeof AdminApplicationsRoute
+  '/admin/consulting': typeof AdminConsultingRoute
   '/api/public/consultation': typeof ApiPublicConsultationRoute
 }
 export interface FileRoutesByTo {
@@ -103,12 +124,15 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
   '/inventory': typeof InventoryRoute
+  '/lectures': typeof LecturesRoute
   '/operations': typeof OperationsRoute
   '/profit': typeof ProfitRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
   '/startup': typeof StartupRoute
   '/support': typeof SupportRoute
+  '/admin/applications': typeof AdminApplicationsRoute
+  '/admin/consulting': typeof AdminConsultingRoute
   '/api/public/consultation': typeof ApiPublicConsultationRoute
 }
 export interface FileRoutesById {
@@ -118,12 +142,15 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
   '/inventory': typeof InventoryRoute
+  '/lectures': typeof LecturesRoute
   '/operations': typeof OperationsRoute
   '/profit': typeof ProfitRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
   '/startup': typeof StartupRoute
   '/support': typeof SupportRoute
+  '/admin/applications': typeof AdminApplicationsRoute
+  '/admin/consulting': typeof AdminConsultingRoute
   '/api/public/consultation': typeof ApiPublicConsultationRoute
 }
 export interface FileRouteTypes {
@@ -134,12 +161,15 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/inventory'
+    | '/lectures'
     | '/operations'
     | '/profit'
     | '/reset-password'
     | '/sales'
     | '/startup'
     | '/support'
+    | '/admin/applications'
+    | '/admin/consulting'
     | '/api/public/consultation'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -148,12 +178,15 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/inventory'
+    | '/lectures'
     | '/operations'
     | '/profit'
     | '/reset-password'
     | '/sales'
     | '/startup'
     | '/support'
+    | '/admin/applications'
+    | '/admin/consulting'
     | '/api/public/consultation'
   id:
     | '__root__'
@@ -162,12 +195,15 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/inventory'
+    | '/lectures'
     | '/operations'
     | '/profit'
     | '/reset-password'
     | '/sales'
     | '/startup'
     | '/support'
+    | '/admin/applications'
+    | '/admin/consulting'
     | '/api/public/consultation'
   fileRoutesById: FileRoutesById
 }
@@ -177,12 +213,15 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   DashboardRoute: typeof DashboardRoute
   InventoryRoute: typeof InventoryRoute
+  LecturesRoute: typeof LecturesRoute
   OperationsRoute: typeof OperationsRoute
   ProfitRoute: typeof ProfitRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SalesRoute: typeof SalesRoute
   StartupRoute: typeof StartupRoute
   SupportRoute: typeof SupportRoute
+  AdminApplicationsRoute: typeof AdminApplicationsRoute
+  AdminConsultingRoute: typeof AdminConsultingRoute
   ApiPublicConsultationRoute: typeof ApiPublicConsultationRoute
 }
 
@@ -221,6 +260,13 @@ declare module '@tanstack/react-router' {
       path: '/inventory'
       fullPath: '/inventory'
       preLoaderRoute: typeof InventoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lectures': {
+      id: '/lectures'
+      path: '/lectures'
+      fullPath: '/lectures'
+      preLoaderRoute: typeof LecturesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/operations': {
@@ -265,6 +311,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/applications': {
+      id: '/admin/applications'
+      path: '/admin/applications'
+      fullPath: '/admin/applications'
+      preLoaderRoute: typeof AdminApplicationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/consulting': {
+      id: '/admin/consulting'
+      path: '/admin/consulting'
+      fullPath: '/admin/consulting'
+      preLoaderRoute: typeof AdminConsultingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/consultation': {
       id: '/api/public/consultation'
       path: '/api/public/consultation'
@@ -281,12 +341,15 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   DashboardRoute: DashboardRoute,
   InventoryRoute: InventoryRoute,
+  LecturesRoute: LecturesRoute,
   OperationsRoute: OperationsRoute,
   ProfitRoute: ProfitRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SalesRoute: SalesRoute,
   StartupRoute: StartupRoute,
   SupportRoute: SupportRoute,
+  AdminApplicationsRoute: AdminApplicationsRoute,
+  AdminConsultingRoute: AdminConsultingRoute,
   ApiPublicConsultationRoute: ApiPublicConsultationRoute,
 }
 export const routeTree = rootRouteImport
