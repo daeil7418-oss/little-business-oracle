@@ -110,6 +110,36 @@ export type Database = {
         }
         Relationships: []
       }
+      support_preferences: {
+        Row: {
+          annual_revenue: string
+          business_age: string
+          industry: string
+          interests: string[]
+          region: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          annual_revenue?: string
+          business_age?: string
+          industry?: string
+          interests?: string[]
+          region?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          annual_revenue?: string
+          business_age?: string
+          industry?: string
+          interests?: string[]
+          region?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

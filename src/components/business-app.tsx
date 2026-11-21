@@ -40,6 +40,7 @@ import {
   Wallet,
   X,
   Rocket,
+  HandCoins,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { metrics, won, depletion, recommendedOrder, normalizeRows } from "@/lib/business";
@@ -48,9 +49,10 @@ import { useBusinessState } from "@/components/business-state";
 import { OperationsAnalysis } from "./operations-analysis";
 import { ConsultationChat, ConsultationHistory } from "./consultation-chat";
 import { WeatherCard } from "./weather-card";
+import { SupportPrograms } from "./support-programs";
 import { normalizeInventory, latestInventory, type InventoryRow } from "@/lib/business";
 
-type View = "dashboard" | "sales" | "inventory" | "profit" | "operations" | "assistant" | "startup";
+type View = "dashboard" | "sales" | "inventory" | "profit" | "operations" | "assistant" | "startup" | "support";
 const nav = [
   { view: "dashboard", path: "/", label: "경영 대시보드", icon: ChartNoAxesCombined },
   { view: "sales", path: "/sales", label: "매출·상품 분석", icon: TrendingUp },
@@ -59,6 +61,7 @@ const nav = [
   { view: "operations", path: "/operations", label: "고객·운영 관리", icon: ClipboardList },
   { view: "assistant", path: "/assistant", label: "AI 경영비서", icon: Sparkles },
   { view: "startup", path: "/startup", label: "창업 준비", icon: Rocket },
+  { view: "support", path: "/support", label: "지원사업", icon: HandCoins },
 ] as const;
 function Modal({
   title,
@@ -593,11 +596,13 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
                     ? "사장님의 고민에 데이터로 답하는 든든한 파트너"
                     : view === "startup"
                       ? "막막한 시작도, 하나씩 함께 준비해요."
-                      : "데이터를 바탕으로 더 나은 운영을 준비하세요."}
+                      : view === "support"
+                        ? "공고에 적힌 근거로 내게 맞는 지원사업을 찾아보세요."
+                        : "데이터를 바탕으로 더 나은 운영을 준비하세요."}
               </p>
             </div>
             <div className="heading-actions">
-              {!["assistant", "startup"].includes(view) && (
+              {!["assistant", "startup", "support"].includes(view) && (
                 <Button variant="outline" onClick={() => setModal("upload")}>
                   <Upload size={14} />
                   데이터 업로드
@@ -618,7 +623,9 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
               )}
             </div>
           </div>
-          {["assistant", "startup"].includes(view) ? (
+          {view === "support" ? (
+            <SupportPrograms />
+          ) : ["assistant", "startup"].includes(view) ? (
             <ConsultationChat
               topic={view === "startup" ? "startup" : "business"}
               summary={summary}
@@ -993,7 +1000,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
             <span>사장님 AI · 작은 사업의 든든한 파트너</span>
           </footer>
         </main>
-        {!["assistant", "startup"].includes(view) && (
+        {!["assistant", "startup", "support"].includes(view) && (
           <Button className="floating-ai" asChild>
             <Link to="/assistant">
               <Sparkles />
