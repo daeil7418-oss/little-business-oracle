@@ -47,6 +47,7 @@ import deskImage from "@/assets/business-desk.jpg";
 import { useBusinessState } from "@/components/business-state";
 import { OperationsAnalysis } from "./operations-analysis";
 import { ConsultationChat, ConsultationHistory } from "./consultation-chat";
+import { WeatherCard } from "./weather-card";
 import { normalizeInventory, latestInventory, type InventoryRow } from "@/lib/business";
 
 type View = "dashboard" | "sales" | "inventory" | "profit" | "operations" | "assistant" | "startup";
@@ -625,6 +626,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
             />
           ) : (
             <>
+              {view === "dashboard" && <WeatherCard />}
               {view === "dashboard" && (
                 <section className="welcome">
                   <img

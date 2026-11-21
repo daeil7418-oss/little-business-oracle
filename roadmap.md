@@ -17,3 +17,4 @@
 - [x] Finish only the requested scope; do not add further features.
 
 - [x] Simplify email login, signup, and password recovery into a dedicated page and verify navigation.
+- [x] Add Seongnam weather card at top of dashboard from data.go.kr forecast API.
