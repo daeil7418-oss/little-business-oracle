@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { canOpenView, homePath, visibleViews } from "@/lib/roles";
 
@@ -16,5 +17,12 @@ describe("operator and applicant menus", () => {
   it("first page is dashboard for the operator and lectures for applicants", () => {
     expect(homePath(true)).toBe("/dashboard");
     expect(homePath(false)).toBe("/lectures");
+  });
+  it("grants operator access to both approved email accounts", () => {
+    const migration = readFileSync("drizzle/migrations/0005_add_second_operator_email.sql", "utf8");
+    expect(migration).toContain(
+      "IF lower(NEW.email) IN ('daeil7418@gmail.com', 'wonhjteacher@gmail.com') THEN",
+    );
+    expect(migration).toContain("WHERE lower(email) = 'wonhjteacher@gmail.com'");
   });
 });
