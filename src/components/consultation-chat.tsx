@@ -20,6 +20,7 @@ import {
 } from "@/components/ai-elements/prompt-input";
 import { Leaf, ArrowUpRight, BookOpen, ClipboardCheck, MessageCircle, Save } from "lucide-react";
 import { DailyBriefing } from "./daily-briefing";
+import { redactPersonalInfo } from "@/lib/privacy";
 type ChatMessage = {
   id: string;
   role: "user" | "assistant";
@@ -85,7 +86,8 @@ export function ConsultationChat({
     }
   }
   async function send(text: string) {
-    if (!text.trim() || status === "submitted" || status === "streaming") return;
+    const question = redactPersonalInfo(text.trim());
+    if (!question || status === "submitted" || status === "streaming") return;
     if (!user) {
       onLogin();
       return;
@@ -95,7 +97,7 @@ export function ConsultationChat({
     const optimistic: ChatMessage = {
       id,
       role: "user",
-      parts: [{ type: "text", text }],
+      parts: [{ type: "text", text: question }],
       topic,
       createdAt: new Date().toISOString(),
     };
@@ -107,7 +109,7 @@ export function ConsultationChat({
     const controller = new AbortController();
     abort.current = controller;
     try {
-      const saved = await save({ data: { id, role: "user", text, topic } });
+      const saved = await save({ data: { id, role: "user", text: question, topic } });
       if (owner.current !== userId) return;
       append(saved);
       const assistantId = crypto.randomUUID();
@@ -130,7 +132,7 @@ export function ConsultationChat({
           Authorization: `Bearer ${session.data.session.access_token}`,
         },
         body: JSON.stringify({
-          question: text,
+          question,
           topic,
           history: (query.data ?? [])
             .slice(-8)
@@ -162,14 +164,14 @@ export function ConsultationChat({
                 {
                   id: assistantId,
                   role: "assistant",
-                  parts: [{ type: "text", text: answer }],
+                  parts: [{ type: "text", text: redactPersonalInfo(answer) }],
                   topic,
                   createdAt: new Date().toISOString(),
                 },
               ]);
           }
           if (event.type === "complete") {
-            answer = event.text;
+            answer = redactPersonalInfo(event.text);
             complete = true;
           }
         }
@@ -200,7 +202,7 @@ export function ConsultationChat({
     } catch (e) {
       if (owner.current !== userId) return;
       setStatus("error");
-      setInput(text);
+      setInput(question);
       setError(
         controller.signal.aborted
           ? "상담 생성을 중지했습니다. 완료되지 않은 답변은 저장되지 않습니다."

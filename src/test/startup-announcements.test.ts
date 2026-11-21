@@ -7,10 +7,7 @@ import {
   safeExternalUrl,
   type StartupAnnouncement,
 } from "@/lib/startup-announcements";
-import {
-  DEFAULT_SUPPORT_PREFERENCES,
-  rankAnnouncements,
-} from "@/lib/support-recommendations";
+import { DEFAULT_SUPPORT_PREFERENCES, rankAnnouncements } from "@/lib/support-recommendations";
 
 const NOW = new Date("2026-11-21T02:22:00Z");
 
@@ -48,7 +45,8 @@ describe("K-Startup announcement normalization", () => {
           pbanc_rcpt_bgng_dt: "20261118",
           pbanc_rcpt_end_dt: "20261204",
           rcrt_prgs_yn: "Y",
-          detl_pg_url: "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179839",
+          detl_pg_url:
+            "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179839",
         },
       ],
     });
@@ -124,6 +122,26 @@ describe("support recommendations", () => {
       { key: "interest-자금", status: "unknown" },
     ]);
     expect(result[0]?.score).toBe(8);
+  });
+
+  it("shows only Busan food-service notices when confirmed matches are required", () => {
+    const preferences = {
+      ...DEFAULT_SUPPORT_PREFERENCES,
+      region: "부산" as const,
+      industry: "음식점업",
+    };
+    const result = rankAnnouncements(
+      [
+        announcement({ id: "busan-food", region: "부산", evidence: "부산 음식점·외식업 지원" }),
+        announcement({ id: "seoul-food", region: "서울", evidence: "서울 음식점업 지원" }),
+        announcement({ id: "busan-other", region: "부산", evidence: "부산 제조업 지원" }),
+        announcement({ id: "national-food", region: "전국", evidence: "전국 외식업 지원" }),
+      ],
+      preferences,
+      NOW,
+      { confirmedOnly: true },
+    );
+    expect(result.map((item) => item.announcement.id)).toEqual(["busan-food"]);
   });
 
   it("ranks documented interest matches higher and returns at most five", () => {

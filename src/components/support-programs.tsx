@@ -62,7 +62,10 @@ export function SupportPrograms() {
     }
   }, [saved.data, user]);
   const recommendations = useMemo(
-    () => rankAnnouncements(announcements.data?.announcements ?? [], preferences, new Date()),
+    () =>
+      rankAnnouncements(announcements.data?.announcements ?? [], preferences, new Date(), {
+        confirmedOnly: true,
+      }),
     [announcements.data?.announcements, preferences],
   );
 
@@ -206,7 +209,10 @@ export function SupportPrograms() {
           <div>
             <span className="eyebrow">K-Startup · 창업진흥원</span>
             <h2 id="support-results-title">지금 접수 중인 맞춤 공고</h2>
-            <p>공고에 적힌 내용을 근거로 5개를 추천하며, 접수 공고는 매일 자동 갱신해요.</p>
+            <p>
+              {preferences.region}·{preferences.industry || "업종"}임이 공고에서 확인된 항목만 5개
+              이내로 추천하며 매일 자동 갱신해요.
+            </p>
           </div>
           <Button
             variant="outline"
@@ -289,8 +295,8 @@ export function SupportPrograms() {
           </div>
         ) : (
           <div className="panel support-status">
-            최신 공고 중 현재 접수 기간과 지역·업력이 맞는 공고가 없습니다. 조건을 바꾸거나 잠시 후
-            다시 확인해 주세요.
+            현재 접수 중인 공고에서 {preferences.region}·{preferences.industry || "업종"} 조건이
+            확인된 항목이 없습니다. 다른 지역이나 업종의 공고는 표시하지 않습니다.
           </div>
         )}
       </section>

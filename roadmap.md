@@ -1,4 +1,5 @@
 # Tasks
+
 - [x] Build Korean business dashboard and analysis views.
 - [x] Add Excel/CSV import and tested business calculations.
 - [x] Connect AI business/startup consultation.
@@ -32,3 +33,8 @@
 - [x] Add a dashboard sales Excel button and drag-and-drop upload that recalculates cost and margin.
 - [x] Add a daily-briefing button that moves directly to a blank follow-up question input.
 - [x] Make briefing industry, region, business age, and annual revenue editable, saved, and reflected in weather and AI reports.
+- [x] Verify Busan restaurant sales, margin trends, and briefing with an explicit validation workbook.
+- [x] Add Excel sales backup download and verify re-upload and refresh retain all rows and calculations.
+- [x] Package today's briefing PDF and sales Excel into one verified ZIP download for sharing.
+- [x] Verify a realistic startup answer and redact founder names, phone numbers, and email addresses before display or storage.
+- [x] Automatically recommend only announcements with confirmed region and industry matches after profile changes; verify Busan restaurant filtering.

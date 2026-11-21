@@ -18,8 +18,6 @@ export type SalesPeriodSummary = {
 export type AssistantBusinessSummary = {
   business: {
     name: "새빛온케어";
-    industry: "서비스업";
-    region: "양평";
     products: string[];
     customers: string;
   };
@@ -99,8 +97,6 @@ export function buildBusinessSummary(
   return {
     business: {
       name: "새빛온케어",
-      industry: "서비스업",
-      region: "양평",
       products: ["경영분석", "서비스", "홍보"],
       customers: "예비창업자와 디지털 도구 사용이 익숙하지 않은 자영업자",
     },

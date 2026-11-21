@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { MessageCircle, RefreshCw, Save } from "lucide-react";
+import { Download, MessageCircle, PackagePlus, RefreshCw, Save } from "lucide-react";
+import { deliverFile } from "@/lib/file-download";
+import { prepareBriefingPackage, type SharePackage } from "@/lib/briefing-package";
 import { getDailyBriefing } from "@/lib/daily-briefings.functions";
 import { getSupportPreferences, saveSupportPreferences } from "@/lib/support-preferences.functions";
 import {
@@ -16,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { MessageResponse } from "@/components/ai-elements/message";
 
 export function DailyBriefing({ onAsk }: { onAsk: () => void }) {
-  const { user } = useBusinessState();
+  const { user, sales } = useBusinessState();
   const get = useServerFn(getDailyBriefing);
   const getPreferences = useServerFn(getSupportPreferences);
   const putPreferences = useServerFn(saveSupportPreferences);
@@ -25,6 +27,8 @@ export function DailyBriefing({ onAsk }: { onAsk: () => void }) {
   const [savingProfile, setSavingProfile] = useState(false);
   const [error, setError] = useState("");
   const [profileMessage, setProfileMessage] = useState("");
+  const [preparingPackage, setPreparingPackage] = useState(false);
+  const [sharePackage, setSharePackage] = useState<SharePackage | null>(null);
   const [profile, setProfile] = useState<SupportPreferences>(DEFAULT_SUPPORT_PREFERENCES);
   const queryKey = ["member", "daily-briefing", user?.id];
   const preferenceKey = ["member", "support-preferences", user?.id];
@@ -92,6 +96,27 @@ export function DailyBriefing({ onAsk }: { onAsk: () => void }) {
 
   if (!user) return null;
   const briefing = query.data;
+
+  async function preparePackage() {
+    if (!briefing?.content || !sales.length) return;
+    setPreparingPackage(true);
+    setError("");
+    try {
+      setSharePackage(
+        await prepareBriefingPackage({
+          content: briefing.content,
+          date: briefing.date,
+          profile,
+          sales,
+        }),
+      );
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "공유 파일을 준비하지 못했습니다.");
+    } finally {
+      setPreparingPackage(false);
+    }
+  }
+
   return (
     <section className="panel daily-briefing" aria-labelledby="daily-briefing-title">
       <div className="daily-briefing-heading">
@@ -210,10 +235,28 @@ export function DailyBriefing({ onAsk }: { onAsk: () => void }) {
           {error}
         </p>
       )}
-      <Button variant="outline" className="daily-briefing-ask" onClick={onAsk}>
-        <MessageCircle />
-        오늘의 브리핑에 없는 질문을 직접 물어줘
-      </Button>
+      <div className="daily-briefing-actions">
+        <Button variant="outline" className="daily-briefing-ask" onClick={onAsk}>
+          <MessageCircle />
+          오늘의 브리핑에 없는 질문을 직접 물어줘
+        </Button>
+        {sharePackage ? (
+          <Button onClick={() => void deliverFile(sharePackage.blob, sharePackage.fileName)}>
+            <Download />
+            브리핑·매출 ZIP 다운로드
+          </Button>
+        ) : (
+          <Button
+            variant="secondary"
+            disabled={preparingPackage || !briefing?.content || !sales.length}
+            onClick={preparePackage}
+          >
+            <PackagePlus />
+            {preparingPackage ? "PDF와 엑셀을 만드는 중…" : "PDF·매출 엑셀 한 파일 준비"}
+          </Button>
+        )}
+        <small>브리핑 PDF와 전체 매출 엑셀을 ZIP 한 파일에 담아 공유합니다.</small>
+      </div>
     </section>
   );
 }

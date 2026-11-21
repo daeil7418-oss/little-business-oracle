@@ -45,6 +45,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { metrics, won, depletion, recommendedOrder, normalizeRows } from "@/lib/business";
 import { spreadsheetFileError } from "@/lib/sales-storage";
+import { SALES_BACKUP_HEADERS, salesBackupRows } from "@/lib/sales-backup";
 import deskImage from "@/assets/business-desk.jpg";
 import { useBusinessState } from "@/components/business-state";
 import { OperationsAnalysis } from "./operations-analysis";
@@ -252,6 +253,22 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
     a.download = name;
     a.click();
     URL.revokeObjectURL(url);
+  }
+  async function exportSalesExcel() {
+    setImportError("");
+    try {
+      if (!sales.length) throw new Error("내려받을 저장된 매출이 없습니다.");
+      const XLSX = await import("xlsx");
+      const worksheet = XLSX.utils.json_to_sheet(salesBackupRows(sales), {
+        header: [...SALES_BACKUP_HEADERS],
+      });
+      worksheet["!cols"] = [12, 12, 24, 10, 16, 12, 16, 10, 10].map((wch) => ({ wch }));
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "매출");
+      XLSX.writeFile(workbook, `매출_백업_${lastDate}.xlsx`, { compression: true });
+    } catch (error) {
+      setImportError(error instanceof Error ? error.message : "매출 엑셀을 내려받지 못했습니다.");
+    }
   }
   function exportReport() {
     download(
@@ -615,10 +632,16 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
                 </Button>
               )}
               {view === "dashboard" ? (
-                <Button onClick={exportReport}>
-                  <ArrowDownToLine size={14} />
-                  리포트 다운로드
-                </Button>
+                <>
+                  <Button variant="outline" onClick={exportSalesExcel} disabled={!sales.length}>
+                    <FileSpreadsheet size={14} />
+                    매출 엑셀 다운로드
+                  </Button>
+                  <Button onClick={exportReport}>
+                    <ArrowDownToLine size={14} />
+                    리포트 다운로드
+                  </Button>
+                </>
               ) : (
                 <Button variant="outline" asChild>
                   <Link to="/assistant">

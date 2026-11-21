@@ -1,8 +1,4 @@
-import {
-  daysRemaining,
-  isAcceptingNow,
-  type StartupAnnouncement,
-} from "./startup-announcements";
+import { daysRemaining, isAcceptingNow, type StartupAnnouncement } from "./startup-announcements";
 
 export const REGIONS = [
   "경기",
@@ -135,10 +131,18 @@ function textCondition(
   };
 }
 
-function interestCondition(
-  interest: Interest,
-  evidence: string,
-): ConditionResult {
+function industryCondition(preferences: SupportPreferences, evidence: string): ConditionResult {
+  const selected = preferences.industry;
+  if (!selected) return { key: "industry", label: "업종", status: "unknown" };
+  const normalized = compact(evidence);
+  const foodService = /음식점|외식|식당|요식/.test(selected);
+  const matched = foodService
+    ? ["음식점", "외식", "식당", "요식"].some((keyword) => normalized.includes(keyword))
+    : normalized.includes(compact(selected));
+  return { key: "industry", label: selected, status: matched ? "match" : "unknown" };
+}
+
+function interestCondition(interest: Interest, evidence: string): ConditionResult {
   const normalized = compact(evidence);
   return {
     key: `interest-${interest}`,
@@ -172,6 +176,7 @@ export function rankAnnouncements(
   announcements: StartupAnnouncement[],
   preferences: SupportPreferences,
   now: Date,
+  options: { confirmedOnly?: boolean } = {},
 ): RankedAnnouncement[] {
   return announcements
     .filter((item) => isAcceptingNow(item, now))
@@ -179,14 +184,16 @@ export function rankAnnouncements(
       const conditions = [
         regionResult(announcement, preferences),
         ageResult(announcement, preferences),
-        textCondition("industry", preferences.industry || "업종", preferences.industry, announcement.evidence),
+        industryCondition(preferences, announcement.evidence),
         textCondition(
           "annualRevenue",
           preferences.annualRevenue || "연 매출",
           preferences.annualRevenue,
           announcement.evidence,
         ),
-        ...preferences.interests.map((interest) => interestCondition(interest, announcement.evidence)),
+        ...preferences.interests.map((interest) =>
+          interestCondition(interest, announcement.evidence),
+        ),
       ];
       const score = conditions.reduce(
         (total, condition) =>
@@ -216,6 +223,16 @@ export function rankAnnouncements(
             condition.status === "mismatch",
         ),
     )
+    .filter((result) => {
+      if (!options.confirmedOnly) return true;
+      const region = result.conditions.find((condition) => condition.key === "region");
+      const industry = result.conditions.find((condition) => condition.key === "industry");
+      return (
+        region?.status === "match" &&
+        result.announcement.region.includes(preferences.region) &&
+        industry?.status === "match"
+      );
+    })
     .sort(
       (a, b) =>
         b.score - a.score ||

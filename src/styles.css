@@ -1713,9 +1713,22 @@
 .briefing-profile .form-success {
   margin: 10px 0 0;
 }
+.daily-briefing-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+.daily-briefing-actions > button {
+  width: 100%;
+}
+.daily-briefing-actions > small {
+  color: var(--muted-foreground);
+  font-size: 10px;
+  line-height: 1.6;
+  text-align: center;
+}
 .daily-briefing-ask {
   width: 100%;
-  margin-top: 14px;
 }
 .briefing-message {
   margin-top: 18px;

@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { ASSISTANT_INSTRUCTIONS } from "@/lib/assistant-policy";
+import { redactPersonalInfo } from "@/lib/privacy";
+import { calculateDailyStartupCustomers } from "@/lib/startup-calculations";
 
 export const Route = createFileRoute("/api/public/consultation")({
   server: {
@@ -48,7 +50,14 @@ export const Route = createFileRoute("/api/public/consultation")({
         }
         const { streamResponse, GatewayError } = await import("@lovable.dev/ai-gateway");
         const encoder = new TextEncoder();
-        const data = parsed.data;
+        const data = {
+          ...parsed.data,
+          question: redactPersonalInfo(parsed.data.question),
+          history: parsed.data.history.map((message) => ({
+            ...message,
+            text: redactPersonalInfo(message.text),
+          })),
+        };
         const stream = new ReadableStream({
           async start(controller) {
             const send = (value: object) =>
@@ -59,9 +68,9 @@ export const Route = createFileRoute("/api/public/consultation")({
                   model: "openai/gpt-6-astra",
                   instructions:
                     data.topic === "startup"
-                      ? `${ASSISTANT_INSTRUCTIONS}\n창업 상담 질문에는 실제 준비 순서와 확인 기준을 답하되, 제공된 기록이 없는 수치는 기록 없음이라고 답한다.`
+                      ? `${ASSISTANT_INSTRUCTIONS}\n창업 상담 질문에는 실제 준비 순서와 확인 기준을 답하되, 제공된 기록이 없는 수치는 기록 없음이라고 답한다. 앱이 계산한 창업 필요 고객 수가 null이 아니면 dailyCustomers 값을 그대로 사용하고 이 값을 기록 없음이라고 하지 않는다.`
                       : ASSISTANT_INSTRUCTIONS,
-                  input: `경영 요약 및 오늘 수신 외부 정보: ${JSON.stringify(summary)}\n최근 대화: ${JSON.stringify(data.history)}\n질문: ${data.question}`,
+                  input: `경영 요약 및 오늘 수신 외부 정보: ${JSON.stringify(summary)}\n앱이 계산한 창업 필요 고객 수: ${JSON.stringify(data.topic === "startup" ? calculateDailyStartupCustomers(data.question) : null)}\n최근 대화: ${JSON.stringify(data.history)}\n질문: ${data.question}`,
                   max_output_tokens: 1800,
                 },
                 { signal: request.signal },

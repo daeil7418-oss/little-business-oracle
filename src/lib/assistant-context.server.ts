@@ -91,7 +91,7 @@ export async function buildAssistantContext(
       : [];
   const yesterday = previousDay(today);
   const newSupport = preferences
-    ? rankAnnouncements(announcements, preferences, now)
+    ? rankAnnouncements(announcements, preferences, now, { confirmedOnly: true })
         .filter((result) => {
           const start = result.announcement.startDate.slice(0, 10);
           return start >= yesterday && start <= today;
