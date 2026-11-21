@@ -1299,3 +1299,26 @@
   .support-save-row { align-items: flex-end; }
   .support-recommendation { padding: 18px; }
 }
+
+.daily-briefing { padding: 22px; margin: 0 0 20px; border-color: var(--primary); }
+.daily-briefing-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+.daily-briefing-heading h2 { margin: 7px 0 5px; font-size: 20px; }
+.daily-briefing-heading p { margin: 0; color: var(--muted-foreground); font-size: 12px; line-height: 1.7; }
+.daily-briefing-heading button { flex-shrink: 0; }
+.briefing-message { margin-top: 18px; padding: 18px; border-radius: 8px; background: var(--secondary); }
+.briefing-message .consultation-label { color: var(--primary); font-weight: 600; }
+.briefing-message small { display: block; margin-top: 12px; color: var(--muted-foreground); font-size: 10px; }
+.briefing-status { margin: 18px 0 0; padding: 22px 0 4px; color: var(--muted-foreground); font-size: 13px; }
+.startup-consult-guide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 20px; }
+.startup-consult-guide > div { display: grid; gap: 7px; padding: 17px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); }
+.startup-consult-guide svg { width: 18px; color: var(--primary); }
+.startup-consult-guide strong { font-size: 12px; }
+.startup-consult-guide span { color: var(--muted-foreground); font-size: 11px; line-height: 1.5; }
+@media (max-width: 680px) {
+  .daily-briefing { padding: 18px; }
+  .daily-briefing-heading { flex-direction: column; }
+  .daily-briefing-heading button { width: 100%; }
+  .startup-consult-guide { grid-template-columns: 1fr; }
+  .startup-consult-guide > div { grid-template-columns: auto 1fr; align-items: center; }
+  .startup-consult-guide span { grid-column: 2; }
+}

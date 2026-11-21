@@ -1,14 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import {
-  ANNUAL_REVENUES,
-  BUSINESS_AGES,
-  INTERESTS,
-  REGIONS,
-} from "./support-recommendations";
+import { ANNUAL_REVENUES, BUSINESS_AGES, INTERESTS, REGIONS } from "./support-recommendations";
 
-const preferenceSchema = z.object({
+export const preferenceSchema = z.object({
   industry: z.string().trim().max(50),
   region: z.enum(REGIONS),
   businessAge: z.enum(BUSINESS_AGES),

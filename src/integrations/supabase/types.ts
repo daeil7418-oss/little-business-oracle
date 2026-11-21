@@ -62,6 +62,36 @@ export type Database = {
         }
         Relationships: []
       }
+      daily_briefings: {
+        Row: {
+          briefing_date: string
+          content: string
+          created_at: string
+          id: string
+          source_summary: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          briefing_date: string
+          content: string
+          created_at?: string
+          id?: string
+          source_summary?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          briefing_date?: string
+          content?: string
+          created_at?: string
+          id?: string
+          source_summary?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       inventory_uploads: {
         Row: {
           created_at: string

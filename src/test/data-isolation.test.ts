@@ -44,7 +44,12 @@ describe.skipIf(!configured)("Private business data isolation", () => {
     );
     await login(b, process.env["TEST_ACCOUNT_B_EMAIL"], process.env["TEST_ACCOUNT_B_PASSWORD"]);
   });
-  for (const table of ["sales_uploads", "inventory_uploads", "consultation_messages"]) {
+  for (const table of [
+    "sales_uploads",
+    "inventory_uploads",
+    "consultation_messages",
+    "daily_briefings",
+  ]) {
     it(`${table}: saved owner rows are invisible to another account`, async () => {
       const own = await a.from(table).select("id").eq("user_id", owner);
       expect(own.error).toBeNull();
@@ -74,6 +79,12 @@ describe.skipIf(!configured)("Private business data isolation", () => {
     const result = await b
       .from("consultation_messages")
       .insert({ user_id: owner, role: "user", parts: [] });
+    expect(result.error).not.toBeNull();
+  });
+  it("rejects forged ownership on daily briefing inserts", async () => {
+    const result = await b
+      .from("daily_briefings")
+      .insert({ user_id: owner, briefing_date: "2026-11-21", content: "blocked" });
     expect(result.error).not.toBeNull();
   });
 });

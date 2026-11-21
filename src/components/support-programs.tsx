@@ -14,10 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useBusinessState } from "@/components/business-state";
 import { getStartupAnnouncements } from "@/lib/startup-announcements.functions";
-import {
-  getSupportPreferences,
-  saveSupportPreferences,
-} from "@/lib/support-preferences.functions";
+import { getSupportPreferences, saveSupportPreferences } from "@/lib/support-preferences.functions";
 import {
   ANNUAL_REVENUES,
   BUSINESS_AGES,
@@ -28,10 +25,7 @@ import {
   type Interest,
   type SupportPreferences,
 } from "@/lib/support-recommendations";
-import {
-  daysRemaining,
-  formatAnnouncementDate,
-} from "@/lib/startup-announcements";
+import { daysRemaining, formatAnnouncementDate } from "@/lib/startup-announcements";
 
 export function SupportPrograms() {
   const { user } = useBusinessState();
@@ -52,6 +46,8 @@ export function SupportPrograms() {
     queryKey: ["k-startup", "announcements"],
     queryFn: () => getStartupAnnouncements(),
     staleTime: 30 * 60_000,
+    refetchInterval: 24 * 60 * 60_000,
+    refetchOnWindowFocus: true,
     retry: false,
   });
   useEffect(() => {
@@ -131,7 +127,9 @@ export function SupportPrograms() {
               <select
                 id="support-region"
                 value={preferences.region}
-                onChange={(event) => update("region", event.target.value as SupportPreferences["region"])}
+                onChange={(event) =>
+                  update("region", event.target.value as SupportPreferences["region"])
+                }
               >
                 {REGIONS.map((region) => (
                   <option key={region} value={region}>
@@ -145,7 +143,9 @@ export function SupportPrograms() {
               <select
                 id="support-business-age"
                 value={preferences.businessAge}
-                onChange={(event) => update("businessAge", event.target.value as SupportPreferences["businessAge"])}
+                onChange={(event) =>
+                  update("businessAge", event.target.value as SupportPreferences["businessAge"])
+                }
               >
                 {BUSINESS_AGES.map((age) => (
                   <option key={age} value={age}>
@@ -159,7 +159,9 @@ export function SupportPrograms() {
               <select
                 id="support-annual-revenue"
                 value={preferences.annualRevenue}
-                onChange={(event) => update("annualRevenue", event.target.value as SupportPreferences["annualRevenue"])}
+                onChange={(event) =>
+                  update("annualRevenue", event.target.value as SupportPreferences["annualRevenue"])
+                }
               >
                 {ANNUAL_REVENUES.map((revenue) => (
                   <option key={revenue || "unknown"} value={revenue}>
@@ -204,7 +206,7 @@ export function SupportPrograms() {
           <div>
             <span className="eyebrow">K-Startup · 창업진흥원</span>
             <h2 id="support-results-title">지금 접수 중인 맞춤 공고</h2>
-            <p>공고에 적힌 내용을 근거로 내 조건에 맞는 순서대로 5개를 보여드려요.</p>
+            <p>공고에 적힌 내용을 근거로 5개를 추천하며, 접수 공고는 매일 자동 갱신해요.</p>
           </div>
           <Button
             variant="outline"
@@ -265,7 +267,8 @@ export function SupportPrograms() {
                     </span>
                     <span>
                       <CalendarDays aria-hidden="true" />
-                      {formatAnnouncementDate(item.startDate)} – {formatAnnouncementDate(item.endDate)}
+                      {formatAnnouncementDate(item.startDate)} –{" "}
+                      {formatAnnouncementDate(item.endDate)}
                     </span>
                   </div>
                   {item.url ? (

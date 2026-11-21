@@ -52,15 +52,23 @@ import { WeatherCard } from "./weather-card";
 import { SupportPrograms } from "./support-programs";
 import { normalizeInventory, latestInventory, type InventoryRow } from "@/lib/business";
 
-type View = "dashboard" | "sales" | "inventory" | "profit" | "operations" | "assistant" | "startup" | "support";
+type View =
+  | "dashboard"
+  | "sales"
+  | "inventory"
+  | "profit"
+  | "operations"
+  | "assistant"
+  | "startup"
+  | "support";
 const nav = [
-  { view: "dashboard", path: "/", label: "경영 대시보드", icon: ChartNoAxesCombined },
+  { view: "dashboard", path: "/dashboard", label: "경영 대시보드", icon: ChartNoAxesCombined },
   { view: "sales", path: "/sales", label: "매출·상품 분석", icon: TrendingUp },
   { view: "inventory", path: "/inventory", label: "재고·발주 관리", icon: Package },
   { view: "profit", path: "/profit", label: "수익성 분석", icon: Wallet },
   { view: "operations", path: "/operations", label: "고객·운영 관리", icon: ClipboardList },
-  { view: "assistant", path: "/assistant", label: "AI 경영비서", icon: Sparkles },
-  { view: "startup", path: "/startup", label: "창업 준비", icon: Rocket },
+  { view: "assistant", path: "/", label: "AI 비서 대화", icon: Sparkles },
+  { view: "startup", path: "/startup", label: "창업 상담", icon: Rocket },
   { view: "support", path: "/support", label: "지원사업", icon: HandCoins },
 ] as const;
 function Modal({
@@ -192,13 +200,6 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
     return [...map.values()].sort((a, b) => b.amount - a.amount);
   }, [selected]);
   const title = nav.find((n) => n.view === view)?.label ?? "경영 대시보드";
-  const summary = JSON.stringify({
-    dataType: demo ? "가상 카페 시연 데이터" : "업로드한 매출 데이터",
-    period: days,
-    metrics: m,
-    products,
-    inventory: inventory.length ? inventory : "재고 데이터 없음",
-  });
   async function importFile(file: File) {
     setImportError("");
     setImporting(true);
@@ -593,9 +594,9 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
                 {view === "dashboard"
                   ? "우리 가게의 흐름, 한눈에 확인하고 한발 앞서 준비하세요."
                   : view === "assistant"
-                    ? "사장님의 고민에 데이터로 답하는 든든한 파트너"
+                    ? "매일 저장되는 오늘의 브리핑과 데이터 기반 상담"
                     : view === "startup"
-                      ? "막막한 시작도, 하나씩 함께 준비해요."
+                      ? "실제 창업 질문을 입력하고 준비 순서를 확인해 보세요."
                       : view === "support"
                         ? "공고에 적힌 근거로 내게 맞는 지원사업을 찾아보세요."
                         : "데이터를 바탕으로 더 나은 운영을 준비하세요."}
@@ -628,7 +629,6 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
           ) : ["assistant", "startup"].includes(view) ? (
             <ConsultationChat
               topic={view === "startup" ? "startup" : "business"}
-              summary={summary}
               onLogin={() => navigate({ to: "/auth" })}
             />
           ) : (
@@ -835,6 +835,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
                     {productTable}
                     {stockPanel}
                   </div>
+                  <OperationsAnalysis />
                   {checklist}
                   <ConsultationHistory />
                 </>

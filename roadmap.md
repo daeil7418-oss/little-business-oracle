@@ -21,3 +21,11 @@
 - [x] Add a K-Startup support-program screen with saved eligibility conditions and five evidence-based recommendations.
 - [x] Verify condition persistence, recommendation evidence, live announcements, and desktop/mobile interactions end to end.
 - [x] Apply the verified support-program scope only, with no additional feature work.
+- [x] Make the AI assistant the first screen while retaining a dashboard route.
+- [x] Generate and privately cache one daily briefing per member; regenerate only on demand.
+- [x] Ground briefing and chat in aggregate business data plus current weather and support notices.
+- [x] Add three quick questions and verify authenticated generation, persistence, regeneration, and mobile layout.
+- [x] Polish the startup consultation screen with realistic questions and visible AI answers, using the same clear presentation approach as support programs.
+- [x] Automatically refresh accepting support announcements daily and when returning to the screen.
+- [x] Show uploaded-sales cost, margin, and monthly/quarterly margin trends directly on the dashboard without estimating missing costs.
+- [x] Finish and verify only the currently requested scope; add no further features.

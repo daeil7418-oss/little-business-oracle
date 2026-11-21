@@ -18,7 +18,8 @@ import {
   PromptInputFooter,
   PromptInputSubmit,
 } from "@/components/ai-elements/prompt-input";
-import { Leaf, ArrowUpRight, BookOpen } from "lucide-react";
+import { Leaf, ArrowUpRight, BookOpen, ClipboardCheck, MessageCircle, Save } from "lucide-react";
+import { DailyBriefing } from "./daily-briefing";
 type ChatMessage = {
   id: string;
   role: "user" | "assistant";
@@ -28,11 +29,9 @@ type ChatMessage = {
 };
 export function ConsultationChat({
   topic,
-  summary,
   onLogin,
 }: {
   topic: "startup" | "business";
-  summary: string;
   onLogin: () => void;
 }) {
   const { user } = useBusinessState();
@@ -132,7 +131,7 @@ export function ConsultationChat({
         },
         body: JSON.stringify({
           question: text,
-          summary: summary.slice(0, 5000),
+          topic,
           history: (query.data ?? [])
             .slice(-8)
             .map((m) => ({ role: m.role, text: m.parts.map((p) => p.text).join("") })),
@@ -216,17 +215,12 @@ export function ConsultationChat({
   const prompts =
     topic === "startup"
       ? [
-          "카페 창업을 준비하는데 무엇부터 시작해야 할까요?",
-          "초기 창업 비용을 정리하는 방법을 알려주세요.",
-          "사업계획서에 어떤 내용이 필요한가요?",
-          "창업 전 확인해야 할 체크리스트를 만들어주세요.",
+          "양평에서 예비창업자를 위한 경영 상담을 시작하려는데, 첫 주에 무엇부터 준비할까요?",
+          "월 고정비가 150만 원이면 상담 가격과 목표 건수를 어떻게 계산할까요?",
+          "디지털 도구가 익숙하지 않은 자영업자에게 홍보 서비스를 어떻게 설명할까요?",
+          "창업 지원사업을 비교할 때 어떤 자격 조건을 먼저 확인할까요?",
         ]
-      : [
-          "우리 가게 매출을 분석해 주세요.",
-          "재고가 부족한 상품은 어떻게 발주할까요?",
-          "상품별 수익성을 높일 방법이 궁금해요.",
-          "고객 문의 답변 초안을 작성해 주세요.",
-        ];
+      : ["이번 주 뭘 준비할까?", "지난달과 비교해줘", "비 온 날 매출은?"];
   return (
     <div className="chat-layout">
       <div className="chat-intro">
@@ -245,6 +239,26 @@ export function ConsultationChat({
           로그인하고 상담 기록 시작하기
         </Button>
       )}
+      {topic === "startup" && (
+        <section className="startup-consult-guide" aria-label="창업 상담 안내">
+          <div>
+            <MessageCircle />
+            <strong>실제 창업 질문</strong>
+            <span>준비 순서와 계산 기준으로 답변</span>
+          </div>
+          <div>
+            <ClipboardCheck />
+            <strong>근거 있는 답변</strong>
+            <span>없는 기록은 추정하지 않음</span>
+          </div>
+          <div>
+            <Save />
+            <strong>대화 자동 저장</strong>
+            <span>다시 들어와도 이어서 확인</span>
+          </div>
+        </section>
+      )}
+      {topic === "business" && <DailyBriefing />}
       <div className="prompt-grid">
         {prompts.map((t) => (
           <Button

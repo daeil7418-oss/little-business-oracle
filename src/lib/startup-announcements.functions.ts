@@ -1,10 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
-import {
-  normalizeAnnouncementPage,
-  type StartupAnnouncement,
-} from "./startup-announcements";
-
-const SERVICE = "https://apis.data.go.kr/B552735/kisedKstartupService01";
+import { fetchStartupAnnouncements } from "./startup-announcements-service";
+import type { StartupAnnouncement } from "./startup-announcements";
 
 export const getStartupAnnouncements = createServerFn({ method: "GET" }).handler(
   async (): Promise<{
@@ -21,21 +17,7 @@ export const getStartupAnnouncements = createServerFn({ method: "GET" }).handler
       };
     }
     try {
-      const params = new URLSearchParams({
-        ServiceKey: key,
-        page: "1",
-        perPage: "100",
-        returnType: "json",
-        Rcrt_prgs_yn: "Y",
-      });
-      const response = await fetch(`${SERVICE}/getAnnouncementInformation01?${params}`, {
-        headers: { Accept: "application/json" },
-        redirect: "manual",
-        signal: AbortSignal.timeout(15_000),
-      });
-      if (!response.ok) throw new Error(`K-Startup HTTP ${response.status}`);
-      const payload: unknown = await response.json();
-      const result = normalizeAnnouncementPage(payload);
+      const result = await fetchStartupAnnouncements(key);
       return { ...result, error: null };
     } catch (error) {
       console.error(
