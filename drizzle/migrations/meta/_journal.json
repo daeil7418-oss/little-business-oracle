@@ -43,6 +43,13 @@
       "when": 1795257315298,
       "tag": "0005_add_second_operator_email",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795258006222,
+      "tag": "0006_create_applications",
+      "breakpoints": true
     }
   ]
 }

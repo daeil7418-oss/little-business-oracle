@@ -54,6 +54,7 @@ import { OperationsAnalysis } from "./operations-analysis";
 import { ConsultationChat, ConsultationHistory } from "./consultation-chat";
 import { WeatherCard } from "./weather-card";
 import { SupportPrograms } from "./support-programs";
+import { ApplicationsList, ConsultingApply, LectureApply } from "./application-forms";
 import { normalizeInventory, latestInventory, type InventoryRow } from "@/lib/business";
 
 type View =
@@ -66,9 +67,13 @@ type View =
   | "startup"
   | "support"
   | "lectures"
+  | "consultingApply"
+  | "lecturesApply"
   | "applications"
   | "consulting";
-const placeholderViews: string[] = ["lectures", "applications", "consulting"];
+const placeholderViews: string[] = ["lectures", "consulting"];
+const formViews: string[] = ["consultingApply", "lecturesApply", "applications"];
+const PARTNER_ORDER: string[] = ["assistant", "consultingApply", "lecturesApply", "support"];
 const adminNav = [
   { view: "applications", path: "/admin/applications", label: "신청 관리", icon: ClipboardList },
   { view: "consulting", path: "/admin/consulting", label: "컨설팅 준비", icon: Rocket },
@@ -82,7 +87,8 @@ const nav = [
   { view: "assistant", path: "/assistant", label: "AI 비서 대화", icon: Sparkles },
   { view: "startup", path: "/startup", label: "창업 상담", icon: Rocket },
   { view: "support", path: "/support", label: "지원사업", icon: HandCoins },
-  { view: "lectures", path: "/lectures", label: "강의·컨설팅", icon: Rocket },
+  { view: "consultingApply", path: "/consulting-apply", label: "컨설팅 신청", icon: ClipboardList },
+  { view: "lecturesApply", path: "/lectures-apply", label: "강의 신청", icon: Rocket },
 ] as const;
 function Modal({
   title,
@@ -522,7 +528,7 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
         )}
         <div className={`nav-label ${isAdmin ? "mt-5" : ""}`}>사장님의 든든한 파트너</div>
         <nav>
-          {nav.slice(5).filter((n) => n.view !== "startup").sort((a, b) => ["assistant", "lectures", "support"].indexOf(a.view) - ["assistant", "lectures", "support"].indexOf(b.view)).map((n) => (
+          {nav.slice(5).filter((n) => n.view !== "startup").sort((a, b) => PARTNER_ORDER.indexOf(a.view) - PARTNER_ORDER.indexOf(b.view)).map((n) => (
             <Link
               key={n.view}
               to={n.path}
@@ -640,11 +646,17 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
                       ? "실제 창업 질문을 입력하고 준비 순서를 확인해 보세요."
                       : view === "support"
                         ? "공고에 적힌 근거로 내게 맞는 지원사업을 찾아보세요."
+                        : view === "consultingApply"
+                          ? "고민되는 분야를 고르고 편하게 신청하세요."
+                          : view === "lecturesApply"
+                            ? "듣고 싶은 강의를 골라 신청하세요."
+                            : view === "applications"
+                              ? "들어온 컨설팅·강의 신청을 한눈에 확인하세요."
                         : "데이터를 바탕으로 더 나은 운영을 준비하세요."}
               </p>
             </div>
             <div className="heading-actions">
-              {!["assistant", "startup", "support", ...placeholderViews].includes(view) && (
+              {!["assistant", "startup", "support", ...placeholderViews, ...formViews].includes(view) && (
                 <Button variant="outline" onClick={() => setModal("upload")}>
                   <Upload size={14} />
                   데이터 업로드
@@ -671,7 +683,13 @@ export function BusinessApp({ view = "dashboard" }: { view?: View }) {
               )}
             </div>
           </div>
-          {placeholderViews.includes(view) ? (
+          {view === "consultingApply" ? (
+            <ConsultingApply />
+          ) : view === "lecturesApply" ? (
+            <LectureApply />
+          ) : view === "applications" ? (
+            <ApplicationsList />
+          ) : placeholderViews.includes(view) ? (
             <div className="storage-banner">준비 중입니다. 곧 이 화면에서 이용하실 수 있어요.</div>
           ) : view === "support" ? (
             <SupportPrograms />

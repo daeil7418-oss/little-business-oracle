@@ -12,9 +12,11 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ConsultingApplyRouteImport } from './routes/consulting-apply'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as InventoryRouteImport } from './routes/inventory'
 import { Route as LecturesRouteImport } from './routes/lectures'
+import { Route as LecturesApplyRouteImport } from './routes/lectures-apply'
 import { Route as OperationsRouteImport } from './routes/operations'
 import { Route as ProfitRouteImport } from './routes/profit'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -40,6 +42,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConsultingApplyRoute = ConsultingApplyRouteImport.update({
+  id: '/consulting-apply',
+  path: '/consulting-apply',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -53,6 +60,11 @@ const InventoryRoute = InventoryRouteImport.update({
 const LecturesRoute = LecturesRouteImport.update({
   id: '/lectures',
   path: '/lectures',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LecturesApplyRoute = LecturesApplyRouteImport.update({
+  id: '/lectures-apply',
+  path: '/lectures-apply',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OperationsRoute = OperationsRouteImport.update({
@@ -105,9 +117,11 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/assistant': typeof AssistantRoute
   '/auth': typeof AuthRoute
+  '/consulting-apply': typeof ConsultingApplyRoute
   '/dashboard': typeof DashboardRoute
   '/inventory': typeof InventoryRoute
   '/lectures': typeof LecturesRoute
+  '/lectures-apply': typeof LecturesApplyRoute
   '/operations': typeof OperationsRoute
   '/profit': typeof ProfitRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -122,9 +136,11 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/assistant': typeof AssistantRoute
   '/auth': typeof AuthRoute
+  '/consulting-apply': typeof ConsultingApplyRoute
   '/dashboard': typeof DashboardRoute
   '/inventory': typeof InventoryRoute
   '/lectures': typeof LecturesRoute
+  '/lectures-apply': typeof LecturesApplyRoute
   '/operations': typeof OperationsRoute
   '/profit': typeof ProfitRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -140,9 +156,11 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/assistant': typeof AssistantRoute
   '/auth': typeof AuthRoute
+  '/consulting-apply': typeof ConsultingApplyRoute
   '/dashboard': typeof DashboardRoute
   '/inventory': typeof InventoryRoute
   '/lectures': typeof LecturesRoute
+  '/lectures-apply': typeof LecturesApplyRoute
   '/operations': typeof OperationsRoute
   '/profit': typeof ProfitRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -159,9 +177,11 @@ export interface FileRouteTypes {
     | '/'
     | '/assistant'
     | '/auth'
+    | '/consulting-apply'
     | '/dashboard'
     | '/inventory'
     | '/lectures'
+    | '/lectures-apply'
     | '/operations'
     | '/profit'
     | '/reset-password'
@@ -176,9 +196,11 @@ export interface FileRouteTypes {
     | '/'
     | '/assistant'
     | '/auth'
+    | '/consulting-apply'
     | '/dashboard'
     | '/inventory'
     | '/lectures'
+    | '/lectures-apply'
     | '/operations'
     | '/profit'
     | '/reset-password'
@@ -193,9 +215,11 @@ export interface FileRouteTypes {
     | '/'
     | '/assistant'
     | '/auth'
+    | '/consulting-apply'
     | '/dashboard'
     | '/inventory'
     | '/lectures'
+    | '/lectures-apply'
     | '/operations'
     | '/profit'
     | '/reset-password'
@@ -211,9 +235,11 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AssistantRoute: typeof AssistantRoute
   AuthRoute: typeof AuthRoute
+  ConsultingApplyRoute: typeof ConsultingApplyRoute
   DashboardRoute: typeof DashboardRoute
   InventoryRoute: typeof InventoryRoute
   LecturesRoute: typeof LecturesRoute
+  LecturesApplyRoute: typeof LecturesApplyRoute
   OperationsRoute: typeof OperationsRoute
   ProfitRoute: typeof ProfitRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -248,6 +274,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/consulting-apply': {
+      id: '/consulting-apply'
+      path: '/consulting-apply'
+      fullPath: '/consulting-apply'
+      preLoaderRoute: typeof ConsultingApplyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard': {
       id: '/dashboard'
       path: '/dashboard'
@@ -267,6 +300,13 @@ declare module '@tanstack/react-router' {
       path: '/lectures'
       fullPath: '/lectures'
       preLoaderRoute: typeof LecturesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lectures-apply': {
+      id: '/lectures-apply'
+      path: '/lectures-apply'
+      fullPath: '/lectures-apply'
+      preLoaderRoute: typeof LecturesApplyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/operations': {
@@ -339,9 +379,11 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AssistantRoute: AssistantRoute,
   AuthRoute: AuthRoute,
+  ConsultingApplyRoute: ConsultingApplyRoute,
   DashboardRoute: DashboardRoute,
   InventoryRoute: InventoryRoute,
   LecturesRoute: LecturesRoute,
+  LecturesApplyRoute: LecturesApplyRoute,
   OperationsRoute: OperationsRoute,
   ProfitRoute: ProfitRoute,
   ResetPasswordRoute: ResetPasswordRoute,

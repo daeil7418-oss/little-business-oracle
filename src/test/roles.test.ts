@@ -4,19 +4,19 @@ import { canOpenView, homePath, visibleViews } from "@/lib/roles";
 
 describe("operator and applicant menus", () => {
   it("operator sees business management and partner menus", () => {
-    expect(visibleViews(true)).toHaveLength(10);
+    expect(visibleViews(true)).toHaveLength(11);
   });
-  it("applicant sees only the three partner menus", () => {
-    expect(visibleViews(false)).toEqual(["assistant", "lectures", "support"]);
+  it("applicant sees only the four partner menus", () => {
+    expect(visibleViews(false)).toEqual(["assistant", "consultingApply", "lecturesApply", "support"]);
   });
   it("applicant cannot open business management screens", () => {
     for (const v of ["dashboard", "sales", "inventory", "profit", "operations", "applications", "consulting"])
       expect(canOpenView(v, false)).toBe(false);
-    expect(canOpenView("lectures", false)).toBe(true);
+    expect(canOpenView("consultingApply", false)).toBe(true);
   });
   it("first page is dashboard for the operator and lectures for applicants", () => {
     expect(homePath(true)).toBe("/dashboard");
-    expect(homePath(false)).toBe("/lectures");
+    expect(homePath(false)).toBe("/consulting-apply");
   });
   it("grants operator access to both approved email accounts", () => {
     const migration = readFileSync("drizzle/migrations/0005_add_second_operator_email.sql", "utf8");

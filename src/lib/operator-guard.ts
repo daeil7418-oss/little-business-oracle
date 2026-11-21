@@ -12,5 +12,5 @@ export async function isSignedInOperator(): Promise<{ signedIn: boolean; operato
 export async function requireOperator() {
   const { signedIn, operator } = await isSignedInOperator();
   if (!signedIn) throw redirect({ to: "/auth" });
-  if (!operator) throw redirect({ to: "/lectures" });
+  if (!operator) throw redirect({ to: "/consulting-apply" });
 }

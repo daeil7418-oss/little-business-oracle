@@ -22,7 +22,7 @@ describe("App routing", () => {
 
   it("has operator pages and the lectures page", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
-    for (const path of ["/admin/applications", "/admin/consulting", "/lectures"])
+    for (const path of ["/admin/applications", "/admin/consulting", "/consulting-apply", "/lectures-apply"])
       expect(router.matchRoutes(path).at(-1)?.routeId).toBe(path);
   });
 });

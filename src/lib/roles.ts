@@ -8,13 +8,13 @@ export const OPERATOR_VIEWS = [
   "applications",
   "consulting",
 ] as const;
-export const PARTNER_VIEWS = ["assistant", "lectures", "support"] as const;
+export const PARTNER_VIEWS = ["assistant", "consultingApply", "lecturesApply", "support"] as const;
 export function visibleViews(isOperator: boolean): string[] {
   return isOperator ? [...OPERATOR_VIEWS, ...PARTNER_VIEWS] : [...PARTNER_VIEWS];
 }
 export function canOpenView(view: string, isOperator: boolean): boolean {
   return isOperator || !(OPERATOR_VIEWS as readonly string[]).includes(view);
 }
-export function homePath(isOperator: boolean): "/dashboard" | "/lectures" {
-  return isOperator ? "/dashboard" : "/lectures";
+export function homePath(isOperator: boolean): "/dashboard" | "/consulting-apply" {
+  return isOperator ? "/dashboard" : "/consulting-apply";
 }

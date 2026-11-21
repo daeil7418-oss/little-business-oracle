@@ -35,6 +35,57 @@ export type Database = {
         }
         Relationships: []
       }
+      applications: {
+        Row: {
+          applicant_type: string
+          areas: string[]
+          concern: string
+          consent: boolean
+          created_at: string
+          id: string
+          industry: string
+          kind: string
+          lecture_title: string | null
+          name: string
+          phone: string
+          preferred_date: string | null
+          preferred_slot: string | null
+          user_id: string | null
+        }
+        Insert: {
+          applicant_type: string
+          areas?: string[]
+          concern?: string
+          consent?: boolean
+          created_at?: string
+          id?: string
+          industry?: string
+          kind: string
+          lecture_title?: string | null
+          name: string
+          phone: string
+          preferred_date?: string | null
+          preferred_slot?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          applicant_type?: string
+          areas?: string[]
+          concern?: string
+          consent?: boolean
+          created_at?: string
+          id?: string
+          industry?: string
+          kind?: string
+          lecture_title?: string | null
+          name?: string
+          phone?: string
+          preferred_date?: string | null
+          preferred_slot?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       consultation_messages: {
         Row: {
           created_at: string

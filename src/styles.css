@@ -11,6 +11,8 @@
   --color-popover: var(--card);
   --color-popover-foreground: var(--foreground);
   --color-primary: var(--primary);
+  --color-warm: var(--warm);
+  --color-warm-foreground: var(--warm-foreground);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--primary);
@@ -38,6 +40,8 @@
   --card: oklch(1 0 0);
   --primary: oklch(0.47 0.105 162);
   --primary-foreground: oklch(1 0 0);
+  --warm: oklch(0.7 0.16 55);
+  --warm-foreground: oklch(1 0 0);
   --secondary: oklch(0.947 0.026 158);
   --muted: oklch(0.957 0.004 160);
   --muted-foreground: oklch(0.57 0.014 165);
