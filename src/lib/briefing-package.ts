@@ -36,10 +36,12 @@ function blobToBase64(blob: Blob): Promise<string> {
   });
 }
 
-export async function createBriefingPdfBlob(options: {
+export async function createTextPdfBlob(options: {
+  title: string;
+  subtitle: string;
   content: string;
-  date: string;
-  profile: SupportPreferences;
+  subject: string;
+  notes?: string[];
 }): Promise<Blob> {
   const [{ jsPDF }, fontResponse] = await Promise.all([
     import("jspdf"),
@@ -51,22 +53,21 @@ export async function createBriefingPdfBlob(options: {
   document.addFont("NanumGothic.ttf", "NanumGothic", "normal");
   document.setFont("NanumGothic", "normal");
   document.setProperties({
-    title: `오늘의 브리핑 ${options.date}`,
+    title: options.title,
     author: "새빛온케어 AI 경영비서",
-    subject: "오늘의 브리핑과 매출 자료",
+    subject: options.subject,
   });
   const margin = 17;
   const maxWidth = 210 - margin * 2;
   let y = 23;
   document.setFontSize(22);
-  document.text("오늘의 브리핑", margin, y);
-  y += 12;
+  for (const titleLine of document.splitTextToSize(options.title, maxWidth) as string[]) {
+    document.text(titleLine, margin, y);
+    y += 10;
+  }
+  y += 2;
   document.setFontSize(11);
-  document.text(
-    `새빛온케어 · ${options.profile.region} · ${options.profile.industry || "업종 기록 없음"} · ${options.date}`,
-    margin,
-    y,
-  );
+  document.text(options.subtitle, margin, y);
   y += 8;
   document.line(margin, y, 210 - margin, y);
   y += 10;
@@ -97,10 +98,7 @@ export async function createBriefingPdfBlob(options: {
   }
 
   document.setFontSize(9);
-  for (const note of [
-    "매출총이익과 수익률은 영업비용을 제외한 값입니다.",
-    "지원사업 접수 기간과 지원 금액은 공고 원문에서 다시 확인하세요.",
-  ]) {
+  for (const note of options.notes ?? []) {
     if (y > 280) {
       document.addPage();
       document.setFont("NanumGothic", "normal");
@@ -111,6 +109,23 @@ export async function createBriefingPdfBlob(options: {
     y += 6;
   }
   return document.output("blob");
+}
+
+export async function createBriefingPdfBlob(options: {
+  content: string;
+  date: string;
+  profile: SupportPreferences;
+}): Promise<Blob> {
+  return createTextPdfBlob({
+    title: "오늘의 브리핑",
+    subtitle: `새빛온케어 · ${options.profile.region} · ${options.profile.industry || "업종 기록 없음"} · ${options.date}`,
+    content: options.content,
+    subject: "오늘의 브리핑과 매출 자료",
+    notes: [
+      "매출총이익과 수익률은 영업비용을 제외한 값입니다.",
+      "지원사업 접수 기간과 지원 금액은 공고 원문에서 다시 확인하세요.",
+    ],
+  });
 }
 
 export async function prepareBriefingPackage(options: {

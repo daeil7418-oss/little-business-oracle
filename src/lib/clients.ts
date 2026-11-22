@@ -1,5 +1,5 @@
 /** Browser-safe rules for consulting client businesses. */
-export const STATUSES = ["신청", "분석 중", "리포트 발송"] as const;
+export const STATUSES = ["신청", "분석 중", "리포트 준비 완료"] as const;
 export type Status = (typeof STATUSES)[number];
 export const NO_DATA_MESSAGE = "자료가 없어요. 직접 올리면 분석이 시작돼요";
 const AREA_TO_VIEW: Record<string, "sales" | "inventory" | "profit" | "operations"> = {

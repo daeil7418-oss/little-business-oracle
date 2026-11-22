@@ -56,6 +56,7 @@ import { WeatherCard } from "./weather-card";
 import { SupportPrograms } from "./support-programs";
 import { ApplicationsList, ConsultingApply, LectureApply } from "./application-forms";
 import { ClientDetailHeader, ClientPicker } from "./client-views";
+import { ClientReportEditor } from "./client-report-editor";
 import type { AnalysisView } from "@/lib/clients";
 import { normalizeInventory, latestInventory, type InventoryRow } from "@/lib/business";
 
@@ -79,8 +80,7 @@ const formViews: string[] = ["consultingApply", "lecturesApply", "applications"]
 const clientViews: string[] = ["sales", "inventory", "profit", "operations", "clientDetail"];
 const PARTNER_ORDER: string[] = ["assistant", "consultingApply", "lecturesApply", "support"];
 const adminNav = [
-  { view: "applications", path: "/admin/applications", label: "신청 관리", icon: ClipboardList },
-  { view: "consulting", path: "/admin/consulting", label: "컨설팅 준비", icon: Rocket },
+  { view: "applications", path: "/admin/applications", label: "컨설팅 신청 관리", icon: ClipboardList },
 ] as const;
 const nav = [
   { view: "dashboard", path: "/dashboard", label: "경영 대시보드", icon: ChartNoAxesCombined },
@@ -236,7 +236,7 @@ export function BusinessApp({ view = "dashboard", applicationId }: { view?: View
   }, [selected]);
   const title =
     [...nav, ...adminNav].find((n) => n.view === view)?.label ??
-    (view === "startup" ? "창업 상담" : view === "clientDetail" ? "업체 상세" : "경영 대시보드");
+    (view === "startup" ? "창업 상담" : view === "consulting" ? "컨설팅 준비" : view === "clientDetail" ? "업체 상세" : "경영 대시보드");
   const isAdmin = isOperator;
   async function importFile(file: File, kind: "sales" | "inventory" = uploadType) {
     setImportError("");
@@ -1157,6 +1157,16 @@ export function BusinessApp({ view = "dashboard", applicationId }: { view?: View
                     </section>
                   </div>
                 </>
+              )}
+              {view === "clientDetail" && applicationId && detailTab && (
+                <ClientReportEditor
+                  key={applicationId}
+                  applicationId={applicationId}
+                  currentArea={detailTab}
+                  sales={selected}
+                  inventory={inventoryRows}
+                  loading={loading}
+                />
               )}
             </>
           )}

@@ -38,3 +38,8 @@
 - [x] Package today's briefing PDF and sales Excel into one verified ZIP download for sharing.
 - [x] Verify a realistic startup answer and redact founder names, phone numbers, and email addresses before display or storage.
 - [x] Automatically recommend only announcements with confirmed region and industry matches after profile changes; verify Busan restaurant filtering.
+- [x] Change consulting application status to "리포트 준비 완료" and preserve existing rows safely.
+- [x] Add editable per-area analysis opinions and one consultant comment, privately per client.
+- [x] Add analysis confirmation and reuse existing PDF/Excel export for confirmed client reports.
+- [x] Verify client list/detail, selected-area-only editing, confirmation, downloads, and operator-only access.
+- [x] Rename the applications menu to "컨설팅 신청 관리" and remove the "컨설팅 준비" menu item.

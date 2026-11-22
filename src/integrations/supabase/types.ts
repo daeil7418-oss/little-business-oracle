@@ -127,6 +127,41 @@ export type Database = {
           },
         ]
       }
+      client_report_reviews: {
+        Row: {
+          analysis_opinions: Json
+          application_id: string
+          confirmed_at: string | null
+          consultant_comment: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          analysis_opinions?: Json
+          application_id: string
+          confirmed_at?: string | null
+          consultant_comment?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          analysis_opinions?: Json
+          application_id?: string
+          confirmed_at?: string | null
+          consultant_comment?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_report_reviews_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: true
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       client_sales_uploads: {
         Row: {
           application_id: string
