@@ -38,3 +38,4 @@ use the editor.
 - Use AI Elements for the consultation UI and a caller-verified streaming server route; save completed answers separately so failed saves can retry without regenerating inference.
 
 - Keep email login, signup, and password recovery requests on the public /auth page using the shared member form; keep password updates on /reset-password so recovery links remain usable.
+- Define business context and its consumer hook separately from the provider component so hot updates preserve the shared context identity.

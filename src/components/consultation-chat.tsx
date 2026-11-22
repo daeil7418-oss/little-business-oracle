@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
 import { getConsultations, saveConsultation } from "@/lib/consultations.functions";
 import { supabase } from "@/integrations/supabase/client";
-import { useBusinessState } from "./business-state";
+import { useBusinessState } from "./business-context";
 import { Button } from "@/components/ui/button";
 import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
 import {

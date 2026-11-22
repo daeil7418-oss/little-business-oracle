@@ -50,7 +50,7 @@ import { metrics, won, depletion, recommendedOrder, normalizeRows } from "@/lib/
 import { spreadsheetFileError } from "@/lib/sales-storage";
 import { SALES_BACKUP_HEADERS, salesBackupRows } from "@/lib/sales-backup";
 import deskImage from "@/assets/business-desk.jpg";
-import { useBusinessState } from "@/components/business-state";
+import { useBusinessState } from "@/components/business-context";
 import { OperationsAnalysis } from "./operations-analysis";
 import { ConsultationChat, ConsultationHistory } from "./consultation-chat";
 import { WeatherCard } from "./weather-card";

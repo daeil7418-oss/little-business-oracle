@@ -13,7 +13,7 @@ import {
   REGIONS,
   type SupportPreferences,
 } from "@/lib/support-recommendations";
-import { useBusinessState } from "./business-state";
+import { useBusinessState } from "./business-context";
 import { Button } from "@/components/ui/button";
 import { MessageResponse } from "@/components/ai-elements/message";
 

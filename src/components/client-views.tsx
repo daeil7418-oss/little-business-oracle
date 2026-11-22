@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { format } from "date-fns";
 import { Upload } from "lucide-react";
-import { useBusinessState } from "@/components/business-state";
+import { useBusinessState } from "@/components/business-context";
 import { FilePicker } from "@/components/file-picker";
 import { supabase } from "@/integrations/supabase/client";
 import {

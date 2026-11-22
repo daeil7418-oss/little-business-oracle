@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { categoryComparison, trendData, won } from "@/lib/business";
-import { useBusinessState } from "./business-state";
+import { useBusinessState } from "./business-context";
 import { Button } from "@/components/ui/button";
 import {
   ResponsiveContainer,

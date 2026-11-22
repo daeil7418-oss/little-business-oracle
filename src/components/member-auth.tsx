@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "@tanstack/react-router";
-import { useBusinessState } from "./business-state";
+import { useBusinessState } from "./business-context";
 import { useQueryClient } from "@tanstack/react-query";
 
 export function MemberAuth() {

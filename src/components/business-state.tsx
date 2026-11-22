@@ -1,13 +1,4 @@
-import {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  useRef,
-  type Dispatch,
-  type SetStateAction,
-  type ReactNode,
-} from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import { demoSales, linkInventoryCosts, type Sale, type InventoryRow } from "@/lib/business";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -17,33 +8,7 @@ import { getLatestInventory, saveInventoryUpload } from "@/lib/inventory.functio
 import { getClientData, saveClientInventory, saveClientSales } from "@/lib/clients.functions";
 import { getAnalysisPreferences, saveAnalysisPreferences } from "@/lib/preferences.functions";
 import type { User } from "@supabase/supabase-js";
-type Task = { text: string; done: boolean };
-type State = {
-  sales: Sale[];
-  demo: boolean;
-  user: User | null;
-  isOperator: boolean;
-  clientId: string | null;
-  setClientId: (id: string | null) => void;
-  loading: boolean;
-  storageError: string;
-  savedFileName: string;
-  saveUpload: (name: string, rows: Sale[]) => Promise<void>;
-  saveInventory: (name: string, rows: InventoryRow[]) => Promise<void>;
-  inventoryRows: InventoryRow[];
-  retryLoad: () => void;
-  showDemo: () => void;
-  showSaved: () => void;
-  period: string;
-  grouping: string;
-  setPeriod: (value: string) => void;
-  setGrouping: (value: string) => void;
-  tasks: Task[];
-  setTasks: Dispatch<SetStateAction<Task[]>>;
-  confirmedOrders: string[];
-  setConfirmedOrders: Dispatch<SetStateAction<string[]>>;
-};
-const BusinessContext = createContext<State | null>(null);
+import { BusinessContext } from "@/components/business-context";
 export function BusinessProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -319,9 +284,4 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
       {children}
     </BusinessContext.Provider>
   );
-}
-export function useBusinessState() {
-  const state = useContext(BusinessContext);
-  if (!state) throw new Error("BusinessProvider is required");
-  return state;
 }

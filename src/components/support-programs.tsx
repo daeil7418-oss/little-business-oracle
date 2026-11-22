@@ -12,7 +12,7 @@ import {
   Save,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useBusinessState } from "@/components/business-state";
+import { useBusinessState } from "@/components/business-context";
 import { getStartupAnnouncements } from "@/lib/startup-announcements.functions";
 import { getSupportPreferences, saveSupportPreferences } from "@/lib/support-preferences.functions";
 import {
