@@ -8,7 +8,7 @@ export const OPERATOR_VIEWS = [
   "applications",
   "consulting",
 ] as const;
-export const PARTNER_VIEWS = ["assistant", "consultingApply", "lecturesApply", "support"] as const;
+export const PARTNER_VIEWS = ["assistant", "consultingApply", "applicationStatus", "lecturesApply", "support"] as const;
 export function visibleViews(isOperator: boolean): string[] {
   return isOperator ? [...OPERATOR_VIEWS, ...PARTNER_VIEWS] : [...PARTNER_VIEWS];
 }

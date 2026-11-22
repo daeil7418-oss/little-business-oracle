@@ -32,7 +32,7 @@ describe("consulting file upload rules", () => {
   });
 });
 
-import { clientTabs, displayName } from "@/lib/clients";
+import { canAnalyze, canReceiveMaterials, clientTabs, displayName, normalizeApplicationNumber, phoneLastFour, STATUS_MESSAGES } from "@/lib/clients";
 describe("client businesses", () => {
   it("shows the business name, or the applicant name when none was given", () => {
     expect(displayName({ business_name: "행복분식", name: "김영희" })).toBe("행복분식");
@@ -41,5 +41,25 @@ describe("client businesses", () => {
   it("shows tabs only for the areas the client chose", () => {
     expect(clientTabs(["수익성 분석", "매출·상품 분석"]).map((t) => t.view)).toEqual(["sales", "profit"]);
     expect(clientTabs([])).toEqual([]);
+  });
+  it("accepts applicant files only after approval and analysis only after receipt", () => {
+    expect(canReceiveMaterials("승인 대기")).toBe(false);
+    expect(canReceiveMaterials("자료 요청")).toBe(true);
+    expect(canReceiveMaterials("자료 접수")).toBe(false);
+    expect(canAnalyze("자료 요청")).toBe(false);
+    expect(canAnalyze("자료 접수")).toBe(true);
+    expect(canAnalyze("분석 중")).toBe(true);
+    expect(canAnalyze("거부")).toBe(false);
+  });
+  it("shows only the requested public status messages", () => {
+    expect(STATUS_MESSAGES["승인 대기"]).toBe("신청이 접수되었습니다. 확인 후 안내드릴게요.");
+    expect(STATUS_MESSAGES["자료 접수"]).toBe("자료를 받았습니다. 컨설팅 항목을 분석 중입니다.");
+    expect(STATUS_MESSAGES["리포트 준비 완료"]).toBe("분석이 끝났습니다. 곧 결과를 전달해 드릴게요.");
+    expect(STATUS_MESSAGES["거부"]).toBe("신청이 반려되었습니다.");
+  });
+  it("normalizes lookup credentials without exposing the full phone number", () => {
+    expect(normalizeApplicationNumber(" c-a1b2c3d4e5 ")).toBe("C-A1B2C3D4E5");
+    expect(phoneLastFour("010-1234-5678")).toBe("5678");
+    expect(phoneLastFour("01012345678")).toBe("5678");
   });
 });

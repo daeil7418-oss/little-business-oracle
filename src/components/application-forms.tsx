@@ -1,13 +1,12 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { StatusSelect } from "@/components/client-views";
+import { StatusBadge } from "@/components/client-views";
 import { displayName } from "@/lib/clients";
 import { useServerFn } from "@tanstack/react-start";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
-import { Check, FileUp, Phone, X } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { Check, Phone } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import {
   APPLICANT_TYPES,
@@ -15,15 +14,13 @@ import {
   DONE_MESSAGE,
   LECTURES,
   PHONE_NUMBER,
-  NO_FILE_NOTE,
   SALES_DATA_NOTE,
-  fileProblem,
   SLOTS,
   canProceedAreas,
   isValidPhone,
   toggleArea,
 } from "@/lib/applications";
-import { createUploadUrls, getAttachmentUrl, listApplications, submitApplication } from "@/lib/applications.functions";
+import { listApplications, submitApplication } from "@/lib/applications.functions";
 
 const big = "text-[17px] leading-relaxed";
 const btn = "min-h-14 rounded-xl px-6 text-[18px] font-bold disabled:opacity-40";
@@ -42,11 +39,19 @@ function PhoneButton() {
 function Steps({ step, total }: { step: number; total: number }) {
   return <p className={`${big} font-semibold text-primary`}>{step} / {total} 단계</p>;
 }
-function Done() {
+function Done({ applicationNumber }: { applicationNumber?: string }) {
   return (
     <div className="rounded-2xl border-2 border-primary bg-card p-8 text-center" role="status">
       <Check className="mx-auto mb-3 size-12 text-primary" />
       <p className="text-[22px] font-bold">{DONE_MESSAGE}</p>
+      {applicationNumber && (
+        <div className="mt-6 rounded-2xl bg-secondary p-6">
+          <p className="text-[18px] font-bold">신청번호</p>
+          <p className="my-3 break-all text-[34px] font-extrabold tracking-wide text-primary">{applicationNumber}</p>
+          <p className="text-[18px] font-semibold">신청번호를 메모해 두세요. 결과 확인에 필요해요.</p>
+          <Link to="/application-status" className={`${primaryBtn} mt-5 inline-flex items-center justify-center`}>신청 결과 확인하기</Link>
+        </div>
+      )}
     </div>
   );
 }
@@ -83,52 +88,6 @@ function Consent({ value, onChange, withSales }: { value: boolean; onChange: (v:
     </div>
   );
 }
-function FilePicker({ files, setFiles }: { files: File[]; setFiles: (f: File[]) => void }) {
-  const [msg, setMsg] = useState("");
-  const [over, setOver] = useState(false);
-  function add(list: FileList | null) {
-    if (!list) return;
-    const next = [...files];
-    const problems: string[] = [];
-    for (const f of Array.from(list)) {
-      const p = fileProblem(f.name, f.size, next.length);
-      if (p) problems.push(p); else next.push(f);
-    }
-    setFiles(next);
-    setMsg(problems.join(" "));
-  }
-  return (
-    <div className="space-y-3">
-      <p className={`${big} font-bold`}>자료 올리기 <span className="font-normal">(선택)</span></p>
-      <p className={`${big} rounded-xl bg-secondary p-4`}>{NO_FILE_NOTE}</p>
-      <div
-        onDragOver={(e) => { e.preventDefault(); setOver(true); }}
-        onDragLeave={() => setOver(false)}
-        onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }}
-        className={`rounded-2xl border-[3px] border-dashed p-8 text-center ${over ? "border-warm bg-secondary" : "border-border bg-card"}`}
-      >
-        <FileUp className="mx-auto mb-3 size-10 text-primary" />
-        <p className={big}>매출 엑셀(.xlsx, .xls, .csv), PDF, 사진을 여기에 끌어다 놓으세요</p>
-        <p className={`${big} mb-4`}>여러 개 올릴 수 있어요 (한 파일 20MB, 최대 10개)</p>
-        <label className={`${primaryBtn} inline-flex cursor-pointer items-center`}>
-          파일 선택
-          <input type="file" multiple className="sr-only" accept=".xlsx,.xls,.csv,.pdf,image/*" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
-        </label>
-      </div>
-      {msg && <p className={`${big} text-destructive`}>{msg}</p>}
-      {files.length > 0 && (
-        <ul className="space-y-2">
-          {files.map((f, i) => (
-            <li key={i} className="flex items-center gap-3 rounded-xl border-2 border-border bg-card p-3">
-              <span className={`${big} flex-1 break-all`}>{f.name} <span className="text-muted-foreground">({(f.size / 1024 / 1024).toFixed(1)}MB)</span></span>
-              <button type="button" className={`${ghostBtn} flex items-center gap-1`} onClick={() => setFiles(files.filter((_, j) => j !== i))}><X />빼기</button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
 function About({ type, setType, name, setName, phone, setPhone }: { type: string; setType: (v: string) => void; name: string; setName: (v: string) => void; phone: string; setPhone: (v: string) => void }) {
   return (
     <>
@@ -156,33 +115,22 @@ export function ConsultingApply() {
   const [date, setDate] = useState<Date>();
   const [slot, setSlot] = useState("");
   const [consent, setConsent] = useState(false);
-  const [files, setFiles] = useState<File[]>([]);
-  const getSlots = useServerFn(createUploadUrls);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [done, setDone] = useState(false);
+  const [applicationNumber, setApplicationNumber] = useState("");
   const step2Ok = !!type && name.trim() && isValidPhone(phone);
   const step3Ok = !!date && !!slot && consent;
   async function send() {
     setBusy(true); setError("");
     try {
-      let attachments: { uploadId: string; files: { name: string; path: string; size: number }[] } | undefined;
-      if (files.length) {
-        const { uploadId, slots } = await getSlots({ data: { files: files.map((f) => ({ name: f.name, size: f.size })) } });
-        for (const [i, s] of slots.entries()) {
-          const { error: upErr } = await supabase.storage.from("application-files").uploadToSignedUrl(s.path, s.token, files[i]!);
-          if (upErr) throw upErr;
-        }
-        attachments = { uploadId, files: slots.map(({ name, path, size }) => ({ name, path, size })) };
-      }
-      await submit({ data: { businessName: useName ? "" : businessName, attachments, kind: "consulting", areas, applicantType: type, name, phone, industry, concern, preferredDate: format(date!, "yyyy-MM-dd"), preferredSlot: slot, consent } });
-      setDone(true);
+      const saved = await submit({ data: { businessName: useName ? "" : businessName, kind: "consulting", areas, applicantType: type, name, phone, industry, concern, preferredDate: format(date!, "yyyy-MM-dd"), preferredSlot: slot, consent } });
+      setApplicationNumber(saved.applicationNumber);
     } catch { setError("신청을 저장하지 못했습니다. 다시 눌러 주시거나 전화로 신청해 주세요."); }
     setBusy(false);
   }
   return (
     <section className={`mx-auto max-w-3xl space-y-6 ${big}`}>
-      {done ? <Done /> : (
+      {applicationNumber ? <Done applicationNumber={applicationNumber} /> : (
         <>
           <Steps step={step} total={3} />
           {step === 1 && (
@@ -230,10 +178,10 @@ export function ConsultingApply() {
                 <Calendar mode="single" selected={date} onSelect={setDate} locale={ko} disabled={{ before: new Date() }} className="pointer-events-auto rounded-xl border-2 border-border bg-card p-3 [--cell-size:3rem] text-[17px]" />
               </div>
               <Field label="희망 시간" required group><Choice options={SLOTS} value={slot} onChange={setSlot} /></Field>
-              <FilePicker files={files} setFiles={setFiles} />
+              <p className="rounded-xl bg-secondary p-4 font-semibold">지금은 자료 없이 신청하세요. 승인 후 신청 결과 확인 화면에서 자료를 올릴 수 있어요.</p>
               <Consent value={consent} onChange={setConsent} withSales />
               {error && <p className="text-destructive">{error}</p>}
-              <div className="flex gap-3"><button className={`${ghostBtn} flex-1`} onClick={() => setStep(2)}>이전</button><button className={`${warmBtn} flex-1`} disabled={!step3Ok || busy} onClick={send}>{busy ? (files.length ? "자료 올리는 중…" : "보내는 중…") : "신청하기"}</button></div>
+              <div className="flex gap-3"><button className={`${ghostBtn} flex-1`} onClick={() => setStep(2)}>이전</button><button className={`${warmBtn} flex-1`} disabled={!step3Ok || busy} onClick={send}>{busy ? "보내는 중…" : "신청하기"}</button></div>
             </>
           )}
         </>
@@ -318,16 +266,18 @@ export function ApplicationsList() {
       <h2 className="text-[22px] font-bold">컨설팅 신청 업체</h2>
       {!clients.length ? <p>아직 들어온 컨설팅 신청이 없습니다.</p> : (
         <div className="overflow-x-auto rounded-xl border-2 border-border bg-card">
-          <table className="w-full min-w-[760px] text-left">
-            <thead className="bg-secondary"><tr>{["업체명", "업종", "신청 분야", "신청일", "상태"].map((h) => <th key={h} className="p-3">{h}</th>)}</tr></thead>
+          <table className="w-full min-w-[1100px] text-left">
+            <thead className="bg-secondary"><tr>{["신청일", "업체명", "구분", "업종", "신청 분야", "희망 일정", "상태"].map((h) => <th key={h} className="p-3">{h}</th>)}</tr></thead>
             <tbody>
               {clients.map((r) => (
                 <tr key={r.id} className="cursor-pointer border-t border-border align-top hover:bg-secondary" onClick={() => navigate({ to: "/admin/applications/$id", params: { id: r.id } })}>
-                  <td className="p-3"><Link to="/admin/applications/$id" params={{ id: r.id }} className="font-bold text-primary underline" onClick={(e) => e.stopPropagation()}>{displayName(r)}</Link></td>
+                  <td className="p-3 whitespace-nowrap">{format(new Date(r.created_at), "yyyy-MM-dd")}</td>
+                  <td className="p-3"><Link to="/admin/applications/$id" params={{ id: r.id }} className="font-bold text-primary underline" onClick={(e) => e.stopPropagation()}>{displayName(r)}</Link><span className="mt-1 block text-sm text-muted-foreground">{r.application_number}</span></td>
+                  <td className="p-3">{r.applicant_type}</td>
                   <td className="p-3">{r.industry || "-"}</td>
                   <td className="p-3">{r.areas.join(", ")}</td>
-                  <td className="p-3">{format(new Date(r.created_at), "yyyy-MM-dd")}</td>
-                  <td className="p-3"><StatusSelect id={r.id} value={r.status} /></td>
+                  <td className="p-3 whitespace-nowrap">{r.preferred_date || "-"} {r.preferred_slot || ""}</td>
+                  <td className="p-3"><StatusBadge value={r.status} /></td>
                 </tr>
               ))}
             </tbody>

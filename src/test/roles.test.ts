@@ -4,10 +4,10 @@ import { canOpenView, homePath, visibleViews } from "@/lib/roles";
 
 describe("operator and applicant menus", () => {
   it("operator sees business management and partner menus", () => {
-    expect(visibleViews(true)).toHaveLength(11);
+    expect(visibleViews(true)).toHaveLength(12);
   });
-  it("applicant sees only the four partner menus", () => {
-    expect(visibleViews(false)).toEqual(["assistant", "consultingApply", "lecturesApply", "support"]);
+  it("applicant sees the five partner menus including result lookup", () => {
+    expect(visibleViews(false)).toEqual(["assistant", "consultingApply", "applicationStatus", "lecturesApply", "support"]);
   });
   it("applicant cannot open business management screens", () => {
     for (const v of ["dashboard", "sales", "inventory", "profit", "operations", "applications", "consulting"])

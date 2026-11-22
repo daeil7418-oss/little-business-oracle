@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApplicationStatusRouteImport } from './routes/application-status'
 import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ConsultingApplyRouteImport } from './routes/consulting-apply'
@@ -31,6 +32,11 @@ import { Route as ApiPublicConsultationRouteImport } from './routes/api.public.c
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApplicationStatusRoute = ApplicationStatusRouteImport.update({
+  id: '/application-status',
+  path: '/application-status',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AssistantRoute = AssistantRouteImport.update({
@@ -121,6 +127,7 @@ const ApiPublicConsultationRoute = ApiPublicConsultationRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/application-status': typeof ApplicationStatusRoute
   '/assistant': typeof AssistantRoute
   '/auth': typeof AuthRoute
   '/consulting-apply': typeof ConsultingApplyRoute
@@ -141,6 +148,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/application-status': typeof ApplicationStatusRoute
   '/assistant': typeof AssistantRoute
   '/auth': typeof AuthRoute
   '/consulting-apply': typeof ConsultingApplyRoute
@@ -162,6 +170,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/application-status': typeof ApplicationStatusRoute
   '/assistant': typeof AssistantRoute
   '/auth': typeof AuthRoute
   '/consulting-apply': typeof ConsultingApplyRoute
@@ -184,6 +193,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/application-status'
     | '/assistant'
     | '/auth'
     | '/consulting-apply'
@@ -204,6 +214,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/application-status'
     | '/assistant'
     | '/auth'
     | '/consulting-apply'
@@ -224,6 +235,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/application-status'
     | '/assistant'
     | '/auth'
     | '/consulting-apply'
@@ -245,6 +257,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApplicationStatusRoute: typeof ApplicationStatusRoute
   AssistantRoute: typeof AssistantRoute
   AuthRoute: typeof AuthRoute
   ConsultingApplyRoute: typeof ConsultingApplyRoute
@@ -271,6 +284,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/application-status': {
+      id: '/application-status'
+      path: '/application-status'
+      fullPath: '/application-status'
+      preLoaderRoute: typeof ApplicationStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/assistant': {
@@ -397,6 +417,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApplicationStatusRoute: ApplicationStatusRoute,
   AssistantRoute: AssistantRoute,
   AuthRoute: AuthRoute,
   ConsultingApplyRoute: ConsultingApplyRoute,

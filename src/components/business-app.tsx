@@ -43,6 +43,7 @@ import {
   X,
   Rocket,
   HandCoins,
+  SearchCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { metrics, won, depletion, recommendedOrder, normalizeRows } from "@/lib/business";
@@ -55,6 +56,7 @@ import { ConsultationChat, ConsultationHistory } from "./consultation-chat";
 import { WeatherCard } from "./weather-card";
 import { SupportPrograms } from "./support-programs";
 import { ApplicationsList, ConsultingApply, LectureApply } from "./application-forms";
+import { ApplicationStatusLookup } from "./application-status";
 import { ClientDetailHeader, ClientPicker } from "./client-views";
 import { ClientReportEditor } from "./client-report-editor";
 import type { AnalysisView } from "@/lib/clients";
@@ -71,14 +73,15 @@ type View =
   | "support"
   | "lectures"
   | "consultingApply"
+  | "applicationStatus"
   | "clientDetail"
   | "lecturesApply"
   | "applications"
   | "consulting";
 const placeholderViews: string[] = ["lectures", "consulting"];
-const formViews: string[] = ["consultingApply", "lecturesApply", "applications"];
+const formViews: string[] = ["consultingApply", "applicationStatus", "lecturesApply", "applications"];
 const clientViews: string[] = ["sales", "inventory", "profit", "operations", "clientDetail"];
-const PARTNER_ORDER: string[] = ["assistant", "consultingApply", "lecturesApply", "support"];
+const PARTNER_ORDER: string[] = ["assistant", "consultingApply", "applicationStatus", "lecturesApply", "support"];
 const adminNav = [
   { view: "applications", path: "/admin/applications", label: "컨설팅 신청 관리", icon: ClipboardList },
 ] as const;
@@ -92,6 +95,7 @@ const nav = [
   { view: "startup", path: "/startup", label: "창업 상담", icon: Rocket },
   { view: "support", path: "/support", label: "지원사업", icon: HandCoins },
   { view: "consultingApply", path: "/consulting-apply", label: "컨설팅 신청", icon: ClipboardList },
+  { view: "applicationStatus", path: "/application-status", label: "신청 결과 확인", icon: SearchCheck },
   { view: "lecturesApply", path: "/lectures-apply", label: "강의 신청", icon: Rocket },
 ] as const;
 function Modal({
@@ -661,6 +665,8 @@ export function BusinessApp({ view = "dashboard", applicationId }: { view?: View
                         ? "공고에 적힌 근거로 내게 맞는 지원사업을 찾아보세요."
                         : view === "consultingApply"
                           ? "고민되는 분야를 고르고 편하게 신청하세요."
+                          : view === "applicationStatus"
+                            ? "신청 진행 상태를 확인하고 요청받은 자료를 올리세요."
                           : view === "lecturesApply"
                             ? "듣고 싶은 강의를 골라 신청하세요."
                             : view === "applications"
@@ -698,6 +704,8 @@ export function BusinessApp({ view = "dashboard", applicationId }: { view?: View
           </div>
           {view === "consultingApply" ? (
             <ConsultingApply />
+          ) : view === "applicationStatus" ? (
+            <ApplicationStatusLookup />
           ) : view === "lecturesApply" ? (
             <LectureApply />
           ) : view === "applications" ? (

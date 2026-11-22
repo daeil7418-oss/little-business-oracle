@@ -38,6 +38,7 @@ export type Database = {
       applications: {
         Row: {
           applicant_type: string
+          application_number: string
           areas: string[]
           attachments: Json
           business_name: string
@@ -48,15 +49,18 @@ export type Database = {
           industry: string
           kind: string
           lecture_title: string | null
+          material_request_message: string
           name: string
           phone: string
           preferred_date: string | null
           preferred_slot: string | null
+          rejection_reason: string
           status: string
           user_id: string | null
         }
         Insert: {
           applicant_type: string
+          application_number?: string
           areas?: string[]
           attachments?: Json
           business_name?: string
@@ -67,15 +71,18 @@ export type Database = {
           industry?: string
           kind: string
           lecture_title?: string | null
+          material_request_message?: string
           name: string
           phone: string
           preferred_date?: string | null
           preferred_slot?: string | null
+          rejection_reason?: string
           status?: string
           user_id?: string | null
         }
         Update: {
           applicant_type?: string
+          application_number?: string
           areas?: string[]
           attachments?: Json
           business_name?: string
@@ -86,10 +93,12 @@ export type Database = {
           industry?: string
           kind?: string
           lecture_title?: string | null
+          material_request_message?: string
           name?: string
           phone?: string
           preferred_date?: string | null
           preferred_slot?: string | null
+          rejection_reason?: string
           status?: string
           user_id?: string | null
         }

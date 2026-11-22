@@ -197,7 +197,12 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
   async function saveUpload(fileName: string, rows: Sale[]) {
     if (viewingClient && clientId) {
       await putClientSales({ data: { applicationId: clientId, fileName, sales: rows } });
-      await cache.invalidateQueries({ queryKey: ["member", "client", clientId] });
+      await Promise.all([
+        cache.invalidateQueries({ queryKey: ["member", "client", clientId] }),
+        cache.invalidateQueries({ queryKey: ["member", "application", clientId] }),
+        cache.invalidateQueries({ queryKey: ["member", "clients"] }),
+        cache.invalidateQueries({ queryKey: ["member", "clients-all"] }),
+      ]);
       return;
     }
     const owner = user?.id;
@@ -210,7 +215,12 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
   async function saveInventory(fileName: string, rows: InventoryRow[]) {
     if (viewingClient && clientId) {
       await putClientStock({ data: { applicationId: clientId, fileName, inventory: rows } });
-      await cache.invalidateQueries({ queryKey: ["member", "client", clientId] });
+      await Promise.all([
+        cache.invalidateQueries({ queryKey: ["member", "client", clientId] }),
+        cache.invalidateQueries({ queryKey: ["member", "application", clientId] }),
+        cache.invalidateQueries({ queryKey: ["member", "clients"] }),
+        cache.invalidateQueries({ queryKey: ["member", "clients-all"] }),
+      ]);
       return;
     }
     const owner = user?.id;
