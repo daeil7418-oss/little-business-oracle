@@ -483,7 +483,7 @@ export function ApplicationsList() {
           <table className="w-full min-w-[1100px] text-left">
             <thead className="bg-secondary">
               <tr>
-                {["신청일", "업체명", "구분", "업종", "신청 분야", "희망 일정", "상태"].map((h) => (
+                {["상태", "신청일", "업체명", "구분", "업종", "신청 분야", "희망 일정"].map((h) => (
                   <th key={h} className="p-3">
                     {h}
                   </th>
@@ -497,6 +497,9 @@ export function ApplicationsList() {
                   className="cursor-pointer border-t border-border align-top hover:bg-secondary"
                   onClick={() => navigate({ to: "/admin/applications/$id", params: { id: r.id } })}
                 >
+                  <td className="p-3 whitespace-nowrap">
+                    <StatusBadge value={r.status === "자료 요청" ? "승인 · 자료 요청" : r.status} />
+                  </td>
                   <td className="p-3 whitespace-nowrap">
                     {format(new Date(r.created_at), "yyyy-MM-dd")}
                   </td>
@@ -518,9 +521,6 @@ export function ApplicationsList() {
                   <td className="p-3">{r.areas.join(", ")}</td>
                   <td className="p-3 whitespace-nowrap">
                     {r.preferred_date || "-"} {r.preferred_slot || ""}
-                  </td>
-                  <td className="p-3">
-                    <StatusBadge value={r.status} />
                   </td>
                 </tr>
               ))}
