@@ -43,3 +43,6 @@
 - [x] Add analysis confirmation and reuse existing PDF/Excel export for confirmed client reports.
 - [x] Verify client list/detail, selected-area-only editing, confirmation, downloads, and operator-only access.
 - [x] Rename the applications menu to "컨설팅 신청 관리" and remove the "컨설팅 준비" menu item.
+- [ ] Add consulting application numbers and pending/approve/request/receive/analyze/report/reject workflow.
+- [ ] Add applicant result lookup with application number and phone last four digits, plus verified material upload.
+- [ ] Restrict analysis client lists to material-received applications and verify the full operator/applicant flow.
