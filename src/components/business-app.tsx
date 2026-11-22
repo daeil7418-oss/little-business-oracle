@@ -1,3 +1,7 @@
+import { useServerFn } from "@tanstack/react-start";
+import { listApplications } from "@/lib/applications.functions";
+import { dashboardAvailability } from "@/lib/client-dashboard";
+import { displayName } from "@/lib/clients";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useState, useMemo, useRef, useEffect } from "react";
@@ -49,11 +53,9 @@ import { Button } from "@/components/ui/button";
 import { metrics, won, depletion, recommendedOrder, normalizeRows } from "@/lib/business";
 import { spreadsheetFileError } from "@/lib/sales-storage";
 import { SALES_BACKUP_HEADERS, salesBackupRows } from "@/lib/sales-backup";
-import deskImage from "@/assets/business-desk.jpg";
 import { useBusinessState } from "@/components/business-context";
 import { OperationsAnalysis } from "./operations-analysis";
 import { ConsultationChat, ConsultationHistory } from "./consultation-chat";
-import { WeatherCard } from "./weather-card";
 import { SupportPrograms } from "./support-programs";
 import { ApplicationsList, ConsultingApply, LectureApply } from "./application-forms";
 import { ApplicationStatusLookup } from "./application-status";
@@ -85,7 +87,7 @@ const formViews: string[] = [
   "lecturesApply",
   "applications",
 ];
-const clientViews: string[] = ["sales", "inventory", "profit", "operations", "clientDetail"];
+const clientViews: string[] = ["dashboard", "sales", "inventory", "profit", "operations", "clientDetail"];
 const PARTNER_ORDER: string[] = [
   "assistant",
   "consultingApply",
@@ -184,7 +186,7 @@ export function BusinessApp({
   const [detailTab, setDetailTab] = useState<AnalysisView | null>(null);
   const aView: string = view === "clientDetail" ? (detailTab ?? "none") : view;
   useEffect(() => {
-    if (view === "clientDetail" && applicationId) setClientId(applicationId);
+    if (["clientDetail", "dashboard"].includes(view) && applicationId) setClientId(applicationId);
     else if (!clientViews.includes(view) && clientId) setClientId(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, applicationId]);
@@ -195,8 +197,41 @@ export function BusinessApp({
   const [importError, setImportError] = useState("");
   const [fileName, setFileName] = useState("");
   const [importing, setImporting] = useState(false);
-  const [draggingSales, setDraggingSales] = useState(false);
-  const dashboardFileRef = useRef<HTMLInputElement>(null);
+  const listDashboardClients = useServerFn(listApplications);
+  const dashboardClients = useQuery({
+    queryKey: ["member", "clients-all"],
+    queryFn: () => listDashboardClients(),
+    enabled: view === "dashboard" && isOperator,
+  });
+  const dashboardClient = dashboardClients.data?.find((row) => row.id === clientId && row.kind === "consulting");
+  const available = dashboardAvailability(dashboardClient?.id ?? null, sales, inventoryRows);
+  const openAnalysis = (target: "/sales" | "/inventory" | "/profit" | "/operations") => {
+    if (clientId) void navigate({ to: target });
+  };
+  const dashboardLink = (target: "/sales" | "/inventory" | "/profit" | "/operations", label: string) =>
+    view === "dashboard" ? {
+      role: "link" as const,
+      tabIndex: 0,
+      "aria-label": label,
+      onClick: (event: React.MouseEvent) => {
+        if (event.target instanceof Element && event.target.closest("button, a, select, input")) return;
+        openAnalysis(target);
+      },
+      onKeyDown: (event: React.KeyboardEvent) => {
+        if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          openAnalysis(target);
+        }
+      },
+    } : {};
+  const missing = (label: string) => (
+    <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+      {label}: 자료 없음 ·
+      {clientId && <Button variant="link" className="h-auto p-0 text-sm" asChild>
+        <Link to="/admin/applications/$id" params={{ id: clientId }}>자료 요청하기</Link>
+      </Button>}
+    </p>
+  );
   const [newTask, setNewTask] = useState("");
   const [order, setOrder] = useState<InventoryRow | null>(null);
   const dates = [...new Set(sales.map((s) => s.date))].sort();
@@ -621,8 +656,8 @@ export function BusinessApp({
           <div className="account">
             <div className="avatar">사</div>
             <div>
-              <strong>우리 가게</strong>
-              <small>{demo ? "가상 카페 · 체험 공간" : "내 사업 · 분석 공간"}</small>
+              <strong>{view === "dashboard" ? "컨설팅 업체" : "우리 가게"}</strong>
+              <small>{view === "dashboard" ? "업체별 경영 현황" : demo ? "가상 카페 · 체험 공간" : "내 사업 · 분석 공간"}</small>
             </div>
             <Button
               variant="ghost"
@@ -654,7 +689,7 @@ export function BusinessApp({
           <div className="top-actions">
             <span className="demo-status">
               <i className="demo-dot" />
-              {demo ? "샘플 데이터로 체험 중" : "업로드 데이터 분석 중"}
+              {view === "dashboard" ? (dashboardClient ? "업체 자료 분석 중" : "업체 선택 대기") : demo ? "샘플 데이터로 체험 중" : "업로드 데이터 분석 중"}
             </span>
             <Button
               variant="ghost"
@@ -683,7 +718,7 @@ export function BusinessApp({
               </Button>
             </div>
           )}
-          {!loading && user && !sales.length && (
+          {view !== "dashboard" && !loading && user && !sales.length && (
             <div className="storage-banner">
               저장된 매출이 없습니다. 매출 파일을 업로드해 주세요.
             </div>
@@ -693,7 +728,7 @@ export function BusinessApp({
               <h1>{title}</h1>
               <p>
                 {view === "dashboard"
-                  ? "우리 가게의 흐름, 한눈에 확인하고 한발 앞서 준비하세요."
+                  ? "선택한 업체의 자료와 경영 상태를 확인하세요."
                   : view === "assistant"
                     ? "매일 저장되는 오늘의 브리핑과 데이터 기반 상담"
                     : view === "startup"
@@ -714,7 +749,7 @@ export function BusinessApp({
             <div className="heading-actions">
               {!["assistant", "startup", "support", ...placeholderViews, ...formViews].includes(
                 view,
-              ) && (
+              ) && (view !== "dashboard" || Boolean(dashboardClient)) && (
                 <Button variant="outline" onClick={() => setModal("upload")}>
                   <Upload size={14} />
                   데이터 업로드
@@ -722,11 +757,11 @@ export function BusinessApp({
               )}
               {view === "dashboard" ? (
                 <>
-                  <Button variant="outline" onClick={exportSalesExcel} disabled={!sales.length}>
+                  <Button variant="outline" onClick={exportSalesExcel} disabled={!dashboardClient || !sales.length || loading}>
                     <FileSpreadsheet size={14} />
                     매출 엑셀 다운로드
                   </Button>
-                  <Button onClick={exportReport}>
+                  <Button onClick={exportReport} disabled={!dashboardClient || loading}>
                     <ArrowDownToLine size={14} />
                     리포트 다운로드
                   </Button>
@@ -772,112 +807,30 @@ export function BusinessApp({
                   importError={importError}
                 />
               )}
-              {aView === "dashboard" && <WeatherCard />}
-              {aView === "dashboard" && (
-                <section
-                  className={`panel dashboard-sales-upload${draggingSales ? " is-dragging" : ""}`}
-                  aria-labelledby="dashboard-sales-upload-title"
-                  onDragEnter={(e) => {
-                    e.preventDefault();
-                    if (!importing) setDraggingSales(true);
-                  }}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    e.dataTransfer.dropEffect = "copy";
-                  }}
-                  onDragLeave={(e) => {
-                    const next = e.relatedTarget;
-                    if (!(next instanceof Node && e.currentTarget.contains(next))) {
-                      setDraggingSales(false);
-                    }
-                  }}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setDraggingSales(false);
-                    if (importing) return;
-                    if (!user) {
-                      setImportError("매출을 저장하려면 먼저 로그인해 주세요.");
-                      return;
-                    }
-                    const file = e.dataTransfer.files[0];
-                    if (file) importFile(file, "sales");
-                  }}
-                >
-                  <input
-                    ref={dashboardFileRef}
-                    aria-label="대시보드 매출 엑셀 파일"
-                    type="file"
-                    className="hidden"
-                    accept=".xlsx,.xls,.csv"
-                    disabled={importing || !user}
-                    onChange={(e) => {
-                      const file = e.currentTarget.files?.[0];
-                      if (file) importFile(file, "sales");
-                      e.currentTarget.value = "";
-                    }}
-                  />
-                  <div className="dashboard-upload-icon">
-                    <FileSpreadsheet />
-                  </div>
-                  <div className="dashboard-upload-copy">
-                    <h2 id="dashboard-sales-upload-title">매출 엑셀 바로 업로드</h2>
-                    <p>
-                      {draggingSales
-                        ? "여기에 놓으면 바로 업로드됩니다."
-                        : "원가·수익률을 직접 입력하지 말고 매출 파일을 끌어다 놓으세요."}
+              {view === "dashboard" && (
+                <div className="mb-6 space-y-3">
+                  <label className="flex flex-wrap items-center gap-3 text-base font-bold">
+                    업체 선택
+                    <select aria-label="업체 선택" className="min-h-12 min-w-64 flex-1 rounded-md border border-border bg-card px-3" value={clientId ?? ""} onChange={(event) => { const id = event.target.value; setClientId(id || null); void navigate({ to: "/dashboard", search: id ? { client: id } : {} }); }}>
+                      <option value="">업체를 선택해 주세요</option>
+                      {(dashboardClients.data ?? []).filter((row) => row.kind === "consulting").map((row) => (
+                        <option key={row.id} value={row.id}>{displayName(row)} · {row.industry || "업종 미입력"}</option>
+                      ))}
+                    </select>
+                  </label>
+                  {dashboardClients.isError && <p role="alert">업체 목록을 불러오지 못했습니다.</p>}
+                  {dashboardClient ? (
+                    <p className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border pb-4 text-base" aria-label="업체 정보 요약">
+                      <strong>{displayName(dashboardClient)}</strong>
+                      <span>{dashboardClient.industry || "업종 미입력"}</span>
+                      <span>{dashboardClient.areas.join(", ")}</span>
+                      <span className="font-bold text-primary">{dashboardClient.status === "자료 요청" ? "승인 · 자료 요청" : dashboardClient.status}</span>
+                      <Button variant="link" asChild><Link to="/admin/applications/$id" params={{ id: dashboardClient.id }}>신청·자료 관리</Link></Button>
                     </p>
-                    <small>.xlsx, .xls, .csv · 10MB 이하 · 매출원가와 수익률 자동 계산</small>
-                  </div>
-                  <Button
-                    disabled={importing}
-                    onClick={() => {
-                      if (!user) navigate({ to: "/auth" });
-                      else dashboardFileRef.current?.click();
-                    }}
-                  >
-                    <Upload />
-                    {importing ? "읽는 중…" : user ? "매출 엑셀 업로드" : "로그인 후 업로드"}
-                  </Button>
-                  {(fileName || importError) && (
-                    <p className={importError ? "form-error" : "form-success"} role="status">
-                      {importError || (
-                        <>
-                          <Check size={14} className="inline mr-1" />
-                          {fileName} · 저장 및 원가·수익률 계산 완료
-                        </>
-                      )}
-                    </p>
-                  )}
-                </section>
+                  ) : <p className="text-muted-foreground">업체를 선택하면 경영 상태를 확인할 수 있어요.</p>}
+                </div>
               )}
-              {aView === "dashboard" && (
-                <section className="welcome">
-                  <img
-                    className="welcome-photo"
-                    src={deskImage}
-                    alt="초록색 커피잔과 업무 수첩"
-                    width={768}
-                    height={512}
-                  />
-                  <div className="welcome-copy">
-                    <div className="eyebrow">
-                      <Sparkles size={13} />
-                      사장님을 위한 오늘의 브리핑
-                    </div>
-                    <h2>가게의 하루를 살피는, 든든한 AI 경영비서</h2>
-                    <p>
-                      {inventory.length
-                        ? "가상 카페의 매출 흐름과 재고를 살펴보고, 오늘의 운영을 준비해 보세요."
-                        : "새로 연결한 매출 데이터를 살펴보고, 다음 운영을 준비해 보세요."}
-                    </p>
-                    <Button variant="link" asChild>
-                      <Link to="/assistant">
-                        오늘의 경영 리포트 확인하기 <ArrowRight size={13} />
-                      </Link>
-                    </Button>
-                  </div>
-                </section>
-              )}
+              {(view !== "dashboard" || (dashboardClient && !loading)) && <>
               <div className="flex items-center justify-between mb-4 gap-3">
                 <div className="flex items-center gap-2 text-xs font-medium">
                   <CalendarDays size={14} />
@@ -897,7 +850,7 @@ export function BusinessApp({
                 </select>
               </div>
               <div className="kpi-grid">
-                <section className="kpi">
+                {(view !== "dashboard" || available.sales) && <section className="kpi" {...dashboardLink("/sales", "총매출 분석 상세")}>
                   <div className="kpi-top">
                     총매출
                     <Wallet />
@@ -926,8 +879,8 @@ export function BusinessApp({
                       </>
                     )}
                   </div>
-                </section>
-                <section className="kpi">
+                </section>}
+                {(view !== "dashboard" || available.sales) && <section className="kpi" {...dashboardLink("/sales", "거래 건수 분석 상세")}>
                   <div className="kpi-top">
                     거래 건수
                     <CreditCard />
@@ -939,8 +892,8 @@ export function BusinessApp({
                   <div className="kpi-note">
                     <b>객단가 {won(m.average)}원</b>선택 기간 기준
                   </div>
-                </section>
-                <section className="kpi">
+                </section>}
+                {(view !== "dashboard" || available.profit) && <section className="kpi" {...dashboardLink("/profit", "매출총이익 분석 상세")}>
                   <div className="kpi-top">
                     매출총이익
                     <ChartNoAxesCombined />
@@ -955,8 +908,8 @@ export function BusinessApp({
                     </b>
                     영업비용 제외
                   </div>
-                </section>
-                <section className="kpi">
+                </section>}
+                {(view !== "dashboard" || available.inventory) && <section className="kpi" {...dashboardLink("/inventory", "재고 주의 상품 분석 상세")}>
                   <div className="kpi-top">
                     재고 주의 상품
                     <Package />
@@ -970,91 +923,27 @@ export function BusinessApp({
                   <div className="kpi-note">
                     <b className="warning">
                       <TriangleAlert size={12} />
-                      {demo
+                      {inventory.length
                         ? `품절 위험 ${inventory.filter((p) => p.daily > 0 && p.stock / p.daily <= 2).length}개`
                         : "재고 데이터 없음"}
                     </b>
                     {inventory.length ? "입고 일정 확인" : ""}
                   </div>
-                </section>
+                </section>}
               </div>
               {aView === "dashboard" && (
-                <>
-                  <div className="dashboard-grid">
-                    {salesChart}
-                    <section className="panel insight-panel">
-                      <div className="panel-header">
-                        <h2 className="ai-heading">
-                          <Sparkles size={17} />
-                          경영 인사이트
-                        </h2>
-                        <span className="badge">{demo ? "샘플 분석" : "데이터 분석"}</span>
-                      </div>
-                      <div className="insight-item">
-                        <span className="insight-symbol">
-                          <TrendingUp />
-                        </span>
-                        <div>
-                          <h3>매출 흐름을 확인하세요</h3>
-                          <p>
-                            선택 기간 총매출은{" "}
-                            <strong className="text-primary">{won(m.revenue)}원</strong>이에요.
-                            <br />
-                            요일별 변화와 인기 상품을 함께 살펴보세요.
-                          </p>
-                        </div>
-                      </div>
-                      <div className="insight-item">
-                        <span className="insight-symbol warn">
-                          <Package />
-                        </span>
-                        <div>
-                          <h3>
-                            {inventory.length
-                              ? "저장된 재고를 확인하세요"
-                              : "재고 데이터를 연결해 주세요"}
-                          </h3>
-                          <p>
-                            {inventory.length
-                              ? `등록된 ${inventory.length}개 품목의 판매 속도와 입고 일정을 함께 확인해 주세요.`
-                              : "현재 재고 정보가 없어 발주량을 추천할 수 없어요."}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="insight-item">
-                        <span className="insight-symbol">
-                          <Coffee />
-                        </span>
-                        <div>
-                          <h3>
-                            {products[0]?.name ?? "상품 데이터 없음"}
-                            {products.length ? "의 매출 비중이 가장 높아요" : ""}
-                          </h3>
-                          <p>
-                            {products[0] && m.revenue
-                              ? `전체 매출의 ${((products[0].amount / m.revenue) * 100).toFixed(1)}%를 차지해요. 상품 원가도 함께 점검해 보세요.`
-                              : "상품별 판매 내역을 확인해 주세요."}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="insight-foot">
-                        <span>현재 데이터 기준 · 수치 기반 요약</span>
-                        <Button variant="link" asChild>
-                          <Link to="/assistant">
-                            AI 상세 분석 <ArrowRight size={12} />
-                          </Link>
-                        </Button>
-                      </div>
-                    </section>
-                  </div>
-                  <div className="lower-grid">
-                    {productTable}
-                    {stockPanel}
-                  </div>
-                  <OperationsAnalysis />
-                  {checklist}
-                  <ConsultationHistory />
-                </>
+                <div className="space-y-5">
+                  {!available.sales && missing("매출·상품 분석")}
+                  {available.sales && (
+                    <div className="dashboard-grid">
+                      <div {...dashboardLink("/sales", "매출 추이 분석 상세")}>{salesChart}</div>
+                      <div {...dashboardLink("/sales", "인기 상품 분석 상세")}>{productTable}</div>
+                    </div>
+                  )}
+                  {!available.inventory ? missing("재고·발주 관리") : <div {...dashboardLink("/inventory", "재고 주의 품목 상세")}>{stockPanel}</div>}
+                  {!available.profit && missing("수익성 분석")}
+                  {missing("고객·운영 관리")}
+                </div>
               )}
               {aView === "sales" && (
                 <>
@@ -1215,6 +1104,7 @@ export function BusinessApp({
                   loading={loading}
                 />
               )}
+              </>}
             </>
           )}
           <footer className="footer">

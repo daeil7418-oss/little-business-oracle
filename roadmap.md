@@ -46,3 +46,4 @@
 - [x] Add consulting application numbers and pending/approve/request/receive/analyze/report/reject workflow.
 - [x] Add applicant result lookup with application number and phone last four digits, plus verified material upload.
 - [x] Restrict analysis client lists to material-received applications and verify the full operator/applicant flow.
+- [x] Reuse dashboard panels for selected consulting clients, show missing-data requests, and verify list-to-dashboard-to-analysis navigation with operator-only access.

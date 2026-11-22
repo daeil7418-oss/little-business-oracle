@@ -1,3 +1,4 @@
+import { useBusinessState } from "@/components/business-context";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -452,6 +453,7 @@ export function LectureApply() {
 export function ApplicationsList() {
   const list = useServerFn(listApplications);
   const navigate = useNavigate();
+  const { setClientId } = useBusinessState();
   const q = useQuery({ queryKey: ["member", "clients-all"], queryFn: () => list() });
   const rows = q.data ?? [];
   const clients = rows.filter((r) => r.kind === "consulting");
@@ -495,7 +497,7 @@ export function ApplicationsList() {
                 <tr
                   key={r.id}
                   className="cursor-pointer border-t border-border align-top hover:bg-secondary"
-                  onClick={() => navigate({ to: "/admin/applications/$id", params: { id: r.id } })}
+                  onClick={() => { setClientId(r.id); void navigate({ to: "/dashboard", search: { client: r.id } }); }}
                 >
                   <td className="p-3 whitespace-nowrap">
                     <StatusBadge value={r.status === "자료 요청" ? "승인 · 자료 요청" : r.status} />
@@ -505,16 +507,17 @@ export function ApplicationsList() {
                   </td>
                   <td className="p-3">
                     <Link
-                      to="/admin/applications/$id"
-                      params={{ id: r.id }}
+                      to="/dashboard"
+                      search={{ client: r.id }}
                       className="font-bold text-primary underline"
-                      onClick={(e) => e.stopPropagation()}
+                      onClick={(e) => { e.stopPropagation(); setClientId(r.id); }}
                     >
                       {displayName(r)}
                     </Link>
                     <span className="mt-1 block text-sm text-muted-foreground">
                       {r.application_number}
                     </span>
+                    <Link to="/admin/applications/$id" params={{ id: r.id }} onClick={(event) => event.stopPropagation()} className="mt-1 block text-sm text-primary underline">신청·자료 관리</Link>
                   </td>
                   <td className="p-3">{r.applicant_type}</td>
                   <td className="p-3">{r.industry || "-"}</td>
