@@ -7,10 +7,24 @@ describe("operator and applicant menus", () => {
     expect(visibleViews(true)).toHaveLength(12);
   });
   it("applicant sees the five partner menus including result lookup", () => {
-    expect(visibleViews(false)).toEqual(["assistant", "consultingApply", "applicationStatus", "lecturesApply", "support"]);
+    expect(visibleViews(false)).toEqual([
+      "assistant",
+      "consultingApply",
+      "applicationStatus",
+      "lecturesApply",
+      "support",
+    ]);
   });
   it("applicant cannot open business management screens", () => {
-    for (const v of ["dashboard", "sales", "inventory", "profit", "operations", "applications", "consulting"])
+    for (const v of [
+      "dashboard",
+      "sales",
+      "inventory",
+      "profit",
+      "operations",
+      "applications",
+      "consulting",
+    ])
       expect(canOpenView(v, false)).toBe(false);
     expect(canOpenView("consultingApply", false)).toBe(true);
   });

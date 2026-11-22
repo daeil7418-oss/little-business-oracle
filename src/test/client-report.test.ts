@@ -34,7 +34,14 @@ const report: ClientReport = {
 
 describe("client report rules", () => {
   it("uses the requested six application statuses", () => {
-    expect(STATUSES).toEqual(["승인 대기", "자료 요청", "자료 접수", "분석 중", "리포트 준비 완료", "거부"]);
+    expect(STATUSES).toEqual([
+      "승인 대기",
+      "자료 요청",
+      "자료 접수",
+      "분석 중",
+      "리포트 준비 완료",
+      "거부",
+    ]);
   });
   it("builds a sales opinion from calculated values", () => {
     const opinion = defaultAnalysisOpinion("sales", sales, []);

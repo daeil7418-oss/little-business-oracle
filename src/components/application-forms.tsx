@@ -31,13 +31,20 @@ const inputCls = "w-full min-h-14 rounded-xl border-2 border-border bg-card px-4
 
 function PhoneButton() {
   return (
-    <a href={`tel:${PHONE_NUMBER.replace(/-/g, "")}`} className={`${ghostBtn} mt-8 flex w-full items-center justify-center gap-2`}>
+    <a
+      href={`tel:${PHONE_NUMBER.replace(/-/g, "")}`}
+      className={`${ghostBtn} mt-8 flex w-full items-center justify-center gap-2`}
+    >
       <Phone /> 전화로 신청하기({PHONE_NUMBER})
     </a>
   );
 }
 function Steps({ step, total }: { step: number; total: number }) {
-  return <p className={`${big} font-semibold text-primary`}>{step} / {total} 단계</p>;
+  return (
+    <p className={`${big} font-semibold text-primary`}>
+      {step} / {total} 단계
+    </p>
+  );
 }
 function Done({ applicationNumber }: { applicationNumber?: string }) {
   return (
@@ -47,55 +54,140 @@ function Done({ applicationNumber }: { applicationNumber?: string }) {
       {applicationNumber && (
         <div className="mt-6 rounded-2xl bg-secondary p-6">
           <p className="text-[18px] font-bold">신청번호</p>
-          <p className="my-3 break-all text-[34px] font-extrabold tracking-wide text-primary">{applicationNumber}</p>
-          <p className="text-[18px] font-semibold">신청번호를 메모해 두세요. 결과 확인에 필요해요.</p>
-          <Link to="/application-status" className={`${primaryBtn} mt-5 inline-flex items-center justify-center`}>신청 결과 확인하기</Link>
+          <p className="my-3 break-all text-[34px] font-extrabold tracking-wide text-primary">
+            {applicationNumber}
+          </p>
+          <p className="text-[18px] font-semibold">
+            신청번호를 메모해 두세요. 결과 확인에 필요해요.
+          </p>
+          <Link
+            to="/application-status"
+            className={`${primaryBtn} mt-5 inline-flex items-center justify-center`}
+          >
+            신청 결과 확인하기
+          </Link>
         </div>
       )}
     </div>
   );
 }
-function Choice({ options, value, onChange }: { options: readonly string[]; value: string; onChange: (v: string) => void }) {
+function Choice({
+  options,
+  value,
+  onChange,
+}: {
+  options: readonly string[];
+  value: string;
+  onChange: (v: string) => void;
+}) {
   return (
     <div className="flex flex-wrap gap-3">
       {options.map((o) => (
-        <button key={o} type="button" aria-pressed={value === o} onClick={() => onChange(o)}
-          className={`${btn} border-2 ${value === o ? "border-warm bg-warm text-warm-foreground" : "border-border bg-card text-foreground"}`}>
+        <button
+          key={o}
+          type="button"
+          aria-pressed={value === o}
+          onClick={() => onChange(o)}
+          className={`${btn} border-2 ${value === o ? "border-warm bg-warm text-warm-foreground" : "border-border bg-card text-foreground"}`}
+        >
           {o}
         </button>
       ))}
     </div>
   );
 }
-function Field({ label, required, group, children }: { label: string; required?: boolean; group?: boolean; children: React.ReactNode }) {
+function Field({
+  label,
+  required,
+  group,
+  children,
+}: {
+  label: string;
+  required?: boolean;
+  group?: boolean;
+  children: React.ReactNode;
+}) {
   const Tag = group ? "div" : "label";
   return (
     <Tag className="block space-y-2" {...(group ? { role: "group", "aria-label": label } : {})}>
-      <span className={`${big} font-bold`}>{label}{required && <span className="text-warm"> (필수)</span>}</span>
+      <span className={`${big} font-bold`}>
+        {label}
+        {required && <span className="text-warm"> (필수)</span>}
+      </span>
       {children}
     </Tag>
   );
 }
-function Consent({ value, onChange, withSales }: { value: boolean; onChange: (v: boolean) => void; withSales?: boolean }) {
+function Consent({
+  value,
+  onChange,
+  withSales,
+}: {
+  value: boolean;
+  onChange: (v: boolean) => void;
+  withSales?: boolean;
+}) {
   return (
     <div className="rounded-xl border-2 border-border bg-card p-5">
-      <p className={big}>수집 항목: 이름, 연락처, 구분 등 신청서에 적은 내용 · 이용 목적: 신청 확인 연락 · 보관: 상담 종료 후 1년</p>
+      <p className={big}>
+        수집 항목: 이름, 연락처, 구분 등 신청서에 적은 내용 · 이용 목적: 신청 확인 연락 · 보관: 상담
+        종료 후 1년
+      </p>
       {withSales && <p className={`${big} mt-2 font-semibold`}>{SALES_DATA_NOTE}</p>}
       <label className={`${big} mt-3 flex items-center gap-3 font-bold`}>
-        <input type="checkbox" className="size-7 accent-[var(--warm)]" checked={value} onChange={(e) => onChange(e.target.checked)} />
+        <input
+          type="checkbox"
+          className="size-7 accent-[var(--warm)]"
+          checked={value}
+          onChange={(e) => onChange(e.target.checked)}
+        />
         개인정보 수집·이용에 동의합니다 (필수)
       </label>
     </div>
   );
 }
-function About({ type, setType, name, setName, phone, setPhone }: { type: string; setType: (v: string) => void; name: string; setName: (v: string) => void; phone: string; setPhone: (v: string) => void }) {
+function About({
+  type,
+  setType,
+  name,
+  setName,
+  phone,
+  setPhone,
+}: {
+  type: string;
+  setType: (v: string) => void;
+  name: string;
+  setName: (v: string) => void;
+  phone: string;
+  setPhone: (v: string) => void;
+}) {
   return (
     <>
-      <Field label="구분" required group><Choice options={APPLICANT_TYPES} value={type} onChange={setType} /></Field>
-      <Field label="이름" required><input className={inputCls} value={name} maxLength={50} onChange={(e) => setName(e.target.value)} /></Field>
+      <Field label="구분" required group>
+        <Choice options={APPLICANT_TYPES} value={type} onChange={setType} />
+      </Field>
+      <Field label="이름" required>
+        <input
+          className={inputCls}
+          value={name}
+          maxLength={50}
+          onChange={(e) => setName(e.target.value)}
+        />
+      </Field>
       <Field label="연락처" required>
-        <input className={inputCls} inputMode="tel" placeholder="010-1234-5678" value={phone} maxLength={13} onChange={(e) => setPhone(e.target.value)} />
-        {phone && !isValidPhone(phone) && <span className={`${big} text-destructive`}>연락처를 010-1234-5678 형식으로 적어 주세요.</span>}
+        <input
+          className={inputCls}
+          inputMode="tel"
+          placeholder="010-1234-5678"
+          value={phone}
+          maxLength={13}
+          onChange={(e) => setPhone(e.target.value)}
+        />
+        {phone && !isValidPhone(phone) && (
+          <span className={`${big} text-destructive`}>
+            연락처를 010-1234-5678 형식으로 적어 주세요.
+          </span>
+        )}
       </Field>
     </>
   );
@@ -121,16 +213,35 @@ export function ConsultingApply() {
   const step2Ok = !!type && name.trim() && isValidPhone(phone);
   const step3Ok = !!date && !!slot && consent;
   async function send() {
-    setBusy(true); setError("");
+    setBusy(true);
+    setError("");
     try {
-      const saved = await submit({ data: { businessName: useName ? "" : businessName, kind: "consulting", areas, applicantType: type, name, phone, industry, concern, preferredDate: format(date!, "yyyy-MM-dd"), preferredSlot: slot, consent } });
+      const saved = await submit({
+        data: {
+          businessName: useName ? "" : businessName,
+          kind: "consulting",
+          areas,
+          applicantType: type,
+          name,
+          phone,
+          industry,
+          concern,
+          preferredDate: format(date!, "yyyy-MM-dd"),
+          preferredSlot: slot,
+          consent,
+        },
+      });
       setApplicationNumber(saved.applicationNumber);
-    } catch { setError("신청을 저장하지 못했습니다. 다시 눌러 주시거나 전화로 신청해 주세요."); }
+    } catch {
+      setError("신청을 저장하지 못했습니다. 다시 눌러 주시거나 전화로 신청해 주세요.");
+    }
     setBusy(false);
   }
   return (
     <section className={`mx-auto max-w-3xl space-y-6 ${big}`}>
-      {applicationNumber ? <Done applicationNumber={applicationNumber} /> : (
+      {applicationNumber ? (
+        <Done applicationNumber={applicationNumber} />
+      ) : (
         <>
           <Steps step={step} total={3} />
           {step === 1 && (
@@ -141,47 +252,128 @@ export function ConsultingApply() {
                 {CONSULTING_AREAS.map((a) => {
                   const on = areas.includes(a.label);
                   return (
-                    <button key={a.id} type="button" aria-pressed={on} onClick={() => setAreas(toggleArea(areas, a.label))}
-                      className={`relative rounded-2xl border-[3px] bg-card p-6 text-left ${on ? "border-warm" : "border-border"}`}>
-                      <span className={`absolute right-4 top-4 flex size-9 items-center justify-center rounded-full border-2 ${on ? "border-warm bg-warm text-warm-foreground" : "border-border"}`}>{on && <Check />}</span>
+                    <button
+                      key={a.id}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => setAreas(toggleArea(areas, a.label))}
+                      className={`relative rounded-2xl border-[3px] bg-card p-6 text-left ${on ? "border-warm" : "border-border"}`}
+                    >
+                      <span
+                        className={`absolute right-4 top-4 flex size-9 items-center justify-center rounded-full border-2 ${on ? "border-warm bg-warm text-warm-foreground" : "border-border"}`}
+                      >
+                        {on && <Check />}
+                      </span>
                       <span className="block pr-10 text-[21px] font-bold">{a.label}</span>
                       <span className="mt-2 block">{a.desc}</span>
                     </button>
                   );
                 })}
               </div>
-              <p className="font-bold text-primary" aria-live="polite">{areas.length}개 선택했어요</p>
-              <button className={`${primaryBtn} w-full`} disabled={!canProceedAreas(areas)} onClick={() => setStep(2)}>다음</button>
+              <p className="font-bold text-primary" aria-live="polite">
+                {areas.length}개 선택했어요
+              </p>
+              <button
+                className={`${primaryBtn} w-full`}
+                disabled={!canProceedAreas(areas)}
+                onClick={() => setStep(2)}
+              >
+                다음
+              </button>
             </>
           )}
-          {step > 1 && <p className="rounded-xl bg-secondary p-4"><b>고른 분야:</b> {areas.join(", ")}</p>}
+          {step > 1 && (
+            <p className="rounded-xl bg-secondary p-4">
+              <b>고른 분야:</b> {areas.join(", ")}
+            </p>
+          )}
           {step === 2 && (
             <>
               <About {...{ type, setType, name, setName, phone, setPhone }} />
               <div className="space-y-2">
                 <p className="font-bold">업체명(가게 이름)</p>
-                <input aria-label="업체명" className={inputCls} placeholder="예: 행복분식" value={useName ? name : businessName} disabled={useName} maxLength={60} onChange={(e) => setBusinessName(e.target.value)} />
-                <button type="button" aria-pressed={useName} onClick={() => setUseName(!useName)}
-                  className={`${btn} border-2 ${useName ? "border-warm bg-warm text-warm-foreground" : "border-border bg-card text-foreground"}`}>
+                <input
+                  aria-label="업체명"
+                  className={inputCls}
+                  placeholder="예: 행복분식"
+                  value={useName ? name : businessName}
+                  disabled={useName}
+                  maxLength={60}
+                  onChange={(e) => setBusinessName(e.target.value)}
+                />
+                <button
+                  type="button"
+                  aria-pressed={useName}
+                  onClick={() => setUseName(!useName)}
+                  className={`${btn} border-2 ${useName ? "border-warm bg-warm text-warm-foreground" : "border-border bg-card text-foreground"}`}
+                >
                   {useName && <Check className="mr-1 inline" />}이름으로 대신하기
                 </button>
               </div>
-              <Field label="업종"><input className={inputCls} placeholder="예: 음식점, 미용실" value={industry} maxLength={50} onChange={(e) => setIndustry(e.target.value)} /></Field>
-              <div className="flex gap-3"><button className={`${ghostBtn} flex-1`} onClick={() => setStep(1)}>이전</button><button className={`${primaryBtn} flex-1`} disabled={!step2Ok} onClick={() => setStep(3)}>다음</button></div>
+              <Field label="업종">
+                <input
+                  className={inputCls}
+                  placeholder="예: 음식점, 미용실"
+                  value={industry}
+                  maxLength={50}
+                  onChange={(e) => setIndustry(e.target.value)}
+                />
+              </Field>
+              <div className="flex gap-3">
+                <button className={`${ghostBtn} flex-1`} onClick={() => setStep(1)}>
+                  이전
+                </button>
+                <button
+                  className={`${primaryBtn} flex-1`}
+                  disabled={!step2Ok}
+                  onClick={() => setStep(3)}
+                >
+                  다음
+                </button>
+              </div>
             </>
           )}
           {step === 3 && (
             <>
-              <Field label="지금 가장 큰 고민 한 줄"><input className={inputCls} placeholder="예: 점심 손님이 줄었어요" value={concern} maxLength={200} onChange={(e) => setConcern(e.target.value)} /></Field>
+              <Field label="지금 가장 큰 고민 한 줄">
+                <input
+                  className={inputCls}
+                  placeholder="예: 점심 손님이 줄었어요"
+                  value={concern}
+                  maxLength={200}
+                  onChange={(e) => setConcern(e.target.value)}
+                />
+              </Field>
               <div className="space-y-2">
-                <p className="font-bold">희망 날짜<span className="text-warm"> (필수)</span>{date && ` — ${format(date, "M월 d일 (EEE)", { locale: ko })}`}</p>
-                <Calendar mode="single" selected={date} onSelect={setDate} locale={ko} disabled={{ before: new Date() }} className="pointer-events-auto rounded-xl border-2 border-border bg-card p-3 [--cell-size:3rem] text-[17px]" />
+                <p className="font-bold">
+                  희망 날짜<span className="text-warm"> (필수)</span>
+                  {date && ` — ${format(date, "M월 d일 (EEE)", { locale: ko })}`}
+                </p>
+                <Calendar
+                  mode="single"
+                  selected={date}
+                  onSelect={setDate}
+                  locale={ko}
+                  disabled={{ before: new Date() }}
+                  className="pointer-events-auto rounded-xl border-2 border-border bg-card p-3 [--cell-size:3rem] text-[17px]"
+                />
               </div>
-              <Field label="희망 시간" required group><Choice options={SLOTS} value={slot} onChange={setSlot} /></Field>
-              <p className="rounded-xl bg-secondary p-4 font-semibold">지금은 자료 없이 신청하세요. 승인 후 신청 결과 확인 화면에서 자료를 올릴 수 있어요.</p>
+              <Field label="희망 시간" required group>
+                <Choice options={SLOTS} value={slot} onChange={setSlot} />
+              </Field>
+              <p className="rounded-xl bg-secondary p-4 font-semibold">
+                지금은 자료 없이 신청하세요. 승인 후 신청 결과 확인 화면에서 자료를 올릴 수 있어요.
+              </p>
               <Consent value={consent} onChange={setConsent} withSales />
               {error && <p className="text-destructive">{error}</p>}
-              <div className="flex gap-3"><button className={`${ghostBtn} flex-1`} onClick={() => setStep(2)}>이전</button><button className={`${warmBtn} flex-1`} disabled={!step3Ok || busy} onClick={send}>{busy ? "보내는 중…" : "신청하기"}</button></div>
+              <div className="flex gap-3">
+                <button className={`${ghostBtn} flex-1`} onClick={() => setStep(2)}>
+                  이전
+                </button>
+                <button className={`${warmBtn} flex-1`} disabled={!step3Ok || busy} onClick={send}>
+                  {busy ? "보내는 중…" : "신청하기"}
+                </button>
+              </div>
             </>
           )}
         </>
@@ -203,38 +395,75 @@ export function LectureApply() {
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
   async function send() {
-    setBusy(true); setError("");
-    try { await submit({ data: { kind: "lecture", lectureTitle: lecture, applicantType: type, name, phone, consent } }); setDone(true); }
-    catch { setError("신청을 저장하지 못했습니다. 다시 눌러 주시거나 전화로 신청해 주세요."); }
+    setBusy(true);
+    setError("");
+    try {
+      await submit({
+        data: { kind: "lecture", lectureTitle: lecture, applicantType: type, name, phone, consent },
+      });
+      setDone(true);
+    } catch {
+      setError("신청을 저장하지 못했습니다. 다시 눌러 주시거나 전화로 신청해 주세요.");
+    }
     setBusy(false);
   }
   return (
     <section className={`mx-auto max-w-3xl space-y-6 ${big}`}>
-      {done ? <Done /> : !lecture ? (
+      {done ? (
+        <Done />
+      ) : !lecture ? (
         <div className="grid gap-5">
           {LECTURES.map((l) => (
             <article key={l.title} className="rounded-2xl border-2 border-border bg-card p-6">
               <h2 className="text-[22px] font-bold">{l.title}</h2>
               <p className="mt-2">{l.desc}</p>
               <p className="mt-2 font-semibold text-primary">{l.when}</p>
-              <button className={`${warmBtn} mt-4 w-full`} onClick={() => { setLecture(l.title); setStep(1); }}>신청하기</button>
+              <button
+                className={`${warmBtn} mt-4 w-full`}
+                onClick={() => {
+                  setLecture(l.title);
+                  setStep(1);
+                }}
+              >
+                신청하기
+              </button>
             </article>
           ))}
         </div>
       ) : (
         <>
           <Steps step={step} total={2} />
-          <p className="rounded-xl bg-secondary p-4"><b>신청 강의:</b> {lecture}</p>
+          <p className="rounded-xl bg-secondary p-4">
+            <b>신청 강의:</b> {lecture}
+          </p>
           {step === 1 ? (
             <>
               <About {...{ type, setType, name, setName, phone, setPhone }} />
-              <div className="flex gap-3"><button className={`${ghostBtn} flex-1`} onClick={() => setLecture("")}>강의 다시 고르기</button><button className={`${primaryBtn} flex-1`} disabled={!type || !name.trim() || !isValidPhone(phone)} onClick={() => setStep(2)}>다음</button></div>
+              <div className="flex gap-3">
+                <button className={`${ghostBtn} flex-1`} onClick={() => setLecture("")}>
+                  강의 다시 고르기
+                </button>
+                <button
+                  className={`${primaryBtn} flex-1`}
+                  disabled={!type || !name.trim() || !isValidPhone(phone)}
+                  onClick={() => setStep(2)}
+                >
+                  다음
+                </button>
+              </div>
             </>
           ) : (
             <>
               <Consent value={consent} onChange={setConsent} />
               {error && <p className="text-destructive">{error}</p>}
-              <div className="flex gap-3"><button className={`${ghostBtn} flex-1`} onClick={() => setStep(1)}>이전</button><button className={`${warmBtn} flex-1`} disabled={!consent || busy} onClick={send}>{busy ? "보내는 중…" : "신청하기"}</button></div>
+              <div className="flex gap-3">
+                <button className={`${ghostBtn} flex-1`} onClick={() => setStep(1)}>
+                  이전
+                </button>
+                <button className={`${warmBtn} flex-1`} disabled={!consent || busy} onClick={send}>
+                  {busy ? "보내는 중…" : "신청하기"}
+                </button>
+              </div>
             </>
           )}
         </>
@@ -261,23 +490,62 @@ export function ApplicationsList() {
   return (
     <section className={`space-y-5 ${big}`}>
       <div className="flex flex-wrap gap-3">
-        {counts.map(([k, n]) => <span key={k} className="rounded-xl border-2 border-border bg-card px-4 py-2 font-semibold">{k} <b className="text-warm">{n}건</b></span>)}
+        {counts.map(([k, n]) => (
+          <span
+            key={k}
+            className="rounded-xl border-2 border-border bg-card px-4 py-2 font-semibold"
+          >
+            {k} <b className="text-warm">{n}건</b>
+          </span>
+        ))}
       </div>
       <h2 className="text-[22px] font-bold">컨설팅 신청 업체</h2>
-      {!clients.length ? <p>아직 들어온 컨설팅 신청이 없습니다.</p> : (
+      {!clients.length ? (
+        <p>아직 들어온 컨설팅 신청이 없습니다.</p>
+      ) : (
         <div className="overflow-x-auto rounded-xl border-2 border-border bg-card">
           <table className="w-full min-w-[1100px] text-left">
-            <thead className="bg-secondary"><tr>{["신청일", "업체명", "구분", "업종", "신청 분야", "희망 일정", "상태"].map((h) => <th key={h} className="p-3">{h}</th>)}</tr></thead>
+            <thead className="bg-secondary">
+              <tr>
+                {["신청일", "업체명", "구분", "업종", "신청 분야", "희망 일정", "상태"].map((h) => (
+                  <th key={h} className="p-3">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
             <tbody>
               {clients.map((r) => (
-                <tr key={r.id} className="cursor-pointer border-t border-border align-top hover:bg-secondary" onClick={() => navigate({ to: "/admin/applications/$id", params: { id: r.id } })}>
-                  <td className="p-3 whitespace-nowrap">{format(new Date(r.created_at), "yyyy-MM-dd")}</td>
-                  <td className="p-3"><Link to="/admin/applications/$id" params={{ id: r.id }} className="font-bold text-primary underline" onClick={(e) => e.stopPropagation()}>{displayName(r)}</Link><span className="mt-1 block text-sm text-muted-foreground">{r.application_number}</span></td>
+                <tr
+                  key={r.id}
+                  className="cursor-pointer border-t border-border align-top hover:bg-secondary"
+                  onClick={() => navigate({ to: "/admin/applications/$id", params: { id: r.id } })}
+                >
+                  <td className="p-3 whitespace-nowrap">
+                    {format(new Date(r.created_at), "yyyy-MM-dd")}
+                  </td>
+                  <td className="p-3">
+                    <Link
+                      to="/admin/applications/$id"
+                      params={{ id: r.id }}
+                      className="font-bold text-primary underline"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {displayName(r)}
+                    </Link>
+                    <span className="mt-1 block text-sm text-muted-foreground">
+                      {r.application_number}
+                    </span>
+                  </td>
                   <td className="p-3">{r.applicant_type}</td>
                   <td className="p-3">{r.industry || "-"}</td>
                   <td className="p-3">{r.areas.join(", ")}</td>
-                  <td className="p-3 whitespace-nowrap">{r.preferred_date || "-"} {r.preferred_slot || ""}</td>
-                  <td className="p-3"><StatusBadge value={r.status} /></td>
+                  <td className="p-3 whitespace-nowrap">
+                    {r.preferred_date || "-"} {r.preferred_slot || ""}
+                  </td>
+                  <td className="p-3">
+                    <StatusBadge value={r.status} />
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -285,17 +553,31 @@ export function ApplicationsList() {
         </div>
       )}
       <h2 className="text-[22px] font-bold">강의 신청</h2>
-      {!lectures.length ? <p>아직 들어온 강의 신청이 없습니다.</p> : (
+      {!lectures.length ? (
+        <p>아직 들어온 강의 신청이 없습니다.</p>
+      ) : (
         <div className="overflow-x-auto rounded-xl border-2 border-border bg-card">
           <table className="w-full min-w-[640px] text-left">
-            <thead className="bg-secondary"><tr>{["신청일", "강의", "이름", "연락처", "구분"].map((h) => <th key={h} className="p-3">{h}</th>)}</tr></thead>
+            <thead className="bg-secondary">
+              <tr>
+                {["신청일", "강의", "이름", "연락처", "구분"].map((h) => (
+                  <th key={h} className="p-3">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
             <tbody>
               {lectures.map((r) => (
                 <tr key={r.id} className="border-t border-border">
                   <td className="p-3">{format(new Date(r.created_at), "M/d HH:mm")}</td>
                   <td className="p-3">{r.lecture_title}</td>
                   <td className="p-3">{r.name}</td>
-                  <td className="p-3"><a className="text-primary underline" href={`tel:${r.phone}`}>{r.phone}</a></td>
+                  <td className="p-3">
+                    <a className="text-primary underline" href={`tel:${r.phone}`}>
+                      {r.phone}
+                    </a>
+                  </td>
                   <td className="p-3">{r.applicant_type}</td>
                 </tr>
               ))}

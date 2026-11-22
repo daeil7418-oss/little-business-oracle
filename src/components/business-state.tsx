@@ -105,46 +105,50 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
   });
   const viewingClient = Boolean(clientId && isOperator);
   const demo = !viewingClient && (demoOverride || (!user && !saved.data));
-  const originalSales = viewingClient ? (client.data?.sales ?? []) : demo ? demoSales : (saved.data?.sales ?? []);
+  const originalSales = viewingClient
+    ? (client.data?.sales ?? [])
+    : demo
+      ? demoSales
+      : (saved.data?.sales ?? []);
   const inventoryRows = viewingClient
     ? (client.data?.inventory ?? [])
     : demo
-    ? [
-        {
-          date: "2026-11-14",
-          name: "원두 (블렌드)",
-          category: "음료",
-          stock: 2.4,
-          unit: "kg",
-          daily: 0.9,
-          lead: 3,
-          safety: 2,
-          incoming: 0,
-        },
-        {
-          date: "2026-11-14",
-          name: "우유",
-          category: "음료",
-          stock: 8,
-          unit: "개",
-          daily: 4,
-          lead: 3,
-          safety: 4,
-          incoming: 0,
-        },
-        {
-          date: "2026-11-14",
-          name: "크루아상",
-          category: "베이커리",
-          stock: 12,
-          unit: "개",
-          daily: 8,
-          lead: 2,
-          safety: 8,
-          incoming: 0,
-        },
-      ]
-    : (stock.data?.inventory ?? []);
+      ? [
+          {
+            date: "2026-11-14",
+            name: "원두 (블렌드)",
+            category: "음료",
+            stock: 2.4,
+            unit: "kg",
+            daily: 0.9,
+            lead: 3,
+            safety: 2,
+            incoming: 0,
+          },
+          {
+            date: "2026-11-14",
+            name: "우유",
+            category: "음료",
+            stock: 8,
+            unit: "개",
+            daily: 4,
+            lead: 3,
+            safety: 4,
+            incoming: 0,
+          },
+          {
+            date: "2026-11-14",
+            name: "크루아상",
+            category: "베이커리",
+            stock: 12,
+            unit: "개",
+            daily: 8,
+            lead: 2,
+            safety: 8,
+            incoming: 0,
+          },
+        ]
+      : (stock.data?.inventory ?? []);
   const sales = linkInventoryCosts(originalSales, inventoryRows);
   const [localPeriod, setLocalPeriod] = useState<string | null>(null);
   const [localGrouping, setLocalGrouping] = useState<string | null>(null);
@@ -275,9 +279,14 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
         clientId: viewingClient ? clientId : null,
         setClientId,
         loading:
-          !authReady || Boolean(user && role.isPending) || Boolean(enabled && (saved.isPending || stock.isPending || prefs.isPending)) || Boolean(viewingClient && client.isPending),
+          !authReady ||
+          Boolean(user && role.isPending) ||
+          Boolean(enabled && (saved.isPending || stock.isPending || prefs.isPending)) ||
+          Boolean(viewingClient && client.isPending),
         storageError,
-        savedFileName: viewingClient ? (client.data?.salesFileName ?? "") : (saved.data?.fileName ?? ""),
+        savedFileName: viewingClient
+          ? (client.data?.salesFileName ?? "")
+          : (saved.data?.fileName ?? ""),
         saveUpload,
         saveInventory,
         inventoryRows,

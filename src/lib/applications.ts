@@ -23,7 +23,19 @@ export const LECTURES = [
   },
 ] as const;
 
-export const FILE_EXTS = ["xlsx", "xls", "csv", "pdf", "jpg", "jpeg", "png", "heic", "heif", "webp", "gif"] as const;
+export const FILE_EXTS = [
+  "xlsx",
+  "xls",
+  "csv",
+  "pdf",
+  "jpg",
+  "jpeg",
+  "png",
+  "heic",
+  "heif",
+  "webp",
+  "gif",
+] as const;
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 export const MAX_FILES = 10;
 export const NO_FILE_NOTE = "자료가 없어도 신청할 수 있어요. 상담 때 함께 정리해 드려요";
@@ -34,7 +46,8 @@ export function fileExt(name: string): string {
 /** Returns a plain-language reason when a file cannot be attached, otherwise null. */
 export function fileProblem(name: string, size: number, alreadyCount: number): string | null {
   if (alreadyCount >= MAX_FILES) return `파일은 ${MAX_FILES}개까지 올릴 수 있어요.`;
-  if (!(FILE_EXTS as readonly string[]).includes(fileExt(name))) return `${name}: 엑셀, PDF, 사진 파일만 올릴 수 있어요.`;
+  if (!(FILE_EXTS as readonly string[]).includes(fileExt(name)))
+    return `${name}: 엑셀, PDF, 사진 파일만 올릴 수 있어요.`;
   if (size > MAX_FILE_BYTES) return `${name}: 20MB보다 큰 파일은 올릴 수 없어요.`;
   if (size <= 0) return `${name}: 빈 파일이에요.`;
   return null;
@@ -45,7 +58,15 @@ export const fileMetaSchema = z.object({
 });
 export const attachmentSchema = z.object({
   uploadId: z.string().uuid(),
-  files: z.array(z.object({ name: z.string().max(200), path: z.string().max(400), size: z.number().int().positive().max(MAX_FILE_BYTES) })).max(MAX_FILES),
+  files: z
+    .array(
+      z.object({
+        name: z.string().max(200),
+        path: z.string().max(400),
+        size: z.number().int().positive().max(MAX_FILE_BYTES),
+      }),
+    )
+    .max(MAX_FILES),
 });
 
 export const APPLICANT_TYPES = ["예비창업자", "자영업자"] as const;

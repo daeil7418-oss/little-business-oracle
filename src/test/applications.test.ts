@@ -10,11 +10,25 @@ describe("application rules", () => {
     expect(canProceedAreas(toggleArea(toggleArea(s, "수익성 분석"), "재고·발주 관리"))).toBe(false);
   });
   it("rejects an application without privacy consent", () => {
-    const r = applicationSchema.safeParse({ kind: "lecture", applicantType: "자영업자", name: "가", phone: "010-1234-5678", consent: false, lectureTitle: LECTURES[0].title });
+    const r = applicationSchema.safeParse({
+      kind: "lecture",
+      applicantType: "자영업자",
+      name: "가",
+      phone: "010-1234-5678",
+      consent: false,
+      lectureTitle: LECTURES[0].title,
+    });
     expect(r.success).toBe(false);
   });
   it("requires a phone number", () => {
-    const r = applicationSchema.safeParse({ kind: "lecture", applicantType: "자영업자", name: "가", phone: "", consent: true, lectureTitle: LECTURES[0].title });
+    const r = applicationSchema.safeParse({
+      kind: "lecture",
+      applicantType: "자영업자",
+      name: "가",
+      phone: "",
+      consent: true,
+      lectureTitle: LECTURES[0].title,
+    });
     expect(r.success).toBe(false);
   });
   it("has two example lectures", () => expect(LECTURES).toHaveLength(2));
@@ -23,7 +37,8 @@ describe("application rules", () => {
 import { fileProblem } from "@/lib/applications";
 describe("consulting file upload rules", () => {
   it("accepts sales excel, csv, pdf and photos", () => {
-    for (const n of ["매출.xlsx", "a.xls", "b.csv", "c.pdf", "d.jpg", "e.PNG", "f.heic"]) expect(fileProblem(n, 1000, 0)).toBeNull();
+    for (const n of ["매출.xlsx", "a.xls", "b.csv", "c.pdf", "d.jpg", "e.PNG", "f.heic"])
+      expect(fileProblem(n, 1000, 0)).toBeNull();
   });
   it("rejects other file types, files over 20MB, and an 11th file", () => {
     expect(fileProblem("a.exe", 1000, 0)).not.toBeNull();
@@ -32,14 +47,25 @@ describe("consulting file upload rules", () => {
   });
 });
 
-import { canAnalyze, canReceiveMaterials, clientTabs, displayName, normalizeApplicationNumber, phoneLastFour, STATUS_MESSAGES } from "@/lib/clients";
+import {
+  canAnalyze,
+  canReceiveMaterials,
+  clientTabs,
+  displayName,
+  normalizeApplicationNumber,
+  phoneLastFour,
+  STATUS_MESSAGES,
+} from "@/lib/clients";
 describe("client businesses", () => {
   it("shows the business name, or the applicant name when none was given", () => {
     expect(displayName({ business_name: "행복분식", name: "김영희" })).toBe("행복분식");
     expect(displayName({ business_name: "", name: "김영희" })).toBe("김영희");
   });
   it("shows tabs only for the areas the client chose", () => {
-    expect(clientTabs(["수익성 분석", "매출·상품 분석"]).map((t) => t.view)).toEqual(["sales", "profit"]);
+    expect(clientTabs(["수익성 분석", "매출·상품 분석"]).map((t) => t.view)).toEqual([
+      "sales",
+      "profit",
+    ]);
     expect(clientTabs([])).toEqual([]);
   });
   it("accepts applicant files only after approval and analysis only after receipt", () => {
@@ -54,7 +80,9 @@ describe("client businesses", () => {
   it("shows only the requested public status messages", () => {
     expect(STATUS_MESSAGES["승인 대기"]).toBe("신청이 접수되었습니다. 확인 후 안내드릴게요.");
     expect(STATUS_MESSAGES["자료 접수"]).toBe("자료를 받았습니다. 컨설팅 항목을 분석 중입니다.");
-    expect(STATUS_MESSAGES["리포트 준비 완료"]).toBe("분석이 끝났습니다. 곧 결과를 전달해 드릴게요.");
+    expect(STATUS_MESSAGES["리포트 준비 완료"]).toBe(
+      "분석이 끝났습니다. 곧 결과를 전달해 드릴게요.",
+    );
     expect(STATUS_MESSAGES["거부"]).toBe("신청이 반려되었습니다.");
   });
   it("normalizes lookup credentials without exposing the full phone number", () => {

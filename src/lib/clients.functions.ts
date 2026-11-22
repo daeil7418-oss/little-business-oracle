@@ -27,7 +27,11 @@ export const getApplication = createServerFn({ method: "POST" })
   .inputValidator(idSchema)
   .handler(async ({ context, data }) => {
     await assertOperator(context.supabase, context.userId);
-    const { data: row, error } = await context.supabase.from("applications").select("*").eq("id", data.applicationId).maybeSingle();
+    const { data: row, error } = await context.supabase
+      .from("applications")
+      .select("*")
+      .eq("id", data.applicationId)
+      .maybeSingle();
     if (error) throw new Error("업체 정보를 불러오지 못했습니다.");
     if (!row) throw new Error("업체를 찾지 못했습니다.");
     return row;
@@ -35,18 +39,31 @@ export const getApplication = createServerFn({ method: "POST" })
 
 export const reviewApplication = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(idSchema.extend({
-    action: z.enum(["approve", "reject"]),
-    message: z.string().trim().max(1000),
-  }))
+  .inputValidator(
+    idSchema.extend({
+      action: z.enum(["approve", "reject"]),
+      message: z.string().trim().max(1000),
+    }),
+  )
   .handler(async ({ context, data }) => {
     await assertOperator(context.supabase, context.userId);
     if (data.action === "reject" && !data.message) throw new Error("거부 사유를 적어 주세요.");
-    const update = data.action === "approve"
-      ? { status: "자료 요청", material_request_message: data.message || DEFAULT_MATERIAL_REQUEST, rejection_reason: "" }
-      : { status: "거부", rejection_reason: data.message, material_request_message: "" };
-    const { data: row, error } = await context.supabase.from("applications").update(update)
-      .eq("id", data.applicationId).eq("kind", "consulting").eq("status", "승인 대기").select("id").maybeSingle();
+    const update =
+      data.action === "approve"
+        ? {
+            status: "자료 요청",
+            material_request_message: data.message || DEFAULT_MATERIAL_REQUEST,
+            rejection_reason: "",
+          }
+        : { status: "거부", rejection_reason: data.message, material_request_message: "" };
+    const { data: row, error } = await context.supabase
+      .from("applications")
+      .update(update)
+      .eq("id", data.applicationId)
+      .eq("kind", "consulting")
+      .eq("status", "승인 대기")
+      .select("id")
+      .maybeSingle();
     if (error) throw new Error("신청 상태를 바꾸지 못했습니다.");
     if (!row) throw new Error("승인 대기 중인 신청만 검토할 수 있습니다.");
     return { ok: true };
@@ -58,8 +75,20 @@ export const getClientData = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     await assertOperator(context.supabase, context.userId);
     const [s, i] = await Promise.all([
-      context.supabase.from("client_sales_uploads").select("file_name,sales").eq("application_id", data.applicationId).order("created_at", { ascending: false }).limit(1).maybeSingle(),
-      context.supabase.from("client_inventory_uploads").select("file_name,inventory").eq("application_id", data.applicationId).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+      context.supabase
+        .from("client_sales_uploads")
+        .select("file_name,sales")
+        .eq("application_id", data.applicationId)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      context.supabase
+        .from("client_inventory_uploads")
+        .select("file_name,inventory")
+        .eq("application_id", data.applicationId)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
     ]);
     if (s.error || i.error) throw new Error("업체 자료를 불러오지 못했습니다.");
     return {
@@ -71,27 +100,48 @@ export const getClientData = createServerFn({ method: "POST" })
 
 export const saveClientSales = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(idSchema.extend({ fileName: z.string().min(1).max(200), sales: z.array(saleSchema).min(1) }))
+  .inputValidator(
+    idSchema.extend({ fileName: z.string().min(1).max(200), sales: z.array(saleSchema).min(1) }),
+  )
   .handler(async ({ context, data }) => {
     await assertOperator(context.supabase, context.userId);
-    const { error } = await context.supabase.from("client_sales_uploads").insert({ application_id: data.applicationId, file_name: data.fileName, sales: data.sales });
+    const { error } = await context.supabase
+      .from("client_sales_uploads")
+      .insert({ application_id: data.applicationId, file_name: data.fileName, sales: data.sales });
     if (error) throw new Error("업체 매출을 저장하지 못했습니다.");
-    const { error: statusError } = await context.supabase.from("applications")
-      .update({ status: "자료 접수" }).eq("id", data.applicationId).eq("status", "자료 요청");
-    if (statusError) throw new Error("자료 접수 상태를 바꾸지 못했습니다.");
+    const { error: statusError } = await context.supabase
+      .from("applications")
+      .update({ status: "분석 중" })
+      .eq("id", data.applicationId)
+      .in("status", ["자료 요청", "자료 접수"]);
+    if (statusError) throw new Error("분석 상태를 바꾸지 못했습니다.");
     return { ok: true };
   });
 
 export const saveClientInventory = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(idSchema.extend({ fileName: z.string().min(1).max(200), inventory: z.array(inventorySchema).min(1) }))
+  .inputValidator(
+    idSchema.extend({
+      fileName: z.string().min(1).max(200),
+      inventory: z.array(inventorySchema).min(1),
+    }),
+  )
   .handler(async ({ context, data }) => {
     await assertOperator(context.supabase, context.userId);
-    const { error } = await context.supabase.from("client_inventory_uploads").insert({ application_id: data.applicationId, file_name: data.fileName, inventory: data.inventory });
+    const { error } = await context.supabase
+      .from("client_inventory_uploads")
+      .insert({
+        application_id: data.applicationId,
+        file_name: data.fileName,
+        inventory: data.inventory,
+      });
     if (error) throw new Error("업체 재고를 저장하지 못했습니다.");
-    const { error: statusError } = await context.supabase.from("applications")
-      .update({ status: "자료 접수" }).eq("id", data.applicationId).eq("status", "자료 요청");
-    if (statusError) throw new Error("자료 접수 상태를 바꾸지 못했습니다.");
+    const { error: statusError } = await context.supabase
+      .from("applications")
+      .update({ status: "분석 중" })
+      .eq("id", data.applicationId)
+      .in("status", ["자료 요청", "자료 접수"]);
+    if (statusError) throw new Error("분석 상태를 바꾸지 못했습니다.");
     return { ok: true };
   });
 
@@ -117,11 +167,16 @@ export const getClientReview = createServerFn({ method: "POST" })
 
 export const saveClientReview = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(idSchema.extend({ opinions: opinionsSchema, consultantComment: z.string().max(10000) }))
+  .inputValidator(
+    idSchema.extend({ opinions: opinionsSchema, consultantComment: z.string().max(10000) }),
+  )
   .handler(async ({ context, data }) => {
     await assertOperator(context.supabase, context.userId);
     const { data: application, error: applicationError } = await context.supabase
-      .from("applications").select("areas").eq("id", data.applicationId).single();
+      .from("applications")
+      .select("areas")
+      .eq("id", data.applicationId)
+      .single();
     if (applicationError) throw new Error("업체의 신청 분야를 확인하지 못했습니다.");
     const opinions = Object.fromEntries(
       Object.entries(data.opinions).filter(([area]) => application.areas.includes(area)),
@@ -134,8 +189,11 @@ export const saveClientReview = createServerFn({ method: "POST" })
       updated_at: new Date().toISOString(),
     });
     if (error) throw new Error("분석 의견을 저장하지 못했습니다.");
-    const { error: statusError } = await context.supabase.from("applications")
-      .update({ status: "분석 중" }).eq("id", data.applicationId).eq("status", "리포트 준비 완료");
+    const { error: statusError } = await context.supabase
+      .from("applications")
+      .update({ status: "분석 중" })
+      .eq("id", data.applicationId)
+      .eq("status", "리포트 준비 완료");
     if (statusError) throw new Error("수정된 리포트 상태를 바꾸지 못했습니다.");
     return { ok: true };
   });
@@ -146,12 +204,17 @@ export const confirmClientReport = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     await assertOperator(context.supabase, context.userId);
     const confirmedAt = new Date().toISOString();
-    const { data: row, error } = await context.supabase.from("client_report_reviews")
+    const { data: row, error } = await context.supabase
+      .from("client_report_reviews")
       .update({ confirmed_at: confirmedAt, updated_at: confirmedAt })
-      .eq("application_id", data.applicationId).select("application_id").maybeSingle();
+      .eq("application_id", data.applicationId)
+      .select("application_id")
+      .maybeSingle();
     if (error || !row) throw new Error("먼저 분석 의견을 저장해 주세요.");
-    const { error: statusError } = await context.supabase.from("applications")
-      .update({ status: "리포트 준비 완료" }).eq("id", data.applicationId);
+    const { error: statusError } = await context.supabase
+      .from("applications")
+      .update({ status: "리포트 준비 완료" })
+      .eq("id", data.applicationId);
     if (statusError) throw new Error("리포트 준비 완료 상태로 바꾸지 못했습니다.");
     return { ok: true, confirmedAt };
   });

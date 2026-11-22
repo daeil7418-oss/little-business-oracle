@@ -79,11 +79,27 @@ type View =
   | "applications"
   | "consulting";
 const placeholderViews: string[] = ["lectures", "consulting"];
-const formViews: string[] = ["consultingApply", "applicationStatus", "lecturesApply", "applications"];
+const formViews: string[] = [
+  "consultingApply",
+  "applicationStatus",
+  "lecturesApply",
+  "applications",
+];
 const clientViews: string[] = ["sales", "inventory", "profit", "operations", "clientDetail"];
-const PARTNER_ORDER: string[] = ["assistant", "consultingApply", "applicationStatus", "lecturesApply", "support"];
+const PARTNER_ORDER: string[] = [
+  "assistant",
+  "consultingApply",
+  "applicationStatus",
+  "lecturesApply",
+  "support",
+];
 const adminNav = [
-  { view: "applications", path: "/admin/applications", label: "컨설팅 신청 관리", icon: ClipboardList },
+  {
+    view: "applications",
+    path: "/admin/applications",
+    label: "컨설팅 신청 관리",
+    icon: ClipboardList,
+  },
 ] as const;
 const nav = [
   { view: "dashboard", path: "/dashboard", label: "경영 대시보드", icon: ChartNoAxesCombined },
@@ -95,7 +111,12 @@ const nav = [
   { view: "startup", path: "/startup", label: "창업 상담", icon: Rocket },
   { view: "support", path: "/support", label: "지원사업", icon: HandCoins },
   { view: "consultingApply", path: "/consulting-apply", label: "컨설팅 신청", icon: ClipboardList },
-  { view: "applicationStatus", path: "/application-status", label: "신청 결과 확인", icon: SearchCheck },
+  {
+    view: "applicationStatus",
+    path: "/application-status",
+    label: "신청 결과 확인",
+    icon: SearchCheck,
+  },
   { view: "lecturesApply", path: "/lectures-apply", label: "강의 신청", icon: Rocket },
 ] as const;
 function Modal({
@@ -127,7 +148,13 @@ function Modal({
     </div>
   );
 }
-export function BusinessApp({ view = "dashboard", applicationId }: { view?: View; applicationId?: string }) {
+export function BusinessApp({
+  view = "dashboard",
+  applicationId,
+}: {
+  view?: View;
+  applicationId?: string;
+}) {
   const navigate = useNavigate();
   const {
     sales,
@@ -240,7 +267,13 @@ export function BusinessApp({ view = "dashboard", applicationId }: { view?: View
   }, [selected]);
   const title =
     [...nav, ...adminNav].find((n) => n.view === view)?.label ??
-    (view === "startup" ? "창업 상담" : view === "consulting" ? "컨설팅 준비" : view === "clientDetail" ? "업체 상세" : "경영 대시보드");
+    (view === "startup"
+      ? "창업 상담"
+      : view === "consulting"
+        ? "컨설팅 준비"
+        : view === "clientDetail"
+          ? "업체 상세"
+          : "경영 대시보드");
   const isAdmin = isOperator;
   async function importFile(file: File, kind: "sales" | "inventory" = uploadType) {
     setImportError("");
@@ -527,36 +560,40 @@ export function BusinessApp({ view = "dashboard", applicationId }: { view?: View
         </Link>
         {isAdmin && (
           <>
-        <div className="nav-label">내 사업 관리</div>
-        <nav>
-          {[...nav.slice(0, 5), ...adminNav].map((n) => (
-            <Link
-              key={n.view}
-              to={n.path}
-              className={`nav-item ${view === n.view ? "active" : ""}`}
-              onClick={() => setMobile(false)}
-            >
-              <n.icon />
-              {n.label}
-            </Link>
-          ))}
-        </nav>
+            <div className="nav-label">내 사업 관리</div>
+            <nav>
+              {[...nav.slice(0, 5), ...adminNav].map((n) => (
+                <Link
+                  key={n.view}
+                  to={n.path}
+                  className={`nav-item ${view === n.view ? "active" : ""}`}
+                  onClick={() => setMobile(false)}
+                >
+                  <n.icon />
+                  {n.label}
+                </Link>
+              ))}
+            </nav>
           </>
         )}
         <div className={`nav-label ${isAdmin ? "mt-5" : ""}`}>사장님의 든든한 파트너</div>
         <nav>
-          {nav.slice(5).filter((n) => n.view !== "startup").sort((a, b) => PARTNER_ORDER.indexOf(a.view) - PARTNER_ORDER.indexOf(b.view)).map((n) => (
-            <Link
-              key={n.view}
-              to={n.path}
-              className={`nav-item ${view === n.view ? "active" : ""}`}
-              onClick={() => setMobile(false)}
-            >
-              <n.icon />
-              {n.label}
-              {n.view === "assistant" && <span className="badge">AI</span>}
-            </Link>
-          ))}
+          {nav
+            .slice(5)
+            .filter((n) => n.view !== "startup")
+            .sort((a, b) => PARTNER_ORDER.indexOf(a.view) - PARTNER_ORDER.indexOf(b.view))
+            .map((n) => (
+              <Link
+                key={n.view}
+                to={n.path}
+                className={`nav-item ${view === n.view ? "active" : ""}`}
+                onClick={() => setMobile(false)}
+              >
+                <n.icon />
+                {n.label}
+                {n.view === "assistant" && <span className="badge">AI</span>}
+              </Link>
+            ))}
         </nav>
         <div className="sidebar-bottom">
           <div className="sidebar-tip">
@@ -667,15 +704,17 @@ export function BusinessApp({ view = "dashboard", applicationId }: { view?: View
                           ? "고민되는 분야를 고르고 편하게 신청하세요."
                           : view === "applicationStatus"
                             ? "신청 진행 상태를 확인하고 요청받은 자료를 올리세요."
-                          : view === "lecturesApply"
-                            ? "듣고 싶은 강의를 골라 신청하세요."
-                            : view === "applications"
-                              ? "들어온 컨설팅·강의 신청을 한눈에 확인하세요."
-                        : "데이터를 바탕으로 더 나은 운영을 준비하세요."}
+                            : view === "lecturesApply"
+                              ? "듣고 싶은 강의를 골라 신청하세요."
+                              : view === "applications"
+                                ? "들어온 컨설팅·강의 신청을 한눈에 확인하세요."
+                                : "데이터를 바탕으로 더 나은 운영을 준비하세요."}
               </p>
             </div>
             <div className="heading-actions">
-              {!["assistant", "startup", "support", ...placeholderViews, ...formViews].includes(view) && (
+              {!["assistant", "startup", "support", ...placeholderViews, ...formViews].includes(
+                view,
+              ) && (
                 <Button variant="outline" onClick={() => setModal("upload")}>
                   <Upload size={14} />
                   데이터 업로드

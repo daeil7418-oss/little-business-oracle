@@ -4,7 +4,11 @@ import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, Search } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { FilePicker } from "@/components/file-picker";
-import { createApplicantUploadUrls, lookupApplication, submitApplicantAttachments } from "@/lib/applications.functions";
+import {
+  createApplicantUploadUrls,
+  lookupApplication,
+  submitApplicantAttachments,
+} from "@/lib/applications.functions";
 import { LOOKUP_ERROR, STATUS_MESSAGES, type Status } from "@/lib/clients";
 
 const big = "text-[18px] leading-relaxed";
@@ -28,25 +32,53 @@ export function ApplicationStatusLookup() {
   const credentials = { applicationNumber: number, phoneLast4: last4 };
 
   async function find() {
-    setBusy(true); setError(""); setMessage(""); setResult(null); setFiles([]);
-    try { setResult(await lookup({ data: credentials })); }
-    catch { setError(LOOKUP_ERROR); }
-    finally { setBusy(false); }
+    setBusy(true);
+    setError("");
+    setMessage("");
+    setResult(null);
+    setFiles([]);
+    try {
+      setResult(await lookup({ data: credentials }));
+    } catch {
+      setError(LOOKUP_ERROR);
+    } finally {
+      setBusy(false);
+    }
   }
   async function upload() {
-    setBusy(true); setError(""); setMessage("");
+    setBusy(true);
+    setError("");
+    setMessage("");
     try {
-      const { uploadId, slots } = await getSlots({ data: { ...credentials, files: files.map((file) => ({ name: file.name, size: file.size })) } });
+      const { uploadId, slots } = await getSlots({
+        data: {
+          ...credentials,
+          files: files.map((file) => ({ name: file.name, size: file.size })),
+        },
+      });
       for (const [index, slot] of slots.entries()) {
-        const { error: uploadError } = await supabase.storage.from("application-files").uploadToSignedUrl(slot.path, slot.token, files[index]!);
+        const { error: uploadError } = await supabase.storage
+          .from("application-files")
+          .uploadToSignedUrl(slot.path, slot.token, files[index]!);
         if (uploadError) throw uploadError;
       }
-      await save({ data: { ...credentials, uploadId, files: slots.map(({ name, path, size }) => ({ name, path, size })) } });
+      await save({
+        data: {
+          ...credentials,
+          uploadId,
+          files: slots.map(({ name, path, size }) => ({ name, path, size })),
+        },
+      });
       setFiles([]);
-      setResult((current) => current ? { ...current, status: "자료 접수" } : current);
+      setResult((current) => (current ? { ...current, status: "자료 접수" } : current));
       setMessage("자료를 안전하게 접수했습니다.");
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "자료를 올리지 못했습니다. 다시 시도해 주세요."); }
-    finally { setBusy(false); }
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : "자료를 올리지 못했습니다. 다시 시도해 주세요.",
+      );
+    } finally {
+      setBusy(false);
+    }
   }
   return (
     <section className={`mx-auto max-w-3xl space-y-6 ${big}`}>
@@ -54,27 +86,93 @@ export function ApplicationStatusLookup() {
         <h2 className="text-[24px] font-bold">신청번호와 연락처를 확인해 주세요</h2>
         <p className="mt-2">신청 완료 화면의 번호와 신청서 연락처의 마지막 4자리를 입력하세요.</p>
         <div className="mt-5 space-y-4">
-          <label className="block space-y-2"><span className="font-bold">신청번호</span><input aria-label="신청번호" className={inputCls} placeholder="예: C-1A2B3C4D5E" value={number} maxLength={12} autoCapitalize="characters" onChange={(e) => setNumber(e.target.value)} /></label>
-          <label className="block space-y-2"><span className="font-bold">연락처 뒤 4자리</span><input aria-label="연락처 뒤 4자리" className={inputCls} placeholder="1234" value={last4} maxLength={4} inputMode="numeric" onChange={(e) => setLast4(e.target.value.replace(/\D/g, ""))} /></label>
-          <button type="button" className={`${primaryBtn} flex w-full items-center justify-center gap-2`} disabled={number.trim().length !== 12 || last4.length !== 4 || busy} onClick={() => void find()}><Search />{busy && !result ? "확인하는 중…" : "신청 결과 확인"}</button>
+          <label className="block space-y-2">
+            <span className="font-bold">신청번호</span>
+            <input
+              aria-label="신청번호"
+              className={inputCls}
+              placeholder="예: C-1A2B3C4D5E"
+              value={number}
+              maxLength={12}
+              autoCapitalize="characters"
+              onChange={(e) => setNumber(e.target.value)}
+            />
+          </label>
+          <label className="block space-y-2">
+            <span className="font-bold">연락처 뒤 4자리</span>
+            <input
+              aria-label="연락처 뒤 4자리"
+              className={inputCls}
+              placeholder="1234"
+              value={last4}
+              maxLength={4}
+              inputMode="numeric"
+              onChange={(e) => setLast4(e.target.value.replace(/\D/g, ""))}
+            />
+          </label>
+          <button
+            type="button"
+            className={`${primaryBtn} flex w-full items-center justify-center gap-2`}
+            disabled={number.trim().length !== 12 || last4.length !== 4 || busy}
+            onClick={() => void find()}
+          >
+            <Search />
+            {busy && !result ? "확인하는 중…" : "신청 결과 확인"}
+          </button>
         </div>
       </div>
-      {error && <p role="alert" className="rounded-xl border-2 border-destructive bg-card p-5 font-semibold text-destructive">{error}</p>}
+      {error && (
+        <p
+          role="alert"
+          className="rounded-xl border-2 border-destructive bg-card p-5 font-semibold text-destructive"
+        >
+          {error}
+        </p>
+      )}
       {result && (
         <div className="rounded-2xl border-2 border-primary bg-card p-6" role="status">
           <p className="font-bold text-primary">현재 상태: {result.status}</p>
-          <h2 className="mt-3 text-[23px] font-bold">{result.status === "자료 요청" ? (result.requestMessage || STATUS_MESSAGES[result.status]) : STATUS_MESSAGES[result.status]}</h2>
-          {result.status === "거부" && <p className="mt-4 rounded-xl bg-secondary p-4"><b>거부 사유:</b> {result.rejectionReason}</p>}
+          <h2 className="mt-3 text-[23px] font-bold">
+            {result.status === "자료 요청"
+              ? result.requestMessage || STATUS_MESSAGES[result.status]
+              : STATUS_MESSAGES[result.status]}
+          </h2>
+          {result.status === "거부" && (
+            <p className="mt-4 rounded-xl bg-secondary p-4">
+              <b>거부 사유:</b> {result.rejectionReason}
+            </p>
+          )}
           {result.status === "자료 요청" && (
             <div className="mt-6 space-y-4 border-t-2 border-border pt-6">
-              <FilePicker files={files} setFiles={setFiles} note="승인된 신청입니다. 매출 엑셀, PDF, 사진을 올려 주세요." />
-              <button type="button" className={`${warmBtn} w-full`} disabled={!files.length || busy} onClick={() => void upload()}>{busy ? "자료 올리는 중…" : "자료 올리기"}</button>
+              <FilePicker
+                files={files}
+                setFiles={setFiles}
+                note="승인된 신청입니다. 매출 엑셀, PDF, 사진을 올려 주세요."
+              />
+              <button
+                type="button"
+                className={`${warmBtn} w-full`}
+                disabled={!files.length || busy}
+                onClick={() => void upload()}
+              >
+                {busy ? "자료 올리는 중…" : "자료 올리기"}
+              </button>
             </div>
           )}
-          {message && <p className="mt-4 flex items-center gap-2 rounded-xl bg-secondary p-4 font-bold text-primary"><CheckCircle2 />{message}</p>}
+          {message && (
+            <p className="mt-4 flex items-center gap-2 rounded-xl bg-secondary p-4 font-bold text-primary">
+              <CheckCircle2 />
+              {message}
+            </p>
+          )}
         </div>
       )}
-      <p>아직 신청하지 않으셨나요? <Link to="/consulting-apply" className="font-bold text-primary underline">컨설팅 신청하기</Link></p>
+      <p>
+        아직 신청하지 않으셨나요?{" "}
+        <Link to="/consulting-apply" className="font-bold text-primary underline">
+          컨설팅 신청하기
+        </Link>
+      </p>
     </section>
   );
 }
