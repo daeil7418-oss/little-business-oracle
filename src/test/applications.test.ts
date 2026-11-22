@@ -2,6 +2,19 @@ import { describe, expect, it } from "vitest";
 import { applicationSchema, canProceedAreas, LECTURES, toggleArea } from "@/lib/applications";
 
 describe("application rules", () => {
+  it("accepts consulting applications without a preferred date or time", () => {
+    const result = applicationSchema.safeParse({
+      kind: "consulting",
+      applicantType: "자영업자",
+      name: "검증신청자",
+      phone: "010-0000-7788",
+      consent: true,
+      areas: ["매출·상품 분석"],
+      industry: "음식점",
+      concern: "매출 분석 상담",
+    });
+    expect(result.success).toBe(true);
+  });
   it("toggles areas on and off and needs at least one to continue", () => {
     let s = toggleArea([], "수익성 분석");
     s = toggleArea(s, "재고·발주 관리");

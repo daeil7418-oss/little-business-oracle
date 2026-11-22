@@ -5,9 +5,7 @@ import { StatusBadge } from "@/components/client-views";
 import { displayName } from "@/lib/clients";
 import { useServerFn } from "@tanstack/react-start";
 import { format } from "date-fns";
-import { ko } from "date-fns/locale";
 import { Check, Phone } from "lucide-react";
-import { Calendar } from "@/components/ui/calendar";
 import {
   APPLICANT_TYPES,
   CONSULTING_AREAS,
@@ -15,7 +13,6 @@ import {
   LECTURES,
   PHONE_NUMBER,
   SALES_DATA_NOTE,
-  SLOTS,
   canProceedAreas,
   isValidPhone,
   toggleArea,
@@ -204,14 +201,12 @@ export function ConsultingApply() {
   const [businessName, setBusinessName] = useState("");
   const [useName, setUseName] = useState(false);
   const [concern, setConcern] = useState("");
-  const [date, setDate] = useState<Date>();
-  const [slot, setSlot] = useState("");
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [applicationNumber, setApplicationNumber] = useState("");
   const step2Ok = !!type && name.trim() && isValidPhone(phone);
-  const step3Ok = !!date && !!slot && consent;
+  const step3Ok = consent;
   async function send() {
     setBusy(true);
     setError("");
@@ -226,8 +221,6 @@ export function ConsultingApply() {
           phone,
           industry,
           concern,
-          preferredDate: format(date!, "yyyy-MM-dd"),
-          preferredSlot: slot,
           consent,
         },
       });
@@ -343,23 +336,6 @@ export function ConsultingApply() {
                   maxLength={200}
                   onChange={(e) => setConcern(e.target.value)}
                 />
-              </Field>
-              <div className="space-y-2">
-                <p className="font-bold">
-                  희망 날짜<span className="text-warm"> (필수)</span>
-                  {date && ` — ${format(date, "M월 d일 (EEE)", { locale: ko })}`}
-                </p>
-                <Calendar
-                  mode="single"
-                  selected={date}
-                  onSelect={setDate}
-                  locale={ko}
-                  disabled={{ before: new Date() }}
-                  className="pointer-events-auto rounded-xl border-2 border-border bg-card p-3 [--cell-size:3rem] text-[17px]"
-                />
-              </div>
-              <Field label="희망 시간" required group>
-                <Choice options={SLOTS} value={slot} onChange={setSlot} />
               </Field>
               <p className="rounded-xl bg-secondary p-4 font-semibold">
                 지금은 자료 없이 신청하세요. 승인 후 신청 결과 확인 화면에서 자료를 올릴 수 있어요.

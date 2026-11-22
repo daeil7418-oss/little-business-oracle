@@ -98,8 +98,6 @@ export const applicationSchema = z.discriminatedUnion("kind", [
     areas: z.array(z.enum(AREA_LABELS)).min(1).max(4),
     industry: z.string().trim().max(50),
     concern: z.string().trim().max(200),
-    preferredDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    preferredSlot: z.enum(SLOTS),
     businessName: z.string().trim().max(60).optional(),
   }),
   z.object({

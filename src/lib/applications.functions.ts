@@ -49,8 +49,6 @@ export const submitApplication = createServerFn({ method: "POST" })
             areas: data.areas,
             industry: data.industry,
             concern: data.concern,
-            preferred_date: data.preferredDate,
-            preferred_slot: data.preferredSlot,
             business_name: data.businessName ?? "",
             status: "승인 대기",
           }
