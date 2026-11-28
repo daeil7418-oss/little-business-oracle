@@ -382,6 +382,7 @@ export type Database = {
           amount: number
           confirmed: boolean
           deliverable: string
+          is_published: boolean
           key: string
           monthly: boolean
           name: string
@@ -394,6 +395,7 @@ export type Database = {
           amount: number
           confirmed?: boolean
           deliverable: string
+          is_published?: boolean
           key: string
           monthly?: boolean
           name: string
@@ -406,6 +408,7 @@ export type Database = {
           amount?: number
           confirmed?: boolean
           deliverable?: string
+          is_published?: boolean
           key?: string
           monthly?: boolean
           name?: string

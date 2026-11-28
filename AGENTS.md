@@ -52,7 +52,7 @@ use the editor.
 - Customer reviews use a dedicated RLS-protected table; public reads project only consented published content with a publishable client, while management verifies the operator role and shares invalidated query caches.
 
 - Diagnosis requests have their own application number and use the existing caller-verified status lookup without exposing answer or contact data.
-- Public price guidance reads operator-managed proposal rows; confirmation is explicit and never enables checkout.
+- Public price guidance reads only explicitly published operator-managed rows; new prices default to private and operators retain draft access, so publication never enables checkout.
 - Checklist reads never seed rows; members explicitly create audience-specific owner rows, while guest checks persist only in browser storage.
 
 - Report downloads use saved analysis snapshots with PDF, XLSX and DOCX exports; revised PDFs are validated and attached separately without changing analysis or workflow status.
