@@ -92,6 +92,27 @@
       "when": 1795842639308,
       "tag": "0012_customer_reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795845634787,
+      "tag": "0013_diagnosis_application_numbers",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795845721753,
+      "tag": "0014_service_price_proposals_and_checklist_audiences",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1795846421522,
+      "tag": "0015_restrict_operator_trigger_execution",
+      "breakpoints": true
     }
   ]
 }

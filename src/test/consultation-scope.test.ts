@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { CONSULTATION_SCOPE, PROPOSED_SERVICE_PRICES, PROPOSED_PRICES_CONFIRMED } from "@/lib/consultation-scope";
+import { CONSULTATION_SCOPE, PROPOSED_SERVICE_PRICES, PROPOSED_PRICES_CONFIRMED, PROPOSED_CONSULTATION_MINUTES, CONSULTATION_RETENTION_YEARS_AFTER_END, SERVICE_CONTACT } from "@/lib/consultation-scope";
 
 describe("confirmed consultation charging boundaries", () => {
+  it("uses the provided representative contact for service and privacy enquiries", () => {
+    expect(SERVICE_CONTACT.phone).toBe("010-6221-3324");
+    expect(SERVICE_CONTACT.href).toBe("tel:01062213324");
+  });
+  it("retains consultation information for one year after consultation ends", () => {
+    expect(CONSULTATION_RETENTION_YEARS_AFTER_END).toBe(1);
+  });
   it("keeps initial situation checking and direction free", () => {
     expect(CONSULTATION_SCOPE.initialDirection.paid).toBe(false);
   });
@@ -17,6 +24,12 @@ describe("confirmed consultation charging boundaries", () => {
 });
 
 describe("suggested launch prices", () => {
+  it("proposes a 10 to 15 minute free preliminary consultation", () => {
+    expect(PROPOSED_CONSULTATION_MINUTES.free).toEqual({ min: 10, max: 15 });
+  });
+  it("proposes 60 minutes for basic consultation", () => {
+    expect(PROPOSED_CONSULTATION_MINUTES.basic).toBe(60);
+  });
   it("does not treat suggested prices as confirmed sale prices", () => {
     expect(PROPOSED_PRICES_CONFIRMED).toBe(false);
   });

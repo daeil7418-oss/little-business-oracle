@@ -95,7 +95,12 @@ export const lookupApplication = createServerFn({ method: "POST" })
       .eq("kind", "consulting")
       .eq("application_number", normalizeApplicationNumber(data.applicationNumber))
       .maybeSingle();
-    if (!row || phoneLastFour(row.phone) !== data.phoneLast4) throw new Error(LOOKUP_ERROR);
+    if (!row) {
+      const { data: diagnosis } = await supabaseAdmin.from("startup_diagnostics").select("status,phone").eq("application_number", normalizeApplicationNumber(data.applicationNumber)).maybeSingle();
+      if (!diagnosis || phoneLastFour(diagnosis.phone) !== data.phoneLast4) throw new Error(LOOKUP_ERROR);
+      return { status: "승인 대기" as const, requestMessage: "", rejectionReason: "", consultationStatus: diagnosis.status };
+    }
+    if (phoneLastFour(row.phone) !== data.phoneLast4) throw new Error(LOOKUP_ERROR);
     return {
       status: z.enum(STATUSES).parse(row.status),
       requestMessage: row.material_request_message,

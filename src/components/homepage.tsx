@@ -1,9 +1,11 @@
+import { PrivacyNotice } from "@/components/privacy-notice";
+import { SITE_FAQS } from "@/lib/site-guidance";
 import { useState, type FormEvent } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { SiteShell } from "@/components/site-shell";
 import { serviceProductsQuery } from "@/lib/service-products-query";
-import { DIAGNOSIS_STEPS } from "@/lib/diagnosis";
-import { CONSULTATION_SCOPE, PROPOSED_SERVICE_PRICES } from "@/lib/consultation-scope";
+import { CUSTOMER_TYPES, CONSULT_METHODS, DIAGNOSIS_STEPS } from "@/lib/diagnosis";
+import { CONSULTATION_SCOPE, PROPOSED_CONSULTATION_MINUTES } from "@/lib/consultation-scope";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, Check, ShieldCheck, ChevronRight, MessageCircleQuestion } from "lucide-react";
@@ -18,13 +20,7 @@ const worries = ["내 상황에 맞는 업종은 무엇일까요?", "이 상권�
 const ownerWorries = ["매출은 있는데 실제로 남는 돈이 적어요.", "재료비와 운영비를 어떻게 줄일까요?", "우리 가게를 앞으로 어떻게 운영하면 좋을까요?"];
 const steps = ["창업 기초 진단", "전문가 상담", "맞춤형 창업 분석", "분석 보고서 제공", "실행 계획 수립", "선택형 지속 관리"];
 const trust = ["객관적인 데이터 기반 분석", "고객 상황을 고려한 맞춤 상담", "분석 결과 및 비용의 투명한 공개", "개인정보 및 사업 정보 보호", "과장된 성공이나 수익을 약속하지 않는 정직함"];
-const faqs = [
-  { q: "꼭 창업을 해야 상담을 받을 수 있나요?", a: "아닙니다. 더 위드는 무조건 창업을 권하지 않습니다. 상황을 먼저 살펴보고, 시작하지 않는 것이 낫다면 그렇게 솔직하게 말씀드립니다." },
-  { q: "자금 규모를 아직 모르는데 진단할 수 있나요?", a: "네. 금액을 모르시면 '아직 결정하지 않음'을 고르시면 됩니다. 상담 때 함께 정리해 드립니다." },
-  { q: "멀리 살아도 상담이 되나요?", a: "경기·수도권에서는 대면 상담을, 전국에서는 온라인 상담을 받으실 수 있습니다." },
-  { q: "비용은 얼마인가요?", a: "무료 기초 진단과 첫 상담의 상황 확인·방향 안내까지 무료입니다. 기본 상담의 추가 진행과 상세 분석·보고서 등은 범위와 비용을 안내하고 동의를 받은 뒤 진행합니다. 안내된 시작 가격은 초기 운영 제안으로, 실제 판매가는 아직 확정되지 않았습니다." },
-  { q: "진단 결과로 성공 여부를 알려 주나요?", a: "진단은 입력하신 내용을 정리해 상담을 준비하는 단계입니다. 성공 가능성을 자동으로 판정하지 않고, 전문가가 직접 분석합니다." },
-];
+const faqs = SITE_FAQS;
 
 export function Homepage() {
   const products = useSuspenseQuery(serviceProductsQuery);
@@ -35,9 +31,9 @@ export function Homepage() {
         <p className="home-eyebrow">더 위드 | 사장님나침반</p>
         <h1 id="home-title" className="home-offer-name">더 위드 창업·경영 맞춤 분석 서비스</h1>
         <h2 className="home-main-message">창업은 감으로 하지 말고,<br /><span>경영은 혼자 고민하지 마세요.</span></h2>
-        <p className="home-hero-description">창업 준비부터 매장 운영까지 객관적인 분석과 현실적인 실행 방향을 함께 고민합니다.</p>
+        <p className="home-hero-description">창업을 준비하는 순간부터 사업을 운영하는 과정까지, 더 위드가 객관적인 분석과 현실적인 상담으로 함께합니다.</p>
         <p className="home-hero-price">무료 기초 진단 후 기본 상담 및 선택형 분석 서비스</p>
-        <div className="site-button-row"><Button variant="consultation" size="lg" asChild><Link to="/diagnosis">무료 기초 진단 시작하기 <ArrowRight /></Link></Button><Button variant="outline" size="lg" asChild><a href="#consultation">전문가 상담 신청</a></Button></div>
+        <div className="site-button-row"><Button variant="consultation" size="lg" asChild><Link to="/diagnosis">무료 기초 진단 시작하기 <ArrowRight /></Link></Button><Button variant="outline" size="lg" asChild><Link to="/services">서비스 자세히 보기</Link></Button></div>
         <p className="home-hero-note"><ShieldCheck /> 회원가입 없이 바로 시작할 수 있어요.</p>
       </div>
     </section>
@@ -54,7 +50,7 @@ export function Homepage() {
     <section data-home-section="신뢰" aria-labelledby="faq-title">
       <div className="home-section"><div className="home-container site-narrow"><p className="home-eyebrow">자주 묻는 질문</p><h2 id="faq-title">궁금한 점을 먼저 확인하세요.</h2><div className="site-faq">{faqs.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></div></div>
       <RealReviewsSection />
-      <div className="home-section home-about"><div className="home-container site-narrow"><p className="home-eyebrow">더 위드 | 사장님나침반</p><h2>사장님의 시선에서 함께 계산하고 점검합니다.</h2><p className="home-about-message">혼자 고민하지 마세요. 창업을 준비하는 분과 가게를 운영하는 사장님이 객관적인 자료로 판단하고 실행 방향을 찾도록 함께하겠습니다.</p><p className="text-muted-foreground">과장된 성공 약속 대신, 확인할 수 있는 자료와 내 상황을 바탕으로 이야기합니다.</p></div></div>
+      <div className="home-section home-about"><div className="home-container site-narrow"><p className="home-eyebrow">더 위드 | 사장님나침반</p><h2>사장님의 시선에서 함께 계산하고 점검합니다.</h2><p className="home-about-message">혼자 고민하지 마세요. 창업을 준비하는 분과 가게를 운영하는 사장님이 객관적인 자료로 판단하고 실행 방향을 찾도록 함께하겠습니다.</p><p className="text-muted-foreground">과장된 성공 약속 대신, 제공된 매출·비용 자료와 확인 가능한 숫자로 분석하고 가정과 위험 요소를 함께 안내합니다. 현재 초기 운영 단계이며, 유료 서비스는 범위·결과물·비용을 설명하고 동의 후 진행합니다.</p><Link to="/about" className="text-primary underline">더 위드의 운영 목적과 원칙 보기</Link></div></div>
     </section>
     <section data-home-section="구매안내" aria-labelledby="product-title">
       <div className="home-section"><div className="home-container"><p className="home-eyebrow">서비스 이용 안내</p><h2 id="product-title">무료로 상황을 확인하고, 필요한 서비스만 선택하세요.</h2><ConsultationScope /><ProposedPricing /><details className="home-product-details"><summary>현재 등록된 서비스의 상세 내용 보기</summary><ProductGrid products={products.data.products} error={products.data.error} onRetry={() => void products.refetch()} /></details><p className="site-lead">경기·수도권 대면 상담 및 전국 온라인 상담</p><div className="site-button-row"><Button variant="consultation" size="lg" asChild><Link to="/diagnosis">무료 기초 진단 시작하기 <ArrowRight /></Link></Button><Button variant="outline" size="lg" asChild><a href="#consultation">전문가 상담 신청</a></Button></div></div></div>
@@ -66,11 +62,13 @@ export function Homepage() {
 }
 
 export function ProposedPricing() {
-  return <div className="home-proposed-pricing"><p className="site-sample-badge" role="note">초기 운영을 위한 제안 가격입니다. 실제 판매가는 아직 확정되지 않았으며 결제 금액이 아닙니다.</p><div className="site-product-grid"><article className="home-service-card"><h3>무료 기초 진단</h3><p>창업 상황을 정리하고 상담 방향을 확인합니다.</p><p className="site-price">무료</p></article>{PROPOSED_SERVICE_PRICES.map((p) => <article className="home-service-card" key={p.key}><h3>{p.name}</h3><p>권장 시작 가격 · 미확정</p><p className="site-price">{p.monthly ? "월 " : ""}{p.amount.toLocaleString("ko-KR")}원{p.startingFrom ? "부터" : ""}</p><p>상담 후 제공 범위와 실제 비용을 안내합니다.</p></article>)}</div></div>;
+  const q = useSuspenseQuery(serviceProductsQuery);
+  if (q.data.error) return <p role="alert">가격 안내를 불러오지 못했습니다. <Button variant="link" onClick={() => void q.refetch()}>다시 불러오기</Button></p>;
+  return <div className="home-proposed-pricing"><p className="site-sample-badge" role="note">미확정 금액은 초기 운영 제안 가격입니다. 실제 범위에 따라 최종 견적을 안내하며, 고객 동의 후 진행합니다. 이 사이트에서 결제는 받지 않습니다.</p><div className="site-product-grid"><article className="home-service-card"><h3>무료 기초 진단·사전 상담</h3><p>상황 확인과 상담 방향 안내만 제공합니다. 사전 상담은 약 {PROPOSED_CONSULTATION_MINUTES.free.min}~{PROPOSED_CONSULTATION_MINUTES.free.max}분 내외로 제안합니다.</p><p className="site-price">무료</p><p>상세 분석과 보고서는 포함하지 않습니다.</p></article>{q.data.pricing.map(p => <article className="home-service-card" key={p.key}><h3>{p.name}</h3><p>{p.confirmed ? "운영자 확정 안내 가격" : "초기 운영 제안 가격 · 미확정"}</p><p className="site-price">{p.monthly ? "월 " : ""}{p.amount.toLocaleString("ko-KR")}원{p.starting_from ? "부터" : ""}</p><p>{p.scope}</p><p><strong>결과물:</strong> {p.deliverable}</p><p className="dx-help">{p.tax_note}</p></article>)}</div><p className="dx-help">대면 방문, 분석 난이도, 자료 수집 범위와 보고서 분량에 따라 비용이 달라질 수 있습니다.</p></div>;
 }
 
 export function ConsultationScope() {
-  return <div className="site-lead"><p><strong>{CONSULTATION_SCOPE.initialDirection.paid ? "유료" : "무료"} 안내</strong> · 창업 기초 진단, 첫 상담에서 현재 고민 확인과 준비 방향 안내.</p><p><strong>{CONSULTATION_SCOPE.detailedAnalysis.paid ? "유료" : "무료"} 추가 서비스</strong> · 상세 자료 분석, 맞춤 보고서, 실행 계획 지원, 현장 동행, 지속 관리. 진행 전 필요한 범위와 견적을 안내하고 동의 후 시작합니다.</p></div>;
+  return <div className="site-lead"><p><strong>{CONSULTATION_SCOPE.initialDirection.paid ? "유료" : "무료"} 안내</strong> · 창업 기초 진단, 약 10~15분의 사전 상담에서 현재 고민 확인과 준비 방향 안내만 제공합니다.</p><p><strong>{CONSULTATION_SCOPE.detailedAnalysis.paid ? "유료" : "무료"} 추가 서비스</strong> · 상세 자료 분석, 맞춤 보고서, 실행 계획 지원, 현장 동행, 지속 관리. 진행 전 필요한 범위와 견적을 안내하고 동의 후 시작합니다.</p></div>;
 }
 
 export function ProductGrid({ products, error, onRetry }: { products?: { id: string; name: string; summary: string; details: string; price_label: string }[] | undefined; error: boolean; onRetry: () => void }) {
@@ -89,6 +87,10 @@ function QuickConsultationForm() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [interest, setInterest] = useState<ConsultationInterest>("신규창업");
+  const [customerType, setCustomerType] = useState<(typeof CUSTOMER_TYPES)[number]>("예비창업자");
+  const [method, setMethod] = useState<(typeof CONSULT_METHODS)[number]>("전화 상담");
+  const [schedule, setSchedule] = useState("담당자와 조율");
+  const [concern, setConcern] = useState("");
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -98,7 +100,7 @@ function QuickConsultationForm() {
     if (busy) return;
     setBusy(true); setError("");
     try {
-      const result = await submit({ data: quickConsultationInput(name, phone, interest, consent) });
+      const result = await submit({ data: quickConsultationInput(name, phone, interest, consent, { customerType, method, schedule, concern }) });
       setNumber(result.applicationNumber);
     } catch { setError("신청을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요."); }
     finally { setBusy(false); }
@@ -108,9 +110,10 @@ function QuickConsultationForm() {
     <div className="home-form-row"><label>성함<input required maxLength={50} autoComplete="name" placeholder="성함을 알려주세요" value={name} onChange={(e) => setName(e.target.value)} /></label><label>연락처<input required type="tel" autoComplete="tel" maxLength={13} placeholder="010-1234-5678" value={phone} onChange={(e) => setPhone(e.target.value)} /></label></div>
     {phone && !isValidPhone(phone) && <p className="text-destructive" role="alert">연락처를 다시 확인해 주세요.</p>}
     <fieldset><legend>관심 분야</legend><div className="home-interest-options">{CONSULTATION_INTERESTS.map((option) => <Button key={option} type="button" variant={interest === option ? "secondary" : "outline"} aria-pressed={interest === option} onClick={() => setInterest(option)}>{interest === option && <Check />}{option}</Button>)}</div></fieldset>
-    <p className="home-privacy-note">이름·연락처·관심 분야는 상담 확인 연락에만 사용하며, 상담 종료 후 1년간 보관합니다.</p>
+    <div className="home-form-row"><label>고객 유형<select value={customerType} onChange={e => setCustomerType(e.target.value as typeof customerType)}>{CUSTOMER_TYPES.map(v => <option key={v}>{v}</option>)}</select></label><label>희망 상담 방식<select value={method} onChange={e => setMethod(e.target.value as typeof method)}>{CONSULT_METHODS.map(v => <option key={v}>{v}</option>)}</select></label></div><label>주요 상담 내용<textarea required maxLength={300} rows={3} value={concern} onChange={e => setConcern(e.target.value)} /></label><label>희망 상담 일정<input required maxLength={100} value={schedule} onChange={e => setSchedule(e.target.value)} /></label>
+    <PrivacyNotice />
     <label className="home-consent"><input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} />개인정보 수집·이용에 동의합니다 (필수)</label>
     {error && <p className="text-destructive" role="alert">{error}</p>}
-    <Button variant="consultation" size="lg" className="w-full" type="submit" disabled={busy || !consent || !name.trim() || !isValidPhone(phone)}>{busy ? "신청을 보내고 있어요…" : "전문가 상담 신청하기"}<ArrowRight /></Button>
+    <Button variant="consultation" size="lg" className="w-full" type="submit" disabled={busy || !consent || !name.trim() || !concern.trim() || !schedule.trim() || !isValidPhone(phone)}>{busy ? "신청을 보내고 있어요…" : "전문가 상담 신청하기"}<ArrowRight /></Button>
   </form>;
 }

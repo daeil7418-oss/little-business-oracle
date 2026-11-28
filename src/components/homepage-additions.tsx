@@ -45,7 +45,7 @@ export function RealReviewsSection() {
   return <section className="home-section site-alt" aria-labelledby="reviews-title"><div className="home-container">
     <div className="home-section-heading"><div><h2 id="reviews-title">더 위드를 이용한 고객의 이야기</h2><p className="text-muted-foreground">실제 고객의 경험과 의견을 투명하게 전달합니다.</p></div></div>
     {q.isPending ? <p role="status">후기를 확인하고 있습니다.</p> : q.isError ? <p role="alert">후기를 불러오지 못했습니다. <Button variant="link" onClick={() => void q.refetch()}>다시 확인하기</Button></p> : !q.data.length ?
-      <div className="home-reviews-empty"><MessageCircleQuestion aria-hidden="true" /><p>실제 고객 후기를 준비하고 있습니다.</p></div> :
+      <div className="home-reviews-empty"><MessageCircleQuestion aria-hidden="true" /><p>실제 고객의 동의를 받은 후기를 준비하고 있습니다.</p></div> :
       <div className="site-product-grid">{q.data.map((r) => <article className="home-service-card home-real-review" key={r.id}><blockquote>{r.content}</blockquote><p>{r.display_name}</p></article>)}</div>}
   </div></section>;
 }

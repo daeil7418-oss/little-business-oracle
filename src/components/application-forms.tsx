@@ -1,3 +1,4 @@
+import { PrivacyNotice } from "@/components/privacy-notice";
 import { useBusinessState } from "@/components/business-context";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -163,10 +164,7 @@ function Consent({
 }) {
   return (
     <div className="rounded-xl border-2 border-border bg-card p-5">
-      <p className={big}>
-        수집 항목: 이름, 연락처, 구분 등 신청서에 적은 내용 · 이용 목적: 신청 확인 연락 · 보관: 상담
-        종료 후 1년
-      </p>
+      <PrivacyNotice />
       {withSales && <p className={`${big} mt-2 font-semibold`}>{SALES_DATA_NOTE}</p>}
       <label className={`${big} mt-3 flex items-center gap-3 font-bold`}>
         <input

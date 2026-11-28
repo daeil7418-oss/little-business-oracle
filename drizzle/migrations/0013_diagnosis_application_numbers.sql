@@ -1,0 +1,2 @@
+ALTER TABLE public.startup_diagnostics ADD COLUMN application_number text NOT NULL DEFAULT ('D-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 10)));
+CREATE UNIQUE INDEX startup_diagnostics_application_number_key ON public.startup_diagnostics(application_number);

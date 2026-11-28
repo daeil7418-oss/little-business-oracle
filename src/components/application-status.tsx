@@ -16,7 +16,7 @@ const btn = "min-h-14 rounded-xl px-6 text-[18px] font-bold disabled:opacity-40"
 const primaryBtn = `${btn} bg-primary text-primary-foreground`;
 const warmBtn = `${btn} bg-warm text-warm-foreground`;
 const inputCls = "w-full min-h-14 rounded-xl border-2 border-border bg-card px-4 text-[18px]";
-type Result = { status: Status; requestMessage: string; rejectionReason: string };
+type Result = { consultationStatus?: string; status: Status; requestMessage: string; rejectionReason: string };
 
 export function ApplicationStatusLookup() {
   const lookup = useServerFn(lookupApplication);
@@ -57,9 +57,11 @@ export function ApplicationStatusLookup() {
         },
       });
       for (const [index, slot] of slots.entries()) {
+        const file = files[index];
+        if (!file) throw new Error("파일을 다시 선택해 주세요.");
         const { error: uploadError } = await supabase.storage
           .from("application-files")
-          .uploadToSignedUrl(slot.path, slot.token, files[index]!);
+          .uploadToSignedUrl(slot.path, slot.token, file);
         if (uploadError) throw uploadError;
       }
       await save({
@@ -131,9 +133,9 @@ export function ApplicationStatusLookup() {
       )}
       {result && (
         <div className="rounded-2xl border-2 border-primary bg-card p-6" role="status">
-          <p className="font-bold text-primary">현재 상태: {result.status}</p>
+          <p className="font-bold text-primary">현재 상태: {result.consultationStatus || result.status}</p>
           <h2 className="mt-3 text-[23px] font-bold">
-            {result.status === "자료 요청"
+            {result.consultationStatus ? consultationMessage(result.consultationStatus) : result.status === "자료 요청"
               ? result.requestMessage || STATUS_MESSAGES[result.status]
               : STATUS_MESSAGES[result.status]}
           </h2>
@@ -175,4 +177,13 @@ export function ApplicationStatusLookup() {
       </p>
     </section>
   );
+}
+
+function consultationMessage(status: string) {
+  if (status === "추가 자료 요청") return "추가 자료가 필요합니다. 담당자와 전달 방법을 상의해 주세요.";
+  if (status === "취소 또는 종료") return "신청이 취소 또는 종료되었습니다.";
+  if (status === "상담 완료" || status === "상담 진행 완료" || status === "보고서 완료") return "상담이 완료되었습니다.";
+  if (status === "상담 일정 조율 중" || status === "상담 예정") return "상담 일정을 조율하고 있습니다.";
+  if (status === "접수 완료" || status === "신규 신청") return "신청이 접수되었습니다. 확인 후 안내드릴게요.";
+  return "상담 내용을 확인하고 있습니다.";
 }

@@ -50,3 +50,7 @@ use the editor.
 - Keep launch price proposals separate from confirmed charges and use the shared proposal module in public pricing views, so suggestions never become checkout amounts implicitly.
 - Public guidance pages use the shared contextual-image component with an illustrative-image caption, so generated imagery is not presented as verified client or staff photography.
 - Customer reviews use a dedicated RLS-protected table; public reads project only consented published content with a publishable client, while management verifies the operator role and shares invalidated query caches.
+
+- Diagnosis requests have their own application number and use the existing caller-verified status lookup without exposing answer or contact data.
+- Public price guidance reads operator-managed proposal rows; confirmation is explicit and never enables checkout.
+- Checklist reads never seed rows; members explicitly create audience-specific owner rows, while guest checks persist only in browser storage.

@@ -2138,6 +2138,8 @@
 .dx-field legend { font-weight: 700; margin-bottom: 10px; padding: 0; }
 .dx-choices { display: flex; flex-wrap: wrap; gap: 10px; }
 .dx-choice { min-height: 54px; padding: 10px 18px; border: 2px solid var(--border); border-radius: 12px; background: var(--background); font-size: 17px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; text-align: left; }
+.dx-choice { height: auto; white-space: normal; }
+.home-quick-form select, .home-quick-form textarea { width: 100%; min-height: 56px; padding: 12px; margin-top: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--background); color: var(--foreground); }
 .dx-choice.selected { border-color: var(--primary); background: var(--secondary); color: var(--primary); font-weight: 700; }
 .dx-choice svg { width: 20px; height: 20px; }
 .dx-choice.wide { margin-bottom: 20px; }
@@ -2225,4 +2227,11 @@
   .dx-card { padding: 20px; }
   .dx-summary > div { grid-template-columns: 1fr; gap: 2px; }
   .dx-actions > * { flex: 1; }
+}
+
+@media print {
+  .home-header, .home-footer, .site-button-row, .dx-actions, .home-mobile-cta { display: none !important; }
+  .home-section { padding: 16px 0 !important; }
+  .site-checklist li, .site-report-list article { break-inside: avoid; }
+  .site-context-image { display: none; }
 }

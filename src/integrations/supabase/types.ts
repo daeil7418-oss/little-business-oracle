@@ -17,6 +17,7 @@ export type Database = {
       action_checklists: {
         Row: {
           admin_note: string
+          audience: string
           created_at: string
           done: boolean
           id: string
@@ -28,6 +29,7 @@ export type Database = {
         }
         Insert: {
           admin_note?: string
+          audience?: string
           created_at?: string
           done?: boolean
           id?: string
@@ -39,6 +41,7 @@ export type Database = {
         }
         Update: {
           admin_note?: string
+          audience?: string
           created_at?: string
           done?: boolean
           id?: string
@@ -371,6 +374,45 @@ export type Database = {
         }
         Relationships: []
       }
+      service_price_proposals: {
+        Row: {
+          amount: number
+          confirmed: boolean
+          deliverable: string
+          key: string
+          monthly: boolean
+          name: string
+          scope: string
+          sort_order: number
+          starting_from: boolean
+          tax_note: string
+        }
+        Insert: {
+          amount: number
+          confirmed?: boolean
+          deliverable: string
+          key: string
+          monthly?: boolean
+          name: string
+          scope: string
+          sort_order?: number
+          starting_from?: boolean
+          tax_note?: string
+        }
+        Update: {
+          amount?: number
+          confirmed?: boolean
+          deliverable?: string
+          key?: string
+          monthly?: boolean
+          name?: string
+          scope?: string
+          sort_order?: number
+          starting_from?: boolean
+          tax_note?: string
+        }
+        Relationships: []
+      }
       service_products: {
         Row: {
           details: string
@@ -408,6 +450,7 @@ export type Database = {
         Row: {
           admin_note: string
           answers: Json
+          application_number: string
           consent: boolean
           consult_method: string
           consult_region: string
@@ -425,6 +468,7 @@ export type Database = {
         Insert: {
           admin_note?: string
           answers?: Json
+          application_number?: string
           consent?: boolean
           consult_method: string
           consult_region?: string
@@ -442,6 +486,7 @@ export type Database = {
         Update: {
           admin_note?: string
           answers?: Json
+          application_number?: string
           consent?: boolean
           consult_method?: string
           consult_region?: string

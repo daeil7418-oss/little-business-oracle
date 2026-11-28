@@ -1,3 +1,4 @@
+import { ServicePriceManager } from "@/components/service-price-manager";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -37,9 +38,9 @@ function Admin() {
     <p className="home-eyebrow">관리자 전용</p><h1 className="site-page-title">창업 진단 · 상담 신청 관리</h1>
     <p><Link to="/admin/applications" className="underline">컨설팅·강의 신청 관리로 이동</Link></p>
     <div className="site-stat-grid">
-      <div><span>신규 상담 신청</span><strong>{count("신규 신청")}</strong></div>
+      <div><span>신규 상담 신청</span><strong>{count("신규 신청") + count("접수 완료")}</strong></div>
       <div><span>전체 고객 수</span><strong>{new Set(rows.map((r) => r.phone)).size}</strong></div>
-      <div><span>상담 예정</span><strong>{count("상담 예정")}</strong></div>
+      <div><span>상담 예정</span><strong>{count("상담 예정") + count("상담 일정 조율 중")}</strong></div>
       <div><span>분석 진행 중</span><strong>{count("분석 진행 중")}</strong></div>
       <div><span>보고서 완료</span><strong>{count("보고서 완료")}</strong></div>
     </div>
@@ -51,6 +52,7 @@ function Admin() {
     {selected && <Detail key={selected.id} row={selected} />}
     <h2 className="site-sub">서비스 상품 관리</h2>
     <Products />
+    <ServicePriceManager />
     <CustomerReviewManager />
   </div></section></SiteShell>;
 }
@@ -63,6 +65,7 @@ function Detail({ row }: { row: Row }) {
   const m = useMutation({ mutationFn: () => save({ data: { id: row.id, status: status as never, adminNote: note } }), onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-diagnostics"] }) });
   return <div className="dx-card site-detail"><h3>{row.name} 님 상세</h3>
     <dl className="dx-summary">
+      <div><dt>신청번호</dt><dd>{row.application_number}</dd></div>
       <div><dt>연락처</dt><dd>{row.phone}{row.email ? ` · ${row.email}` : ""}</dd></div>
       <div><dt>상담 지역</dt><dd>{row.consult_region || "-"}</dd></div>
       <div><dt>문의 내용</dt><dd>{row.message || "-"}</dd></div>

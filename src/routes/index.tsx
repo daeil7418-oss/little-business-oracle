@@ -1,3 +1,4 @@
+import consultationPhoto from "@/assets/business-consultation.jpg.asset.json";
 import { createFileRoute } from "@tanstack/react-router";
 import { Homepage } from "@/components/homepage";
 import { serviceProductsQuery } from "@/lib/service-products-query";
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:title", content: "더 위드 : 사장님나침반 | 든든한 창업·경영 동반자" },
       { property: "og:description", content: "창업은 감으로 하지 말고, 경영은 혼자 고민하지 마세요. 창업 준비부터 매출·원가·수익 개선까지 함께 분석합니다." },
+      { property: "og:image", content: consultationPhoto.url }, { name: "twitter:image", content: consultationPhoto.url },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

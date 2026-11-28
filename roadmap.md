@@ -1,5 +1,16 @@
 # Tasks
 
+## Second service readiness improvements
+- [x] Apply the confirmed public contact and one-year post-consultation retention wording.
+- [x] Add editable price proposals, brand/FAQ/terms navigation, audience questions and report assumptions.
+- [x] Repair branded result lookup and connect diagnosis submissions to application numbers.
+- [x] Make both checklist audiences usable with checks, private member saving, browser-only guest saving and printing.
+- [x] Verify all four eight-step diagnosis paths, summaries, application persistence and status lookup.
+- [x] Clarify consultation durations, deliverables, honest introduction and example calculations.
+- [x] Publish privacy guidance with confirmed retention/contact; flag unsettled policies honestly.
+- [x] Verify PC/mobile, operator readback/status/price saving, public/member access restrictions and PDF generation; remove test entries and temporary role.
+- [ ] Finalize legal operating policy: blocked on operator decisions for destruction/backups, formal privacy officer, business details, VAT and cancellation/refund terms.
+
 ## Six-section service page and contextual images
 - [x] Reorder the homepage into six sections without replacing the brand or application flow.
 - [x] Show proposed, unconfirmed service prices and consent-before-paid guidance.

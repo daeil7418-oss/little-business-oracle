@@ -1,16 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { BusinessApp } from "@/components/business-app";
+import { SiteShell } from "@/components/site-shell";
+import { ApplicationStatusLookup } from "@/components/application-status";
 
 export const Route = createFileRoute("/application-status")({
   head: () => ({
     meta: [
-      { title: "더 위드 : 사장님나침반 | 신청 결과 확인" },
+      { title: "더 위드 상담 신청 결과 확인" },
       {
         name: "description",
         content:
           "신청번호와 연락처 뒤 4자리로 컨설팅 진행 상태를 확인하고 요청받은 자료를 올리세요.",
       },
-      { property: "og:title", content: "더 위드 : 사장님나침반 | 신청 결과 확인" },
+      { property: "og:title", content: "더 위드 상담 신청 결과 확인" },
       {
         property: "og:description",
         content: "컨설팅 신청 상태를 안전하게 확인하고 자료를 올리세요.",
@@ -20,5 +21,5 @@ export const Route = createFileRoute("/application-status")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  component: () => <BusinessApp view="applicationStatus" />,
+  component: () => <SiteShell><section className="home-section"><div className="home-container"><h1 className="site-page-title">더 위드 상담 신청 결과 확인</h1><ApplicationStatusLookup /></div></section></SiteShell>,
 });

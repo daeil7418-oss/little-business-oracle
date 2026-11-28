@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as AnalysisExampleRouteImport } from './routes/analysis-example'
 import { Route as ApplicationStatusRouteImport } from './routes/application-status'
 import { Route as AssistantRouteImport } from './routes/assistant'
@@ -18,16 +19,20 @@ import { Route as ChecklistRouteImport } from './routes/checklist'
 import { Route as ConsultingApplyRouteImport } from './routes/consulting-apply'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DiagnosisRouteImport } from './routes/diagnosis'
+import { Route as FaqRouteImport } from './routes/faq'
 import { Route as InventoryRouteImport } from './routes/inventory'
 import { Route as LecturesRouteImport } from './routes/lectures'
 import { Route as LecturesApplyRouteImport } from './routes/lectures-apply'
 import { Route as OperationsRouteImport } from './routes/operations'
+import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfitRouteImport } from './routes/profit'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SalesRouteImport } from './routes/sales'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as StartupRouteImport } from './routes/startup'
 import { Route as SupportRouteImport } from './routes/support'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AdminApplicationsRouteImport } from './routes/admin.applications'
 import { Route as AdminConsultingRouteImport } from './routes/admin.consulting'
 import { Route as AdminDiagnosticsRouteImport } from './routes/admin.diagnostics'
@@ -37,6 +42,11 @@ import { Route as ApiPublicConsultationRouteImport } from './routes/api.public.c
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AnalysisExampleRoute = AnalysisExampleRouteImport.update({
@@ -79,6 +89,11 @@ const DiagnosisRoute = DiagnosisRouteImport.update({
   path: '/diagnosis',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InventoryRoute = InventoryRouteImport.update({
   id: '/inventory',
   path: '/inventory',
@@ -97,6 +112,16 @@ const LecturesApplyRoute = LecturesApplyRouteImport.update({
 const OperationsRoute = OperationsRouteImport.update({
   id: '/operations',
   path: '/operations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfitRoute = ProfitRouteImport.update({
@@ -129,6 +154,11 @@ const SupportRoute = SupportRouteImport.update({
   path: '/support',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminApplicationsRoute = AdminApplicationsRouteImport.update({
   id: '/admin/applications',
   path: '/admin/applications',
@@ -157,6 +187,7 @@ const ApiPublicConsultationRoute = ApiPublicConsultationRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/analysis-example': typeof AnalysisExampleRoute
   '/application-status': typeof ApplicationStatusRoute
   '/assistant': typeof AssistantRoute
@@ -165,16 +196,20 @@ export interface FileRoutesByFullPath {
   '/consulting-apply': typeof ConsultingApplyRoute
   '/dashboard': typeof DashboardRoute
   '/diagnosis': typeof DiagnosisRoute
+  '/faq': typeof FaqRoute
   '/inventory': typeof InventoryRoute
   '/lectures': typeof LecturesRoute
   '/lectures-apply': typeof LecturesApplyRoute
   '/operations': typeof OperationsRoute
+  '/pricing': typeof PricingRoute
+  '/privacy': typeof PrivacyRoute
   '/profit': typeof ProfitRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
   '/services': typeof ServicesRoute
   '/startup': typeof StartupRoute
   '/support': typeof SupportRoute
+  '/terms': typeof TermsRoute
   '/admin/applications': typeof AdminApplicationsRoute
   '/admin/consulting': typeof AdminConsultingRoute
   '/admin/diagnostics': typeof AdminDiagnosticsRoute
@@ -183,6 +218,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/analysis-example': typeof AnalysisExampleRoute
   '/application-status': typeof ApplicationStatusRoute
   '/assistant': typeof AssistantRoute
@@ -191,16 +227,20 @@ export interface FileRoutesByTo {
   '/consulting-apply': typeof ConsultingApplyRoute
   '/dashboard': typeof DashboardRoute
   '/diagnosis': typeof DiagnosisRoute
+  '/faq': typeof FaqRoute
   '/inventory': typeof InventoryRoute
   '/lectures': typeof LecturesRoute
   '/lectures-apply': typeof LecturesApplyRoute
   '/operations': typeof OperationsRoute
+  '/pricing': typeof PricingRoute
+  '/privacy': typeof PrivacyRoute
   '/profit': typeof ProfitRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
   '/services': typeof ServicesRoute
   '/startup': typeof StartupRoute
   '/support': typeof SupportRoute
+  '/terms': typeof TermsRoute
   '/admin/applications': typeof AdminApplicationsRoute
   '/admin/consulting': typeof AdminConsultingRoute
   '/admin/diagnostics': typeof AdminDiagnosticsRoute
@@ -210,6 +250,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/analysis-example': typeof AnalysisExampleRoute
   '/application-status': typeof ApplicationStatusRoute
   '/assistant': typeof AssistantRoute
@@ -218,16 +259,20 @@ export interface FileRoutesById {
   '/consulting-apply': typeof ConsultingApplyRoute
   '/dashboard': typeof DashboardRoute
   '/diagnosis': typeof DiagnosisRoute
+  '/faq': typeof FaqRoute
   '/inventory': typeof InventoryRoute
   '/lectures': typeof LecturesRoute
   '/lectures-apply': typeof LecturesApplyRoute
   '/operations': typeof OperationsRoute
+  '/pricing': typeof PricingRoute
+  '/privacy': typeof PrivacyRoute
   '/profit': typeof ProfitRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
   '/services': typeof ServicesRoute
   '/startup': typeof StartupRoute
   '/support': typeof SupportRoute
+  '/terms': typeof TermsRoute
   '/admin/applications': typeof AdminApplicationsRoute
   '/admin/consulting': typeof AdminConsultingRoute
   '/admin/diagnostics': typeof AdminDiagnosticsRoute
@@ -238,6 +283,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
     | '/analysis-example'
     | '/application-status'
     | '/assistant'
@@ -246,16 +292,20 @@ export interface FileRouteTypes {
     | '/consulting-apply'
     | '/dashboard'
     | '/diagnosis'
+    | '/faq'
     | '/inventory'
     | '/lectures'
     | '/lectures-apply'
     | '/operations'
+    | '/pricing'
+    | '/privacy'
     | '/profit'
     | '/reset-password'
     | '/sales'
     | '/services'
     | '/startup'
     | '/support'
+    | '/terms'
     | '/admin/applications'
     | '/admin/consulting'
     | '/admin/diagnostics'
@@ -264,6 +314,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
     | '/analysis-example'
     | '/application-status'
     | '/assistant'
@@ -272,16 +323,20 @@ export interface FileRouteTypes {
     | '/consulting-apply'
     | '/dashboard'
     | '/diagnosis'
+    | '/faq'
     | '/inventory'
     | '/lectures'
     | '/lectures-apply'
     | '/operations'
+    | '/pricing'
+    | '/privacy'
     | '/profit'
     | '/reset-password'
     | '/sales'
     | '/services'
     | '/startup'
     | '/support'
+    | '/terms'
     | '/admin/applications'
     | '/admin/consulting'
     | '/admin/diagnostics'
@@ -290,6 +345,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/about'
     | '/analysis-example'
     | '/application-status'
     | '/assistant'
@@ -298,16 +354,20 @@ export interface FileRouteTypes {
     | '/consulting-apply'
     | '/dashboard'
     | '/diagnosis'
+    | '/faq'
     | '/inventory'
     | '/lectures'
     | '/lectures-apply'
     | '/operations'
+    | '/pricing'
+    | '/privacy'
     | '/profit'
     | '/reset-password'
     | '/sales'
     | '/services'
     | '/startup'
     | '/support'
+    | '/terms'
     | '/admin/applications'
     | '/admin/consulting'
     | '/admin/diagnostics'
@@ -317,6 +377,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
   AnalysisExampleRoute: typeof AnalysisExampleRoute
   ApplicationStatusRoute: typeof ApplicationStatusRoute
   AssistantRoute: typeof AssistantRoute
@@ -325,16 +386,20 @@ export interface RootRouteChildren {
   ConsultingApplyRoute: typeof ConsultingApplyRoute
   DashboardRoute: typeof DashboardRoute
   DiagnosisRoute: typeof DiagnosisRoute
+  FaqRoute: typeof FaqRoute
   InventoryRoute: typeof InventoryRoute
   LecturesRoute: typeof LecturesRoute
   LecturesApplyRoute: typeof LecturesApplyRoute
   OperationsRoute: typeof OperationsRoute
+  PricingRoute: typeof PricingRoute
+  PrivacyRoute: typeof PrivacyRoute
   ProfitRoute: typeof ProfitRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SalesRoute: typeof SalesRoute
   ServicesRoute: typeof ServicesRoute
   StartupRoute: typeof StartupRoute
   SupportRoute: typeof SupportRoute
+  TermsRoute: typeof TermsRoute
   AdminApplicationsRoute: typeof AdminApplicationsRoute
   AdminConsultingRoute: typeof AdminConsultingRoute
   AdminDiagnosticsRoute: typeof AdminDiagnosticsRoute
@@ -349,6 +414,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/analysis-example': {
@@ -407,6 +479,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DiagnosisRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/inventory': {
       id: '/inventory'
       path: '/inventory'
@@ -433,6 +512,20 @@ declare module '@tanstack/react-router' {
       path: '/operations'
       fullPath: '/operations'
       preLoaderRoute: typeof OperationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profit': {
@@ -477,6 +570,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/applications': {
       id: '/admin/applications'
       path: '/admin/applications'
@@ -517,6 +617,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
   AnalysisExampleRoute: AnalysisExampleRoute,
   ApplicationStatusRoute: ApplicationStatusRoute,
   AssistantRoute: AssistantRoute,
@@ -525,16 +626,20 @@ const rootRouteChildren: RootRouteChildren = {
   ConsultingApplyRoute: ConsultingApplyRoute,
   DashboardRoute: DashboardRoute,
   DiagnosisRoute: DiagnosisRoute,
+  FaqRoute: FaqRoute,
   InventoryRoute: InventoryRoute,
   LecturesRoute: LecturesRoute,
   LecturesApplyRoute: LecturesApplyRoute,
   OperationsRoute: OperationsRoute,
+  PricingRoute: PricingRoute,
+  PrivacyRoute: PrivacyRoute,
   ProfitRoute: ProfitRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SalesRoute: SalesRoute,
   ServicesRoute: ServicesRoute,
   StartupRoute: StartupRoute,
   SupportRoute: SupportRoute,
+  TermsRoute: TermsRoute,
   AdminApplicationsRoute: AdminApplicationsRoute,
   AdminConsultingRoute: AdminConsultingRoute,
   AdminDiagnosticsRoute: AdminDiagnosticsRoute,
