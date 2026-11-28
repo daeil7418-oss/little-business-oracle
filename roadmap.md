@@ -1,5 +1,12 @@
 # Tasks
 
+## Readability and customer consent
+- [x] Align shared reading and control line spacing without changing page structures.
+- [x] Remove representative wording and add separate required privacy / optional Kakao marketing consent with private saved records.
+- [x] Add a branded /contact enquiry link and honest channel-not-created notice.
+- [ ] Connect the actual external Kakao channel (blocked on operator channel creation and channel URL).
+- [x] Verify consent persistence, existing applications and desktop/mobile presentation (135 tests passed; public submission and status readback; no overflow across 22 views at three sizes).
+
 ## Institution guest demonstration
 - [x] Add a separate public guest workspace with synthetic applications, diagnoses and client analysis; preserve production data privately as confirmed by the operator.
 - [x] Add guest entry links and browser-only workflow, report exports, printing and revised PDF attachment.

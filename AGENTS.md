@@ -58,3 +58,4 @@ use the editor.
 - Report downloads use saved analysis snapshots with PDF, XLSX and DOCX exports; revised PDFs are validated and attached separately without changing analysis or workflow status.
 - Revised report storage uses operator-verified signed uploads in the existing private bucket; metadata lives on each report or diagnosis and public lookup never selects it.
 - Institution guest routes use a separate browser-only synthetic-data provider, exclude the production business provider, and never call private read/write functions; this enables anonymous demonstrations without granting operator permissions.
+- Share consent terms and validation in a browser-safe module; save versioned consent with server timestamps on existing private applications, never infer marketing consent for legacy rows or expose it through public lookup.

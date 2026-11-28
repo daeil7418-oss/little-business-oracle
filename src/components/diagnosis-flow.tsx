@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, Check, ClipboardList } from "lucide-react";
-import { PrivacyNotice } from "@/components/privacy-notice";
+import { MarketingConsent, PrivacyNotice } from "@/components/privacy-notice";
 import { Button } from "@/components/ui/button";
 import { submitDiagnosis } from "@/lib/diagnosis.functions";
 import {
@@ -100,7 +100,7 @@ function SummaryTable({ answers }: { answers: DiagnosisAnswers }) {
 
 function DiagnosisResult({ answers }: { answers: DiagnosisAnswers }) {
   const send = useServerFn(submitDiagnosis);
-  const [f, setF] = useState({ name: "", phone: "", email: "", method: answers.method as string, region: answers.regionUndecided ? answers.homeRegion : [answers.sido, answers.sigungu].filter(Boolean).join(" "), date: "", time: "", message: "", interest: "상담 후 결정", consent: false });
+  const [f, setF] = useState({ name: "", phone: "", email: "", method: answers.method as string, region: answers.regionUndecided ? answers.homeRegion : [answers.sido, answers.sigungu].filter(Boolean).join(" "), date: "", time: "", message: "", interest: "상담 후 결정", consent: false, marketingConsent: false });
   const [problem, setProblem] = useState("");
   const m = useMutation({ mutationFn: (data: unknown) => send({ data: data as never }) });
   const upd = (p: Partial<typeof f>) => { setF((x) => ({ ...x, ...p })); setProblem(""); };
@@ -130,7 +130,8 @@ function DiagnosisResult({ answers }: { answers: DiagnosisAnswers }) {
       <Choices label="상담 희망 시간 (선택)" options={CONSULT_TIMES} value={f.time as never} onPick={(v) => upd({ time: f.time === v ? "" : v })} />
       <label className="dx-field dx-text">주요 상담 내용<textarea rows={4} value={f.message} onChange={(e) => upd({ message: e.target.value })} /></label>
       <PrivacyNotice />
-      <label className="dx-consent"><input type="checkbox" checked={f.consent} onChange={(e) => upd({ consent: e.target.checked })} /><span>상담을 위해 이름·연락처·진단 내용을 수집하고 이용하는 데 동의합니다. 상담 목적 외에는 사용하지 않습니다.</span></label>
+      <label className="consent-choice"><input type="checkbox" checked={f.consent} onChange={(e) => upd({ consent: e.target.checked })} /><span>개인정보 수집·이용에 동의합니다 (필수)</span></label>
+      <MarketingConsent value={f.marketingConsent} onChange={v => upd({ marketingConsent: v })} />
       {(problem || m.isError) && <p className="dx-error" role="alert">{problem || "신청을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요."}</p>}
       <div className="dx-actions"><Button size="lg" variant="consultation" disabled={m.isPending} onClick={submit}>{m.isPending ? "보내는 중…" : "상담 신청하기"} <ArrowRight /></Button></div>
     </div>

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isValidPhone } from "@/lib/applications";
+import { marketingConsentSchema } from "@/lib/customer-consent";
 
 /** Browser-safe rules for the 8-step startup diagnosis and consultation request. */
 export const CUSTOMER_TYPES = ["예비창업자", "기존 자영업자", "재창업 준비자", "창업 방향을 고민 중인 사람"] as const;
@@ -86,6 +87,7 @@ export const requestSchema = z.object({
   interest: z.enum(["기본 상담", "맞춤 분석", "종합 분석", "지속 관리 및 실행 지원", "상담 후 결정"]).default("상담 후 결정"),
   message: t(500).default(""),
   consent: z.literal(true, { errorMap: () => ({ message: "개인정보 수집·이용에 동의해 주세요." }) }),
+  marketingConsent: marketingConsentSchema,
 });
 export type DiagnosisRequest = z.infer<typeof requestSchema>;
 

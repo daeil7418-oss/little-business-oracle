@@ -11,6 +11,7 @@ import { listDiagnostics, updateDiagnosis, updateProduct } from "@/lib/diagnosis
 import { serviceProductsQuery } from "@/lib/service-products-query";
 import { DIAGNOSIS_STATUSES } from "@/lib/diagnosis";
 import { CustomerReviewManager } from "@/components/customer-review-manager";
+import { ConsentRecord } from "@/components/consent-record";
 
 export const Route = createFileRoute("/admin/diagnostics")({
   ssr: false,
@@ -72,6 +73,7 @@ function Detail({ row }: { row: Row }) {
       <div><dt>문의 내용</dt><dd>{row.message || "-"}</dd></div>
       {row.summary ? row.summary.map((s) => <div key={s.label}><dt>{s.label}</dt><dd>{s.value}</dd></div>) : <div><dt>진단</dt><dd>진단 내용을 읽을 수 없어요.</dd></div>}
     </dl>
+    <ConsentRecord value={row.consent_record} />
     <label className="dx-field dx-text">진행 상태<select value={status} onChange={(e) => setStatus(e.target.value)}>{DIAGNOSIS_STATUSES.map((s) => <option key={s}>{s}</option>)}</select></label>
     <label className="dx-field dx-text">상담 내용 기록 · 메모<textarea rows={4} value={note} onChange={(e) => setNote(e.target.value)} /></label>
     <Button size="lg" disabled={m.isPending} onClick={() => m.mutate()}>{m.isPending ? "저장 중…" : "저장"}</Button>

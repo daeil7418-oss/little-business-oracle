@@ -1,4 +1,4 @@
-import { PrivacyNotice } from "@/components/privacy-notice";
+import { MarketingConsent, PrivacyNotice } from "@/components/privacy-notice";
 import { useBusinessState } from "@/components/business-context";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -157,10 +157,14 @@ function Consent({
   value,
   onChange,
   withSales,
+  marketingConsent,
+  onMarketingChange,
 }: {
   value: boolean;
   onChange: (v: boolean) => void;
   withSales?: boolean;
+  marketingConsent: boolean;
+  onMarketingChange: (value: boolean) => void;
 }) {
   return (
     <div className="rounded-xl border-2 border-border bg-card p-5">
@@ -175,6 +179,7 @@ function Consent({
         />
         개인정보 수집·이용에 동의합니다 (필수)
       </label>
+      <MarketingConsent value={marketingConsent} onChange={onMarketingChange} />
     </div>
   );
 }
@@ -237,6 +242,7 @@ export function ConsultingApply() {
   const [useName, setUseName] = useState(false);
   const [concern, setConcern] = useState("");
   const [consent, setConsent] = useState(false);
+  const [marketingConsent, setMarketingConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [applicationNumber, setApplicationNumber] = useState("");
@@ -257,6 +263,7 @@ export function ConsultingApply() {
           industry,
           concern,
           consent,
+          marketingConsent,
         },
       });
       setApplicationNumber(saved.applicationNumber);
@@ -400,7 +407,7 @@ export function ConsultingApply() {
               <p className="rounded-xl bg-secondary p-4 font-semibold">
                 지금은 자료 없이 신청하세요. 승인 후 신청 결과 확인 화면에서 자료를 올릴 수 있어요.
               </p>
-              <Consent value={consent} onChange={setConsent} withSales />
+              <Consent value={consent} onChange={setConsent} marketingConsent={marketingConsent} onMarketingChange={setMarketingConsent} withSales />
               {error && <p className="text-destructive">{error}</p>}
               <div className="flex gap-3">
                 <button className={`${ghostBtn} flex-1`} onClick={() => setStep(2)}>
@@ -426,6 +433,7 @@ export function LectureApply() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [consent, setConsent] = useState(false);
+  const [marketingConsent, setMarketingConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
@@ -434,7 +442,7 @@ export function LectureApply() {
     setError("");
     try {
       await submit({
-        data: { kind: "lecture", lectureTitle: lecture, applicantType: type, name, phone, consent },
+        data: { kind: "lecture", lectureTitle: lecture, applicantType: type, name, phone, consent, marketingConsent },
       });
       setDone(true);
     } catch {
@@ -489,7 +497,7 @@ export function LectureApply() {
             </>
           ) : (
             <>
-              <Consent value={consent} onChange={setConsent} />
+              <Consent value={consent} onChange={setConsent} marketingConsent={marketingConsent} onMarketingChange={setMarketingConsent} />
               {error && <p className="text-destructive">{error}</p>}
               <div className="flex gap-3">
                 <button className={`${ghostBtn} flex-1`} onClick={() => setStep(1)}>

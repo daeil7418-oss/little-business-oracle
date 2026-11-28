@@ -16,4 +16,4 @@ export const PROPOSED_SERVICE_PRICES = [
 export const PROPOSED_PRICES_CONFIRMED = false;
 export const PROPOSED_CONSULTATION_MINUTES = { free: { min: 10, max: 15 }, basic: 60 } as const;
 export const CONSULTATION_RETENTION_YEARS_AFTER_END = 1;
-export const SERVICE_CONTACT = { phone: "010-6221-3324", href: "tel:01062213324", label: "대표자·관리자" } as const;
+export const SERVICE_CONTACT = { phone: "010-6221-3324", href: "tel:01062213324", label: "관리자" } as const;

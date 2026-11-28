@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { createConsentRecord } from "@/lib/customer-consent";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -23,6 +24,7 @@ export const submitDiagnosis = createServerFn({ method: "POST" })
       preferred_time: data.time || null,
       message: `관심 서비스: ${data.interest}\n${data.message}`,
       consent: true,
+      consent_record: createConsentRecord(data.marketingConsent, new Date().toISOString()),
     }).select("application_number").single();
     if (error || !saved) {
       console.error("diagnosis insert failed", error);

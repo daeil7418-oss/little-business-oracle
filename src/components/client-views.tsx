@@ -6,6 +6,7 @@ import { format } from "date-fns";
 import { Upload } from "lucide-react";
 import { useBusinessState } from "@/components/business-context";
 import { FilePicker } from "@/components/file-picker";
+import { ConsentRecord } from "@/components/consent-record";
 import { supabase } from "@/integrations/supabase/client";
 import {
   createOperatorUploadUrls,
@@ -361,6 +362,7 @@ export function ClientDetailHeader({
             <dd>{r.areas.join(", ")}</dd>
           </div>
         </dl>
+        <ConsentRecord value={r.consent_record} />
       </section>
       {r.status === "승인 대기" && <ApplicationReview id={r.id} />}
       {r.status === "자료 요청" && (

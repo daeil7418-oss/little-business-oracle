@@ -1,5 +1,6 @@
 /** Browser-safe rules for consulting and lecture applications. */
 import { z } from "zod";
+import { marketingConsentSchema } from "@/lib/customer-consent";
 
 /** 1단계에서 고르는 6개 고민 분야 — 한 줄 요약과 함께 봐드리는 상세 내용을 담습니다. */
 export const CONSULTING_AREAS = [
@@ -147,6 +148,7 @@ const base = {
   name: z.string().trim().min(1).max(50),
   phone: z.string().trim().regex(phoneRe),
   consent: z.literal(true),
+  marketingConsent: marketingConsentSchema,
 };
 export const applicationSchema = z.discriminatedUnion("kind", [
   z.object({

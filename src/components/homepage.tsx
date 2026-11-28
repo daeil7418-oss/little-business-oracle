@@ -1,4 +1,4 @@
-import { PrivacyNotice } from "@/components/privacy-notice";
+import { MarketingConsent, PrivacyNotice } from "@/components/privacy-notice";
 import { SITE_FAQS } from "@/lib/site-guidance";
 import { useState, type FormEvent } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -92,6 +92,7 @@ function QuickConsultationForm() {
   const [schedule, setSchedule] = useState("담당자와 조율");
   const [concern, setConcern] = useState("");
   const [consent, setConsent] = useState(false);
+  const [marketingConsent, setMarketingConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [number, setNumber] = useState("");
@@ -100,7 +101,7 @@ function QuickConsultationForm() {
     if (busy) return;
     setBusy(true); setError("");
     try {
-      const result = await submit({ data: quickConsultationInput(name, phone, interest, consent, { customerType, method, schedule, concern }) });
+      const result = await submit({ data: quickConsultationInput(name, phone, interest, consent, { customerType, method, schedule, concern }, marketingConsent) });
       setNumber(result.applicationNumber);
     } catch { setError("신청을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요."); }
     finally { setBusy(false); }
@@ -113,6 +114,7 @@ function QuickConsultationForm() {
     <div className="home-form-row"><label>고객 유형<select value={customerType} onChange={e => setCustomerType(e.target.value as typeof customerType)}>{CUSTOMER_TYPES.map(v => <option key={v}>{v}</option>)}</select></label><label>희망 상담 방식<select value={method} onChange={e => setMethod(e.target.value as typeof method)}>{CONSULT_METHODS.map(v => <option key={v}>{v}</option>)}</select></label></div><label>주요 상담 내용<textarea required maxLength={300} rows={3} value={concern} onChange={e => setConcern(e.target.value)} /></label><label>희망 상담 일정<input required maxLength={100} value={schedule} onChange={e => setSchedule(e.target.value)} /></label>
     <PrivacyNotice />
     <label className="home-consent"><input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} />개인정보 수집·이용에 동의합니다 (필수)</label>
+    <MarketingConsent value={marketingConsent} onChange={setMarketingConsent} />
     {error && <p className="text-destructive" role="alert">{error}</p>}
     <Button variant="consultation" size="lg" className="w-full" type="submit" disabled={busy || !consent || !name.trim() || !concern.trim() || !schedule.trim() || !isValidPhone(phone)}>{busy ? "신청을 보내고 있어요…" : "전문가 상담 신청하기"}<ArrowRight /></Button>
   </form>;

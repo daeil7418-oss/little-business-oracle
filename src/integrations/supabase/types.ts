@@ -83,6 +83,7 @@ export type Database = {
           business_name: string
           concern: string
           consent: boolean
+          consent_record: Json | null
           created_at: string
           id: string
           industry: string
@@ -105,6 +106,7 @@ export type Database = {
           business_name?: string
           concern?: string
           consent?: boolean
+          consent_record?: Json | null
           created_at?: string
           id?: string
           industry?: string
@@ -127,6 +129,7 @@ export type Database = {
           business_name?: string
           concern?: string
           consent?: boolean
+          consent_record?: Json | null
           created_at?: string
           id?: string
           industry?: string
@@ -458,6 +461,7 @@ export type Database = {
           answers: Json
           application_number: string
           consent: boolean
+          consent_record: Json | null
           consult_method: string
           consult_region: string
           created_at: string
@@ -477,6 +481,7 @@ export type Database = {
           answers?: Json
           application_number?: string
           consent?: boolean
+          consent_record?: Json | null
           consult_method: string
           consult_region?: string
           created_at?: string
@@ -496,6 +501,7 @@ export type Database = {
           answers?: Json
           application_number?: string
           consent?: boolean
+          consent_record?: Json | null
           consult_method?: string
           consult_region?: string
           created_at?: string

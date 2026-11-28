@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertOperator } from "@/lib/operator-check.server-safe";
 import { z } from "zod";
+import { createConsentRecord } from "@/lib/customer-consent";
 import {
   applicationSchema,
   attachmentSchema,
@@ -61,6 +62,7 @@ export const submitApplication = createServerFn({ method: "POST" })
         name: data.name,
         phone: data.phone,
         consent: true,
+        consent_record: createConsentRecord(data.marketingConsent, new Date().toISOString()),
       })
       .select("id,application_number")
       .single();

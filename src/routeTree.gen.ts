@@ -17,6 +17,7 @@ import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ChecklistRouteImport } from './routes/checklist'
 import { Route as ConsultingApplyRouteImport } from './routes/consulting-apply'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DiagnosisRouteImport } from './routes/diagnosis'
 import { Route as FaqRouteImport } from './routes/faq'
@@ -86,6 +87,11 @@ const ChecklistRoute = ChecklistRouteImport.update({
 const ConsultingApplyRoute = ConsultingApplyRouteImport.update({
   id: '/consulting-apply',
   path: '/consulting-apply',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -248,6 +254,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/checklist': typeof ChecklistRoute
   '/consulting-apply': typeof ConsultingApplyRoute
+  '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
   '/diagnosis': typeof DiagnosisRoute
   '/faq': typeof FaqRoute
@@ -288,6 +295,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/checklist': typeof ChecklistRoute
   '/consulting-apply': typeof ConsultingApplyRoute
+  '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
   '/diagnosis': typeof DiagnosisRoute
   '/faq': typeof FaqRoute
@@ -328,6 +336,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/checklist': typeof ChecklistRoute
   '/consulting-apply': typeof ConsultingApplyRoute
+  '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
   '/diagnosis': typeof DiagnosisRoute
   '/faq': typeof FaqRoute
@@ -370,6 +379,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/checklist'
     | '/consulting-apply'
+    | '/contact'
     | '/dashboard'
     | '/diagnosis'
     | '/faq'
@@ -410,6 +420,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/checklist'
     | '/consulting-apply'
+    | '/contact'
     | '/dashboard'
     | '/diagnosis'
     | '/faq'
@@ -449,6 +460,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/checklist'
     | '/consulting-apply'
+    | '/contact'
     | '/dashboard'
     | '/diagnosis'
     | '/faq'
@@ -490,6 +502,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ChecklistRoute: typeof ChecklistRoute
   ConsultingApplyRoute: typeof ConsultingApplyRoute
+  ContactRoute: typeof ContactRoute
   DashboardRoute: typeof DashboardRoute
   DiagnosisRoute: typeof DiagnosisRoute
   FaqRoute: typeof FaqRoute
@@ -570,6 +583,13 @@ declare module '@tanstack/react-router' {
       path: '/consulting-apply'
       fullPath: '/consulting-apply'
       preLoaderRoute: typeof ConsultingApplyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -818,6 +838,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ChecklistRoute: ChecklistRoute,
   ConsultingApplyRoute: ConsultingApplyRoute,
+  ContactRoute: ContactRoute,
   DashboardRoute: DashboardRoute,
   DiagnosisRoute: DiagnosisRoute,
   FaqRoute: FaqRoute,
