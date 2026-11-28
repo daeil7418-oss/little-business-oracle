@@ -53,3 +53,4 @@
 - [x] Add applicant result lookup with application number and phone last four digits, plus verified material upload.
 - [x] Restrict analysis client lists to material-received applications and verify the full operator/applicant flow.
 - [x] Reuse dashboard panels for selected consulting clients, show missing-data requests, and verify list-to-dashboard-to-analysis navigation with operator-only access.
+- [x] Show per-area detailed analysis content for the six consulting areas and carry the selection through steps 2-3 and the completion screen, with no phone application text on the consulting form.

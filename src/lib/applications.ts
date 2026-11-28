@@ -1,11 +1,68 @@
 /** Browser-safe rules for consulting and lecture applications. */
 import { z } from "zod";
 
+/** 1단계에서 고르는 6개 고민 분야 — 한 줄 요약과 함께 봐드리는 상세 내용을 담습니다. */
 export const CONSULTING_AREAS = [
-  { id: "sales", label: "매출·상품 분석", desc: "어떤 상품이 잘 팔리고 안 팔리는지" },
-  { id: "inventory", label: "재고·발주 관리", desc: "언제, 얼마나 주문해야 하는지" },
-  { id: "profit", label: "수익성 분석", desc: "실제로 얼마가 남는지" },
-  { id: "operations", label: "고객·운영 관리", desc: "단골을 늘리고 가게를 잘 운영하는 방법" },
+  {
+    id: "sales",
+    label: "매출·상품 분석",
+    desc: "잘 팔리는 것과 손해 보는 품목을 가려내고, 주력 메뉴·상품 구성과 가격을 잡도록 도와드려요.",
+    details: [
+      "잘 나가는 상품과 손해 보는 상품의 판매 흐름 비교",
+      "객단가·구성·가격대가 현재 매장과 고객층에 맞는지 점검",
+      "예비창업자용 주력 아이템·메뉴 가지 수 축소 및 방향 잡기",
+    ],
+  },
+  {
+    id: "inventory",
+    label: "재고·발주 관리",
+    desc: "재료나 물건이 남아서 버리거나 모자라지 않도록, 주문 기준과 폐기 줄이는 요령을 정리해 드려요.",
+    details: [
+      "남아서 버리는 재고(로스)와 모자라서 놓치는 판매 기회 점검",
+      "주문 주기와 적정 발주량을 잡는 기준 정리",
+      "바쁜 날·한가한 날 차이를 반영한 실전 발주 순서 안내",
+    ],
+  },
+  {
+    id: "profit",
+    label: "수익성 분석",
+    desc: "매출만 보는 것이 아니라 임대료·인건비·재료비를 뺀 ‘실제로 내 손에 남는 돈’과 손익분기점을 쉽게 따져봐요.",
+    details: [
+      "매출 숫자가 아닌 임대료·인건비·재료비·고정비를 뺀 실제 순수익 구조 파악",
+      "손익분기점(최소한 얼마를 팔아야 본전인지) 계산 기준 안내",
+      "비용 구조에서 먼저 손봐야 할 지출 항목 우선순위 정리",
+    ],
+  },
+  {
+    id: "operations",
+    label: "고객·운영 관리",
+    desc: "한 번 온 손님이 단골이 되는 응대·매장 관리법과, 혼자서도 무리 없이 돌아가는 운영 순서를 잡아드려요.",
+    details: [
+      "첫 방문 고객을 단골로 연결하는 응대·매장 청결·만족 포인트 점검",
+      "혼자 또는 적은 인원으로도 무리 없는 오픈·영업·마감 루틴 정리",
+      "불필요한 동선과 운영 피로도를 줄이는 현실적 개선안",
+    ],
+  },
+  {
+    id: "startup-cost",
+    label: "초기 비용·창업/인수 점검",
+    desc: "권리금·보증금·초기 투자비가 적정한지 살펴보고, 내 예산에 맞게 시작하거나 인수할 수 있는지 점검해 드려요.",
+    details: [
+      "권리금·보증금·인테리어·설비 등 초기 비용 적정성 검토",
+      "오픈/인수 후 초반 버틸 수 있는 예비자금·예산 여유 점검",
+      "기존 가게 인수 시 확인해야 할 숨은 비용과 리스크 체크",
+    ],
+  },
+  {
+    id: "bookkeeping",
+    label: "장부·숫자 파악 기초",
+    desc: "복잡한 프로그램이나 어려운 용어 없이, 내 가게의 수입과 지출 흐름을 쉽게 읽고 관리하는 기초를 잡아드려요.",
+    details: [
+      "어려운 회계 용어나 복잡한 프로그램 없이 시작하는 숫자 정리법",
+      "매출 정산과 지출 내역을 놓치지 않고 묶어보는 기본 틀 잡기",
+      "내 가게 상태가 좋아지고 있는지 나빠지고 있는지 스스로 확인하는 기준",
+    ],
+  },
 ] as const;
 export const AREA_LABELS = CONSULTING_AREAS.map((a) => a.label) as [string, ...string[]];
 
@@ -95,7 +152,7 @@ export const applicationSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("consulting"),
     ...base,
-    areas: z.array(z.enum(AREA_LABELS)).min(1).max(4),
+    areas: z.array(z.enum(AREA_LABELS)).min(1).max(6),
     industry: z.string().trim().max(50),
     concern: z.string().trim().max(200),
     businessName: z.string().trim().max(60).optional(),

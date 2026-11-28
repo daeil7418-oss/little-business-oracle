@@ -104,3 +104,48 @@ describe("client businesses", () => {
     expect(phoneLastFour("01012345678")).toBe("5678");
   });
 });
+
+import { CONSULTING_AREAS } from "@/lib/applications";
+describe("consulting area menu", () => {
+  it("offers six areas, each with a one-line summary and three detailed points", () => {
+    expect(CONSULTING_AREAS.map((a) => a.label)).toEqual([
+      "매출·상품 분석",
+      "재고·발주 관리",
+      "수익성 분석",
+      "고객·운영 관리",
+      "초기 비용·창업/인수 점검",
+      "장부·숫자 파악 기초",
+    ]);
+    for (const a of CONSULTING_AREAS) {
+      expect(a.desc.length).toBeGreaterThan(20);
+      expect(a.details).toHaveLength(3);
+    }
+  });
+  it("accepts an application that selects all six areas", () => {
+    const all = CONSULTING_AREAS.map((a) => a.label);
+    const r = applicationSchema.safeParse({
+      kind: "consulting",
+      applicantType: "예비창업자",
+      name: "여섯분야",
+      phone: "010-1234-5678",
+      consent: true,
+      areas: all,
+      industry: "음식점",
+      concern: "전부 궁금해요",
+    });
+    expect(r.success).toBe(true);
+  });
+  it("rejects an area that is not on the menu", () => {
+    const r = applicationSchema.safeParse({
+      kind: "consulting",
+      applicantType: "자영업자",
+      name: "없는분야",
+      phone: "010-1234-5678",
+      consent: true,
+      areas: ["없는 분야"],
+      industry: "",
+      concern: "",
+    });
+    expect(r.success).toBe(false);
+  });
+});

@@ -6,7 +6,7 @@ import { StatusBadge } from "@/components/client-views";
 import { displayName } from "@/lib/clients";
 import { useServerFn } from "@tanstack/react-start";
 import { format } from "date-fns";
-import { Check, Phone } from "lucide-react";
+import { Check, Phone, Plus } from "lucide-react";
 import {
   APPLICANT_TYPES,
   CONSULTING_AREAS,
@@ -44,27 +44,63 @@ function Steps({ step, total }: { step: number; total: number }) {
     </p>
   );
 }
-function Done({ applicationNumber }: { applicationNumber?: string }) {
+/** 고른 분야의 상세 분석 내용을 2·3단계와 완료 화면에서 그대로 보여 줍니다. */
+function AreaSummary({ areas, title }: { areas: string[]; title?: string }) {
+  const picked = CONSULTING_AREAS.filter((a) => areas.includes(a.label));
+  if (!picked.length) return null;
   return (
-    <div className="rounded-2xl border-2 border-primary bg-card p-8 text-center" role="status">
-      <Check className="mx-auto mb-3 size-12 text-primary" />
-      <p className="text-[22px] font-bold">{DONE_MESSAGE}</p>
-      {applicationNumber && (
-        <div className="mt-6 rounded-2xl bg-secondary p-6">
-          <p className="text-[18px] font-bold">신청번호</p>
-          <p className="my-3 break-all text-[34px] font-extrabold tracking-wide text-primary">
-            {applicationNumber}
-          </p>
-          <p className="text-[18px] font-semibold">
-            신청번호를 메모해 두세요. 결과 확인에 필요해요.
-          </p>
-          <Link
-            to="/application-status"
-            className={`${primaryBtn} mt-5 inline-flex items-center justify-center`}
-          >
-            신청 결과 확인하기
-          </Link>
-        </div>
+    <div className="space-y-4 rounded-2xl border-2 border-border bg-card p-5">
+      <p className="text-[19px] font-bold text-primary">{title ?? "고른 분야와 함께 볼 내용"}</p>
+      <ul className="space-y-4">
+        {picked.map((a) => (
+          <li key={a.id}>
+            <p className="text-[18px] font-bold">{a.label}</p>
+            <ul className="mt-2 space-y-2">
+              {a.details.map((d) => (
+                <li key={d} className="flex gap-3">
+                  <span className="mt-2 size-2 shrink-0 rounded-full bg-warm" aria-hidden />
+                  <span className="text-[17px] leading-relaxed">{d}</span>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+function Done({
+  applicationNumber,
+  areas,
+}: {
+  applicationNumber?: string;
+  areas?: string[];
+}) {
+  return (
+    <div className="space-y-6" role="status">
+      <div className="rounded-2xl border-2 border-primary bg-card p-8 text-center">
+        <Check className="mx-auto mb-3 size-12 text-primary" />
+        <p className="text-[22px] font-bold">{DONE_MESSAGE}</p>
+        {applicationNumber && (
+          <div className="mt-6 rounded-2xl bg-secondary p-6">
+            <p className="text-[18px] font-bold">신청번호</p>
+            <p className="my-3 break-all text-[34px] font-extrabold tracking-wide text-primary">
+              {applicationNumber}
+            </p>
+            <p className="text-[18px] font-semibold">
+              신청번호를 메모해 두세요. 결과 확인에 필요해요.
+            </p>
+            <Link
+              to="/application-status"
+              className={`${primaryBtn} mt-5 inline-flex items-center justify-center`}
+            >
+              신청 결과 확인하기
+            </Link>
+          </div>
+        )}
+      </div>
+      {areas && areas.length > 0 && (
+        <AreaSummary areas={areas} title="신청해 주신 분야와 분석 내용" />
       )}
     </div>
   );
@@ -227,22 +263,24 @@ export function ConsultingApply() {
       });
       setApplicationNumber(saved.applicationNumber);
     } catch {
-      setError("신청을 저장하지 못했습니다. 다시 눌러 주시거나 전화로 신청해 주세요.");
+      setError("신청을 저장하지 못했습니다. 잠시 후에 다시 눌러 주세요.");
     }
     setBusy(false);
   }
   return (
     <section className={`mx-auto max-w-3xl space-y-6 ${big}`}>
       {applicationNumber ? (
-        <Done applicationNumber={applicationNumber} />
+        <Done applicationNumber={applicationNumber} areas={areas} />
       ) : (
         <>
           <Steps step={step} total={3} />
           {step === 1 && (
             <>
-              <h2 className="text-[26px] font-bold">어떤 부분이 가장 고민이세요?</h2>
-              <p>해당하는 것을 모두 눌러 주세요. 여러 개 골라도 됩니다.</p>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <h2 className="text-[28px] font-bold">어떤 부분이 가장 고민이세요?</h2>
+              <p className="text-[18px]">
+                지금 고민되는 것을 모두 눌러 주세요. 여러 개 골라도 됩니다.
+              </p>
+              <div className="grid gap-4">
                 {CONSULTING_AREAS.map((a) => {
                   const on = areas.includes(a.label);
                   return (
@@ -251,20 +289,47 @@ export function ConsultingApply() {
                       type="button"
                       aria-pressed={on}
                       onClick={() => setAreas(toggleArea(areas, a.label))}
-                      className={`relative rounded-2xl border-[3px] bg-card p-6 text-left ${on ? "border-warm" : "border-border"}`}
+                      className={`relative rounded-2xl border-[3px] p-6 text-left ${
+                        on
+                          ? "border-warm bg-warm/10 ring-2 ring-warm"
+                          : "border-border bg-card hover:border-primary/50"
+                      }`}
                     >
                       <span
-                        className={`absolute right-4 top-4 flex size-9 items-center justify-center rounded-full border-2 ${on ? "border-warm bg-warm text-warm-foreground" : "border-border"}`}
+                        className={`absolute right-5 top-5 flex size-10 items-center justify-center rounded-full border-2 ${
+                          on
+                            ? "border-warm bg-warm text-warm-foreground"
+                            : "border-border bg-card text-muted-foreground"
+                        }`}
+                        aria-hidden
                       >
-                        {on && <Check />}
+                        {on ? <Check /> : <Plus />}
                       </span>
-                      <span className="block pr-10 text-[21px] font-bold">{a.label}</span>
-                      <span className="mt-2 block">{a.desc}</span>
+                      <span className="block pr-12 text-[22px] font-bold">{a.label}</span>
+                      <span className="mt-2 block pr-8 text-[17px] leading-relaxed">{a.desc}</span>
+                      {on && (
+                        <span className="mt-4 block rounded-xl border-2 border-warm/40 bg-card p-4">
+                          <span className="block text-[16px] font-bold text-primary">
+                            이렇게 함께 봐드려요
+                          </span>
+                          <span className="mt-2 block space-y-2">
+                            {a.details.map((d) => (
+                              <span key={d} className="flex gap-3">
+                                <span
+                                  className="mt-2 size-2 shrink-0 rounded-full bg-warm"
+                                  aria-hidden
+                                />
+                                <span className="text-[17px] leading-relaxed">{d}</span>
+                              </span>
+                            ))}
+                          </span>
+                        </span>
+                      )}
                     </button>
                   );
                 })}
               </div>
-              <p className="font-bold text-primary" aria-live="polite">
+              <p className="text-[18px] font-bold text-primary" aria-live="polite">
                 {areas.length}개 선택했어요
               </p>
               <button
@@ -276,11 +341,7 @@ export function ConsultingApply() {
               </button>
             </>
           )}
-          {step > 1 && (
-            <p className="rounded-xl bg-secondary p-4">
-              <b>고른 분야:</b> {areas.join(", ")}
-            </p>
-          )}
+          {step > 1 && <AreaSummary areas={areas} />}
           {step === 2 && (
             <>
               <About {...{ type, setType, name, setName, phone, setPhone }} />
@@ -355,7 +416,6 @@ export function ConsultingApply() {
           )}
         </>
       )}
-      <PhoneButton />
     </section>
   );
 }
