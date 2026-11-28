@@ -40,4 +40,5 @@ use the editor.
 - Keep email login, signup, and password recovery requests on the public /auth page using the shared member form; keep password updates on /reset-password so recovery links remain usable.
 - Define business context and its consumer hook separately from the provider component so hot updates preserve the shared context identity.
 - Gate reused dashboard panels through the pure client-dashboard availability helper and retain client selection in dashboard search and shared state so missing data never falls back to unrelated rows.
-- Scope login-brand color overrides to its page container and reuse the shared member form; this preserves other workspace screens and authentication behavior.
+- Use shared semantic brand tokens across the public homepage, login, and workspace, and reuse the member form so visual renewal never changes authentication behavior.
+- Keep the public introduction at the index route and submit lightweight consultations through the existing private application workflow; map interest to the stored concern and mark the initial analysis area as provisional rather than creating another data store.

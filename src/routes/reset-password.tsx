@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
-      { title: "사장님 AI | 비밀번호 재설정" },
+      { title: "더 위드 : 사장님나침반 | 비밀번호 재설정" },
       { name: "description", content: "계정의 비밀번호를 안전하게 재설정하세요." },
-      { property: "og:title", content: "사장님 AI | 비밀번호 재설정" },
+      { property: "og:title", content: "더 위드 : 사장님나침반 | 비밀번호 재설정" },
       { property: "og:description", content: "내 경영 데이터 계정의 비밀번호 재설정." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

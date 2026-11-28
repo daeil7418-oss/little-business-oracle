@@ -1,26 +1,19 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
-import { isSignedInOperator } from "@/lib/operator-guard";
-import { homePath } from "@/lib/roles";
-import { BusinessApp } from "@/components/business-app";
+import { createFileRoute } from "@tanstack/react-router";
+import { Homepage } from "@/components/homepage";
 
 export const Route = createFileRoute("/")({
-  ssr: false,
-  beforeLoad: async () => {
-    const { operator } = await isSignedInOperator();
-    throw redirect({ to: homePath(operator), replace: true });
-  },
   head: () => ({
     meta: [
-      { title: "사장님 AI | 오늘의 AI 비서 대화" },
+      { title: "더 위드 : 사장님나침반 | 든든한 창업·경영 동반자" },
       {
         name: "description",
-        content: "오늘의 브리핑을 확인하고 매출·운영 고민을 AI와 상담하세요.",
+        content: "50대 이상 예비 창업자와 소상공인을 위한 비즈니스 분석 플랫폼. 상권·입지, 고정비·수익성, 가게 인수와 창업을 함께 점검하세요.",
       },
-      { property: "og:title", content: "사장님 AI | 오늘의 AI 비서 대화" },
-      { property: "og:description", content: "매일 저장되는 브리핑과 데이터 기반 경영 상담." },
+      { property: "og:title", content: "더 위드 : 사장님나침반 | 든든한 창업·경영 동반자" },
+      { property: "og:description", content: "막막한 인생 2막 창업, 데이터와 현장 경험으로 안전한 길을 안내합니다." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: () => <BusinessApp view="assistant" />,
+  component: Homepage,
 });

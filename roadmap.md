@@ -1,5 +1,9 @@
 # Tasks
 
+- [x] Renew the public homepage with brand navigation, services, honest analysis summary, greeting, and a simple consultation form.
+- [x] Apply the navy/white senior-friendly visual system to existing screens without changing access or analysis logic.
+- [x] Verify consultation saving, operator and applicant readback, navigation, desktop/mobile layouts, and existing regression tests.
+
 - [x] Apply the selected alley-lantern logo, branded login page and matching favicon; verify existing member form and mobile layout.
 
 - [x] Build Korean business dashboard and analysis views.

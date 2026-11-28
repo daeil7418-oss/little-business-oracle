@@ -82,9 +82,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "더 위드 ㅣ 사장님나침반" },
+      { title: "더 위드 : 사장님나침반" },
       { name: "description", content: "소상공인과 예비 창업자를 위한 데이터 기반 AI 경영비서" },
-      { property: "og:title", content: "더 위드 ㅣ 사장님나침반" },
+      { property: "og:title", content: "더 위드 : 사장님나침반" },
       { property: "og:description", content: "사장님의 길을 함께 밝히는 경영·창업 동반자" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

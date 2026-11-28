@@ -31,7 +31,6 @@ import {
   CreditCard,
   FileSpreadsheet,
   Home,
-  Leaf,
   Menu,
   MessageSquare,
   Package,
@@ -50,6 +49,7 @@ import {
   SearchCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/brand-logo";
 import { metrics, won, depletion, recommendedOrder, normalizeRows } from "@/lib/business";
 import { spreadsheetFileError } from "@/lib/sales-storage";
 import { SALES_BACKUP_HEADERS, salesBackupRows } from "@/lib/sales-backup";
@@ -585,13 +585,8 @@ export function BusinessApp({
     <div className="app-shell">
       <aside className={`sidebar ${mobile ? "open" : ""}`}>
         <Link to="/" className="brand">
-          <span className="brand-icon">
-            <Leaf size={23} />
-          </span>
-          사장님
-          <span>
-            <small>AI</small>
-          </span>
+          <BrandLogo />
+          <span className="workspace-brand-name">더 위드<span>사장님나침반</span></span>
         </Link>
         {isAdmin && (
           <>
@@ -1114,7 +1109,7 @@ export function BusinessApp({
                 ? "이 화면의 매출·상품·재고는 가상 시연 데이터입니다."
                 : "매출·재고와 상담 기록은 내 계정에 저장됩니다."}
             </span>
-            <span>사장님 AI · 작은 사업의 든든한 파트너</span>
+            <span>더 위드 : 사장님나침반 · 작은 사업의 든든한 파트너</span>
           </footer>
         </main>
         {!["assistant", "startup", "support"].includes(view) && (
@@ -1308,7 +1303,7 @@ export function BusinessApp({
         </Modal>
       )}
       {modal === "help" && (
-        <Modal title="사장님 AI 도움말" onClose={() => setModal(null)}>
+        <Modal title="사장님나침반 도움말" onClose={() => setModal(null)}>
           <div className="notification-list">
             <p>1. 매출 파일을 업로드해 경영 현황을 확인하세요.</p>
             <p>2. 매출원가가 있으면 상품 수익성을 계산합니다.</p>

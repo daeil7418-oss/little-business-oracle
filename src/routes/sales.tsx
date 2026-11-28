@@ -6,9 +6,9 @@ export const Route = createFileRoute("/sales")({
   beforeLoad: requireOperator,
   head: () => ({
     meta: [
-      { title: "사장님 AI | 매출·상품 분석" },
+      { title: "더 위드 : 사장님나침반 | 매출·상품 분석" },
       { name: "description", content: "기간별 매출과 상품 판매량을 확인하세요." },
-      { property: "og:title", content: "사장님 AI | 매출·상품 분석" },
+      { property: "og:title", content: "더 위드 : 사장님나침반 | 매출·상품 분석" },
       { property: "og:description", content: "기간별 매출과 상품 판매량을 확인하세요." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

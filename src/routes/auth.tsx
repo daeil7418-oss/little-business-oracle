@@ -3,14 +3,14 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { MemberAuth } from "@/components/member-auth";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/brand-logo";
-import alleyPhoto from "@/assets/alley-login.jpg.asset.json";
+import alleyPhoto from "@/assets/business-consultation.jpg.asset.json";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "더 위드 ㅣ 사장님나침반 — 로그인·회원가입" },
+      { title: "더 위드 : 사장님나침반 — 로그인·회원가입" },
       { name: "description", content: "사장님의 길을 함께 밝히는 더 위드 사장님나침반. 로그인하고 경영·창업 상담을 이어가세요." },
-      { property: "og:title", content: "더 위드 ㅣ 사장님나침반 — 로그인·회원가입" },
+      { property: "og:title", content: "더 위드 : 사장님나침반 — 로그인·회원가입" },
       { property: "og:description", content: "막막한 장사의 길, 사장님의 나침반이 되어 함께 걷습니다." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -25,14 +25,14 @@ function AuthPage() {
       <header className="lantern-header">
         <Link to="/" className="lantern-brand" aria-label="더 위드 사장님나침반 홈">
           <BrandLogo className="lantern-header-logo" />
-          <span>더 위드 <span className="lantern-brand-divider">ㅣ</span> 사장님나침반</span>
+          <span>더 위드 <span className="lantern-brand-divider">:</span> 사장님나침반</span>
         </Link>
         <Button variant="ghost" asChild>
           <Link to="/consulting-apply">컨설팅 신청 <ArrowUpRight size={18} /></Link>
         </Button>
       </header>
       <section className="lantern-hero" aria-labelledby="lantern-title">
-        <img className="lantern-hero-photo" src={alleyPhoto.url} alt="등불이 켜진 정겨운 골목의 작은 가게" fetchPriority="high" />
+        <img className="lantern-hero-photo" src={alleyPhoto.url} alt="사장님과 상담자가 함께 사업 자료를 점검하는 장면" fetchPriority="high" />
         <div className="lantern-hero-copy">
           <p className="lantern-eyebrow">사장님의 든든한 동반자</p>
           <h1 id="lantern-title"><span>더 위드</span><span>사장님나침반</span></h1>
@@ -53,7 +53,7 @@ function AuthPage() {
           </Button>
         </div>
       </section>
-      <footer className="lantern-footer">더 위드 ㅣ 사장님나침반</footer>
+      <footer className="lantern-footer">더 위드 : 사장님나침반</footer>
     </main>
   );
 }

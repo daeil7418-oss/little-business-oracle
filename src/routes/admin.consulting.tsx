@@ -6,9 +6,9 @@ export const Route = createFileRoute("/admin/consulting")({
   beforeLoad: requireOperator,
   head: () => ({
     meta: [
-      { title: "사장님 AI | 컨설팅 준비" },
+      { title: "더 위드 : 사장님나침반 | 컨설팅 준비" },
       { name: "description", content: "컨설팅 준비 화면은 준비 중입니다." },
-      { property: "og:title", content: "사장님 AI | 컨설팅 준비" },
+      { property: "og:title", content: "더 위드 : 사장님나침반 | 컨설팅 준비" },
       { property: "og:description", content: "컨설팅 준비 화면은 준비 중입니다." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

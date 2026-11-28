@@ -9,9 +9,9 @@ export const Route = createFileRoute("/dashboard")({
   beforeLoad: requireOperator,
   head: () => ({
     meta: [
-      { title: "사장님 AI | 경영 대시보드" },
+      { title: "더 위드 : 사장님나침반 | 경영 대시보드" },
       { name: "description", content: "컨설팅 업체별 매출·이익률·재고 상태를 확인하세요." },
-      { property: "og:title", content: "사장님 AI | 경영 대시보드" },
+      { property: "og:title", content: "더 위드 : 사장님나침반 | 경영 대시보드" },
       { property: "og:description", content: "컨설팅 업체별 매출·이익률·재고 상태를 확인하세요." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

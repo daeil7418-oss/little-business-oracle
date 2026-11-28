@@ -6,9 +6,9 @@ export const Route = createFileRoute("/inventory")({
   beforeLoad: requireOperator,
   head: () => ({
     meta: [
-      { title: "사장님 AI | 재고·발주 관리" },
+      { title: "더 위드 : 사장님나침반 | 재고·발주 관리" },
       { name: "description", content: "재고 소진 예상일과 발주 추천을 검토하세요." },
-      { property: "og:title", content: "사장님 AI | 재고·발주 관리" },
+      { property: "og:title", content: "더 위드 : 사장님나침반 | 재고·발주 관리" },
       { property: "og:description", content: "재고 소진 예상일과 발주 추천을 검토하세요." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
