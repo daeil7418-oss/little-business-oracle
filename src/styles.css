@@ -29,6 +29,8 @@
   --color-warning-soft: var(--warning-soft);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
+  --color-lantern: var(--lantern);
+  --color-lantern-ink: var(--lantern-ink);
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
@@ -56,6 +58,14 @@
   --shadow: 0 3px 16px oklch(0.25 0.01 160 / 0.035);
   --welcome: oklch(0.939 0.027 157);
   --brand-dark: oklch(0.33 0.059 162);
+  --lantern: oklch(0.53 0.16 38);
+  --lantern-ink: oklch(0.29 0.042 164);
+  --lantern-paper: oklch(0.992 0.003 80);
+  --lantern-on-photo: oklch(0.99 0.008 82);
+  --lantern-photo-shade: oklch(0.19 0.035 163 / 0.42);
+  --lantern-muted: oklch(0.47 0.022 164);
+  --lantern-border: oklch(0.88 0.016 75);
+  --lantern-subtle: oklch(0.958 0.009 75);
 }
 @layer base {
   * {
@@ -1199,6 +1209,68 @@
 .auth-input:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+.lantern-auth {
+  --primary: var(--lantern);
+  --primary-foreground: var(--lantern-paper);
+  --foreground: var(--lantern-ink);
+  --muted-foreground: var(--lantern-muted);
+  --background: var(--lantern-paper);
+  --card: var(--lantern-paper);
+  --muted: var(--lantern-subtle);
+  --border: var(--lantern-border);
+  --ring: var(--lantern);
+  --secondary: var(--lantern-subtle);
+  background: var(--background);
+  color: var(--foreground);
+  min-height: 100vh;
+  font-size: 16px;
+}
+.lantern-header {
+  min-height: 80px;
+  padding: 12px 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.lantern-brand { display: flex; align-items: center; gap: 14px; font-size: 20px; font-weight: 700; text-decoration: none; }
+.lantern-brand-divider { color: var(--lantern); padding: 0 3px; }
+.lantern-header-logo { width: 32px; height: 50px; object-fit: contain; flex-shrink: 0; }
+.lantern-header button, .lantern-header a[data-slot="button"] { font-size: 16px; min-height: 48px; }
+.lantern-hero { position: relative; min-height: 286px; overflow: hidden; isolation: isolate; }
+.lantern-hero-photo { position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover; object-position: center 55%; z-index: -2; }
+.lantern-hero::before { content: ""; position: absolute; inset: 0; background: var(--lantern-photo-shade); z-index: -1; }
+.lantern-hero-copy { padding: 32px 8%; color: var(--lantern-on-photo); }
+.lantern-eyebrow { margin: 0 0 12px; font-size: 16px; font-weight: 500; }
+.lantern-hero h1 { font-family: "Noto Serif KR", serif; font-size: 36px; font-weight: 600; line-height: 1.45; margin: 0 0 15px; }
+.lantern-hero h1 span { display: block; }
+.lantern-hero-copy > p:last-child { font-size: 17px; line-height: 1.8; margin: 0; }
+.lantern-member-section { padding: 32px 24px 20px; display: flex; justify-content: center; }
+.lantern-auth .member-page-content { max-width: 440px; }
+.lantern-auth .member-page-content h2 { font-size: 24px; margin-bottom: 20px; }
+.lantern-auth .segmented { background: transparent; border-bottom: 1px solid var(--border); border-radius: 0; padding: 0; gap: 0; margin-bottom: 20px; }
+.lantern-auth .segmented button { min-width: 0; height: 48px; font-size: 16px; border-radius: 0; border-bottom: 2px solid transparent; padding: 0 8px; }
+.lantern-auth .segmented button.selected { border-bottom-color: var(--primary); color: var(--primary); box-shadow: none; background: transparent; font-weight: 700; }
+.lantern-auth .auth-label { font-size: 16px; margin: 16px 0 8px; font-weight: 500; }
+.lantern-auth .auth-input { min-height: 54px; font-size: 18px; padding: 12px 16px; }
+.lantern-auth form button[type="submit"] { min-height: 54px; font-size: 18px; margin-top: 24px; }
+.lantern-auth .form-error, .lantern-auth .form-success { font-size: 16px; line-height: 1.7; }
+.lantern-guest { border-top: 1px solid var(--border); margin-top: 28px; padding-top: 22px; }
+.lantern-guest p { text-align: center; font-size: 16px; color: var(--muted-foreground); margin: 0 0 14px; }
+.lantern-guest-button { min-height: 52px; font-size: 16px; width: 100%; }
+.lantern-return { display: flex; margin: 14px auto 0; min-height: 48px; font-size: 16px; color: var(--muted-foreground); }
+.lantern-footer { padding: 18px 24px 28px; font-size: 16px; text-align: center; color: var(--muted-foreground); }
+@media (max-width: 680px) {
+  .lantern-header { padding: 12px 20px; min-height: 76px; }
+  .lantern-brand { gap: 10px; font-size: 16px; }
+  .lantern-brand > span { max-width: 220px; }
+  .lantern-header > a[data-slot="button"] { display: none; }
+  .lantern-hero { min-height: 280px; }
+  .lantern-hero-copy { padding: 30px 24px; }
+  .lantern-hero h1 { font-size: 30px; }
+  .lantern-hero-photo { object-position: 58% center; }
+  .lantern-member-section { padding: 28px 24px 16px; }
 }
 .storage-banner {
   background: var(--secondary);

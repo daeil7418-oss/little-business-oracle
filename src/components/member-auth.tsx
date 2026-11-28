@@ -83,9 +83,9 @@ export function MemberAuth() {
     );
   return (
     <div>
-      <h1 className="text-2xl font-semibold mb-6">
+      <h2 className="text-2xl font-semibold mb-6">
         {mode === "login" ? "로그인" : mode === "signup" ? "회원가입" : "비밀번호 찾기"}
-      </h1>
+      </h2>
       <div className="segmented mb-5">
         {(["login", "signup", "reset"] as const).map((m) => (
           <Button

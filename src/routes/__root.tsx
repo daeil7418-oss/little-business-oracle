@@ -82,10 +82,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "사장님 AI | 소상공인 경영비서" },
+      { title: "더 위드 ㅣ 사장님나침반" },
       { name: "description", content: "소상공인과 예비 창업자를 위한 데이터 기반 AI 경영비서" },
-      { property: "og:title", content: "사장님 AI | 소상공인 경영비서" },
-      { property: "og:description", content: "작은 사업의 든든한 파트너, 사장님 AI" },
+      { property: "og:title", content: "더 위드 ㅣ 사장님나침반" },
+      { property: "og:description", content: "사장님의 길을 함께 밝히는 경영·창업 동반자" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -94,7 +94,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap" },
       {
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap",

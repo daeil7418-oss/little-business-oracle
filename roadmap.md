@@ -1,5 +1,7 @@
 # Tasks
 
+- [x] Apply the selected alley-lantern logo, branded login page and matching favicon; verify existing member form and mobile layout.
+
 - [x] Build Korean business dashboard and analysis views.
 - [x] Add Excel/CSV import and tested business calculations.
 - [x] Connect AI business/startup consultation.
