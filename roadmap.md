@@ -1,5 +1,10 @@
 # Tasks
 
+## Six-section service page and contextual images
+- [x] Reorder the homepage into six sections without replacing the brand or application flow.
+- [x] Show proposed, unconfirmed service prices and consent-before-paid guidance.
+- [x] Add relevant imagery to public guidance pages; verify desktop/mobile and existing application flow; remove the test application.
+
 ## Pre-publication final check
 - [x] Connect the supplied startup, profit and tailored-analysis photos independently and remove placeholder captions.
 - [x] Resolve product loading/errors and clarify six service steps versus eight diagnosis steps and confirmed free/paid scope.

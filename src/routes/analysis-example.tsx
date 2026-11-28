@@ -3,6 +3,8 @@ import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, Pie, PieChart, R
 import { ArrowRight, TriangleAlert } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
 import { Button } from "@/components/ui/button";
+import { PageContextImage } from "@/components/page-context-image";
+import analysisImage from "@/assets/store-profit-review.png.asset.json";
 
 // 예시 데이터: 실제 고객 자료가 아닙니다.
 const invest = [{ name: "보증금", v: 3000 }, { name: "권리금", v: 1500 }, { name: "인테리어", v: 2500 }, { name: "설비·집기", v: 1200 }, { name: "운영 예비비", v: 800 }];
@@ -37,6 +39,7 @@ function Example() {
   return <SiteShell><section className="home-section"><div className="home-container">
     <p className="home-eyebrow">분석 결과 예시</p>
     <h1 className="site-page-title">이런 보고서를 받아보실 수 있어요.</h1>
+    <PageContextImage src={analysisImage.url} alt="매장 매출과 비용 자료를 검토하는 분석 안내 이미지" />
     <p className="site-sample-badge" role="note"><TriangleAlert /> 아래 숫자는 모두 설명을 위한 <strong>예시 데이터</strong>입니다. 실제 고객 자료가 아니며, 예상 매출과 수익은 가정에 기반한 추정치입니다.</p>
     <div className="site-chart-grid">
       <article className="home-service-card"><h3>초기 투자금 구성 (만 원, 예시)</h3><div className="site-chart"><ResponsiveContainer><PieChart><Pie data={invest} dataKey="v" nameKey="name" outerRadius={95} label={(e) => e.name}>{invest.map((_, i) => <Cell key={i} fill={colors[i]} />)}</Pie><Tooltip /></PieChart></ResponsiveContainer></div></article>

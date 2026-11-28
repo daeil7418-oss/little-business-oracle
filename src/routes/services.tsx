@@ -2,12 +2,14 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
-import { ConsultationScope, ProductGrid } from "@/components/homepage";
+import { ConsultationScope, ProductGrid, ProposedPricing } from "@/components/homepage";
+import { PageContextImage } from "@/components/page-context-image";
+import serviceImage from "@/assets/tailored-business-consultation.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { serviceProductsQuery } from "@/lib/service-products-query";
 
 const ops = [
-  { title: "지역 고객", text: "직접 만나 상담하고, 점포와 상권을 현장에서 함께 살펴봅니다." },
+  { title: "경기·수도권 고객", text: "직접 만나 상담하고, 점포와 상권을 현장에서 함께 살펴봅니다." },
   { title: "전국 고객", text: "전화나 온라인 화상으로 상담하고, 분석 결과를 보고서로 전해 드립니다." },
   { title: "비용 안내", text: "기초 진단과 첫 상담은 무료입니다. 추가 분석과 실행 지원은 범위와 유료 견적을 먼저 확인한 뒤 선택합니다." },
 ];
@@ -33,11 +35,13 @@ function Services() {
       <p className="home-eyebrow">서비스 소개</p>
       <h1 className="site-page-title">창업의 시작부터 경영의 성장까지,<br />더 위드가 함께합니다.</h1>
       <p className="site-lead">일반적인 창업 정보가 아니라, 사장님의 창업 목적·자금·아이템·지역을 먼저 파악해 맞춤 분석과 구체적인 실행 계획을 드립니다.</p>
+      <PageContextImage src={serviceImage.url} alt="사업 상황에 맞춰 자료와 계획을 함께 검토하는 상담 안내 이미지" />
       <div className="home-service-grid">{ops.map((o) => <article key={o.title} className="home-service-card"><h3>{o.title}</h3><p>{o.text}</p></article>)}</div>
     </div></section>
     <section className="home-section site-alt"><div className="home-container">
       <div className="home-section-heading"><div><p className="home-eyebrow">서비스 상품</p><h2>상황에 맞게 고르세요.</h2></div></div>
       <ConsultationScope />
+      <ProposedPricing />
       <ProductGrid products={products.data.products} error={products.data.error} onRetry={() => void products.refetch()} />
       <div className="site-button-row"><Button variant="consultation" size="lg" asChild><Link to="/diagnosis">무료 창업 기초 진단 시작하기 <ArrowRight /></Link></Button><Button variant="outline" size="lg" asChild><Link to="/analysis-example">분석 결과 예시 보기</Link></Button></div>
     </div></section>

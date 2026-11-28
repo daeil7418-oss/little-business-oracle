@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteShell } from "@/components/site-shell";
 import { DiagnosisFlow } from "@/components/diagnosis-flow";
+import { PageContextImage } from "@/components/page-context-image";
+import diagnosisImage from "@/assets/startup-planning.png.asset.json";
 
 export const Route = createFileRoute("/diagnosis")({
   head: () => ({ meta: [
@@ -12,6 +14,7 @@ export const Route = createFileRoute("/diagnosis")({
   ] }),
   component: () => <SiteShell><section className="home-section"><div className="home-container site-narrow">
     <p className="home-eyebrow">무료 창업 기초 진단</p><h1 className="site-page-title">천천히 답해 주세요. 5분이면 충분해요.</h1>
+    <PageContextImage src={diagnosisImage.url} alt="창업 전 필요한 예산과 계획을 확인하는 진단 안내 이미지" />
     <DiagnosisFlow />
   </div></section></SiteShell>,
 });

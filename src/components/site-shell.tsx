@@ -32,7 +32,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <Link to="/" className="home-brand"><BrandLogo /><span>더 위드 | 사장님나침반</span></Link>
         <p>창업의 시작부터 경영의 성장까지, 더 위드가 함께합니다.</p>
         <div><Link to="/services">서비스 소개</Link><Link to="/diagnosis">창업 기초 진단</Link><Link to="/analysis-example">분석 예시</Link><Link to="/checklist">실행 체크리스트</Link><Link to="/application-status">신청 결과 확인</Link></div>
-        <p className="site-footer-note">대면 상담(지역) · 온라인 상담(전국) · 개인정보와 사업 정보는 상담 목적으로만 사용합니다.</p>
+        <p className="site-footer-note">경기·수도권 대면 상담 · 전국 온라인 상담 · 개인정보와 사업 정보는 상담 목적으로만 사용합니다.</p>
       </div></footer>
     </div>
   );

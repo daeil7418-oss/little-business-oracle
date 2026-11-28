@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { useBusinessState } from "@/components/business-context";
 import { getMyChecklist, updateChecklistItem } from "@/lib/diagnosis.functions";
 import { CHECKLIST_STATUSES, checklistProgress } from "@/lib/diagnosis";
+import { PageContextImage } from "@/components/page-context-image";
+import checklistImage from "@/assets/startup-checklist.jpg.asset.json";
 
 export const Route = createFileRoute("/checklist")({
   ssr: false,
@@ -23,6 +25,7 @@ function Checklist() {
   const { user } = useBusinessState();
   return <SiteShell><section className="home-section"><div className="home-container site-narrow">
     <p className="home-eyebrow">실행 체크리스트</p><h1 className="site-page-title">창업 준비, 하나씩 체크해요.</h1>
+    <PageContextImage src={checklistImage.url} alt="창업 준비 목록을 한 항목씩 확인하는 안내 이미지" />
     {user ? <Items /> : <div className="dx-card"><p>내 체크리스트는 로그인한 뒤에 저장하고 볼 수 있어요.</p><Button size="lg" asChild><Link to="/auth">로그인 / 회원가입</Link></Button></div>}
   </div></section></SiteShell>;
 }

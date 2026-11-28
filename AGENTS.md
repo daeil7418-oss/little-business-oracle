@@ -47,4 +47,6 @@ use the editor.
 - Homepage additions reuse the existing shell and tokens; each benefit image has an independent asset pointer so replacing one does not affect the others.
 - Public product pages share loader-primed query options and a timeout-bounded publishable read with explicit error results so SSR renders product data or retry guidance, never an indefinite loading label.
 - Keep consultation charging boundaries in a browser-safe pure module with concrete tests, so presentation and future service consumers share the same charging rules.
+- Keep launch price proposals separate from confirmed charges and use the shared proposal module in public pricing views, so suggestions never become checkout amounts implicitly.
+- Public guidance pages use the shared contextual-image component with an illustrative-image caption, so generated imagery is not presented as verified client or staff photography.
 - Customer reviews use a dedicated RLS-protected table; public reads project only consented published content with a publishable client, while management verifies the operator role and shares invalidated query caches.

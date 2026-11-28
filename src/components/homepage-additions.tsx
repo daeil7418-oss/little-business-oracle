@@ -9,9 +9,9 @@ import customImage from "@/assets/tailored-business-consultation.png.asset.json"
 
 // Independent asset pointers: replace only the pointer for the corresponding benefit.
 const benefits = [
-  { image: startupImage, topic: "창업 전 점검", title: "시작하기 전, 먼저 따져보세요.", subtitle: "상권부터 투자 비용과 예상 수익까지 꼼꼼하게 살펴봅니다.", text: "창업 아이디어와 업종, 상권, 경쟁업체, 초기 투자 비용, 예상 매출과 손익분기점 등을 검토해 합리적인 창업 판단을 돕습니다.", button: "창업 분석 상담 문의하기" },
-  { image: profitImage, topic: "매장 수익 개선", title: "매출보다 중요한 건 실제로 남는 돈", subtitle: "매출·원가·고정비를 분석해 수익 개선 방향을 찾습니다.", text: "매출과 비용 구조를 살펴보고 상품 원가, 판매가격, 운영비, 재고와 폐기량 등 개선이 필요한 부분을 찾습니다.", button: "우리 가게 수익 분석 문의하기" },
-  { image: customImage, topic: "맞춤형 사업 분석", title: "내 사업에 필요한 답은 따로 있습니다.", subtitle: "사업 단계와 운영 상황에 맞춰 필요한 분석과 상담을 제공합니다.", text: "고객의 현재 상황과 목표를 파악하고 필요한 분석 항목, 결과 보고서, 실행 체크리스트와 일정을 맞춤형으로 구성합니다.", button: "내 상황에 맞는 상담 문의하기" },
+  { image: startupImage, topic: "창업 전 점검", title: "내 상황에 맞는 사업 방향 분석", subtitle: "상권부터 투자 비용과 예상 수익까지 꼼꼼하게 살펴봅니다.", text: "창업 아이디어와 업종, 상권, 경쟁업체, 초기 투자 비용, 예상 매출과 손익분기점 등을 검토해 합리적인 창업 판단을 돕습니다.", button: "창업 분석 상담 문의하기" },
+  { image: profitImage, topic: "매장 수익 개선", title: "숫자로 확인하는 상권·수익 분석", subtitle: "매출·원가·고정비를 분석해 수익 개선 방향을 찾습니다.", text: "매출과 비용 구조를 살펴보고 상품 원가, 판매가격, 운영비, 재고와 폐기량 등 개선이 필요한 부분을 찾습니다.", button: "우리 가게 수익 분석 문의하기" },
+  { image: customImage, topic: "맞춤형 사업 분석", title: "실행할 수 있는 계획과 체크리스트", subtitle: "사업 단계와 운영 상황에 맞춰 필요한 분석과 상담을 제공합니다.", text: "고객의 현재 상황과 목표를 파악하고 필요한 분석 항목, 결과 보고서, 실행 체크리스트와 일정을 맞춤형으로 구성합니다.", button: "내 상황에 맞는 상담 문의하기" },
 ];
 
 export function BenefitSections() {
@@ -34,7 +34,7 @@ export function ComparisonSection() {
   return <section className="home-section" aria-labelledby="comparison-title"><div className="home-container">
     <div className="home-section-heading"><h2 id="comparison-title">고객이 망설이는 이유, 더 위드는 이렇게 접근합니다.</h2></div>
     <div className="site-table-wrap home-comparison-scroll" role="region" aria-labelledby="comparison-title" tabIndex={0}>
-      <table className="home-comparison"><thead><tr><th scope="col">고객의 고민</th><th scope="col">일반적인 방식</th><th scope="col">더 위드의 방식</th></tr></thead>
+      <table className="home-comparison"><thead><tr><th scope="col">고객의 고민</th><th scope="col">일반적인 정보 탐색</th><th scope="col">더 위드의 방식</th></tr></thead>
         <tbody>{comparisons.map(([worry, usual, withUs]) => <tr key={worry}><th scope="row">{worry}</th><td>{usual}</td><td>{withUs}</td></tr>)}</tbody></table>
     </div>
   </div></section>;
