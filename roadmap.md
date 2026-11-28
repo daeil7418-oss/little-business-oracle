@@ -1,5 +1,10 @@
 # Tasks
 
+## Institution guest demonstration
+- [x] Add a separate public guest workspace with synthetic applications, diagnoses and client analysis; preserve production data privately as confirmed by the operator.
+- [x] Add guest entry links and browser-only workflow, report exports, printing and revised PDF attachment.
+- [x] Verify guest isolation, desktop/mobile, downloads and protected administrator access (no private-data requests from guest routes; 129 tests passed, 12 existing integration tests skipped).
+
 ## Price wording and editable reports
 - [x] Remove customer-facing initial-proposal/unconfirmed wording without changing prices or silently enabling payments.
 - [x] Add Word-editable report download and PDF printing to existing private client reports.

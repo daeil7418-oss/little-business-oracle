@@ -43,6 +43,10 @@ function AuthPage() {
         <div className="member-page-content">
           <MemberAuth />
           <div className="lantern-guest">
+            <Button variant="secondary" className="lantern-guest-button" asChild>
+              <Link to="/guest">기관 운영자 · 게스트로 둘러보기 <ArrowUpRight size={18} /></Link>
+            </Button>
+            <p>기관 체험에는 가상 자료만 표시됩니다.</p>
             <p>아직 회원이 아니어도 괜찮아요.</p>
             <Button variant="outline" className="lantern-guest-button" asChild>
               <Link to="/consulting-apply">회원가입 없이 컨설팅 신청 <ArrowUpRight size={18} /></Link>

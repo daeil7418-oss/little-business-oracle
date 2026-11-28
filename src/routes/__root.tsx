@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -13,6 +14,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { BusinessProvider } from "@/components/business-state";
+import { isInstitutionGuestPath } from "@/lib/institution-demo";
 
 function NotFoundComponent() {
   return (
@@ -124,13 +126,12 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const guest = useRouterState({ select: (state) => isInstitutionGuestPath(state.location.pathname) });
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <BusinessProvider>
-        <Outlet />
-      </BusinessProvider>
+      {guest ? <Outlet /> : <BusinessProvider><Outlet /></BusinessProvider>}
     </QueryClientProvider>
   );
 }

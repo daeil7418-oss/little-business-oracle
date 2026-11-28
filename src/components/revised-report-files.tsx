@@ -8,13 +8,8 @@ import { deliverFile } from "@/lib/file-download";
 import { hasPdfHeader, reportPdfProblem, type ReportSource } from "@/lib/report-files";
 import { createReportUpload, getRevisedReport, getRevisedReportUrl, saveRevisedReport } from "@/lib/report-files.functions";
 
-export function openPdfForPrint(blob: Blob) {
-  const url = URL.createObjectURL(blob);
-  const tab = window.open(url, "_blank");
-  if (!tab) { URL.revokeObjectURL(url); throw new Error("새 창이 차단되었습니다. PDF를 내려받아 열고 인쇄해 주세요."); }
-  tab.addEventListener("load", () => { try { tab.print(); } catch { /* PDF viewer provides its own print control. */ } }, { once: true });
-  setTimeout(() => URL.revokeObjectURL(url), 120_000);
-}
+import { openPdfForPrint } from "@/lib/pdf-print";
+export { openPdfForPrint } from "@/lib/pdf-print";
 
 export function RevisedReportFiles({ source }: { source: ReportSource }) {
   const read = useServerFn(getRevisedReport);

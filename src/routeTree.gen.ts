@@ -20,6 +20,7 @@ import { Route as ConsultingApplyRouteImport } from './routes/consulting-apply'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DiagnosisRouteImport } from './routes/diagnosis'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as GuestRouteImport } from './routes/guest'
 import { Route as InventoryRouteImport } from './routes/inventory'
 import { Route as LecturesRouteImport } from './routes/lectures'
 import { Route as LecturesApplyRouteImport } from './routes/lectures-apply'
@@ -36,8 +37,16 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AdminApplicationsRouteImport } from './routes/admin.applications'
 import { Route as AdminConsultingRouteImport } from './routes/admin.consulting'
 import { Route as AdminDiagnosticsRouteImport } from './routes/admin.diagnostics'
+import { Route as GuestIndexRouteImport } from './routes/guest.index'
+import { Route as GuestApplicationsRouteImport } from './routes/guest.applications'
+import { Route as GuestDiagnosticsRouteImport } from './routes/guest.diagnostics'
+import { Route as GuestInventoryRouteImport } from './routes/guest.inventory'
+import { Route as GuestOperationsRouteImport } from './routes/guest.operations'
+import { Route as GuestProfitRouteImport } from './routes/guest.profit'
+import { Route as GuestSalesRouteImport } from './routes/guest.sales'
 import { Route as AdminApplicationsIdRouteImport } from './routes/admin.applications_.$id'
 import { Route as ApiPublicConsultationRouteImport } from './routes/api.public.consultation'
+import { Route as GuestApplicationsIdRouteImport } from './routes/guest.applications_.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -92,6 +101,11 @@ const DiagnosisRoute = DiagnosisRouteImport.update({
 const FaqRoute = FaqRouteImport.update({
   id: '/faq',
   path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuestRoute = GuestRouteImport.update({
+  id: '/guest',
+  path: '/guest',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InventoryRoute = InventoryRouteImport.update({
@@ -174,6 +188,41 @@ const AdminDiagnosticsRoute = AdminDiagnosticsRouteImport.update({
   path: '/admin/diagnostics',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuestIndexRoute = GuestIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => GuestRoute,
+} as any)
+const GuestApplicationsRoute = GuestApplicationsRouteImport.update({
+  id: '/applications',
+  path: '/applications',
+  getParentRoute: () => GuestRoute,
+} as any)
+const GuestDiagnosticsRoute = GuestDiagnosticsRouteImport.update({
+  id: '/diagnostics',
+  path: '/diagnostics',
+  getParentRoute: () => GuestRoute,
+} as any)
+const GuestInventoryRoute = GuestInventoryRouteImport.update({
+  id: '/inventory',
+  path: '/inventory',
+  getParentRoute: () => GuestRoute,
+} as any)
+const GuestOperationsRoute = GuestOperationsRouteImport.update({
+  id: '/operations',
+  path: '/operations',
+  getParentRoute: () => GuestRoute,
+} as any)
+const GuestProfitRoute = GuestProfitRouteImport.update({
+  id: '/profit',
+  path: '/profit',
+  getParentRoute: () => GuestRoute,
+} as any)
+const GuestSalesRoute = GuestSalesRouteImport.update({
+  id: '/sales',
+  path: '/sales',
+  getParentRoute: () => GuestRoute,
+} as any)
 const AdminApplicationsIdRoute = AdminApplicationsIdRouteImport.update({
   id: '/admin/applications_/$id',
   path: '/admin/applications/$id',
@@ -183,6 +232,11 @@ const ApiPublicConsultationRoute = ApiPublicConsultationRouteImport.update({
   id: '/api/public/consultation',
   path: '/api/public/consultation',
   getParentRoute: () => rootRouteImport,
+} as any)
+const GuestApplicationsIdRoute = GuestApplicationsIdRouteImport.update({
+  id: '/applications_/$id',
+  path: '/applications/$id',
+  getParentRoute: () => GuestRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -197,6 +251,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/diagnosis': typeof DiagnosisRoute
   '/faq': typeof FaqRoute
+  '/guest': typeof GuestRouteWithChildren
   '/inventory': typeof InventoryRoute
   '/lectures': typeof LecturesRoute
   '/lectures-apply': typeof LecturesApplyRoute
@@ -213,8 +268,16 @@ export interface FileRoutesByFullPath {
   '/admin/applications': typeof AdminApplicationsRoute
   '/admin/consulting': typeof AdminConsultingRoute
   '/admin/diagnostics': typeof AdminDiagnosticsRoute
+  '/guest/applications': typeof GuestApplicationsRoute
+  '/guest/diagnostics': typeof GuestDiagnosticsRoute
+  '/guest/inventory': typeof GuestInventoryRoute
+  '/guest/operations': typeof GuestOperationsRoute
+  '/guest/profit': typeof GuestProfitRoute
+  '/guest/sales': typeof GuestSalesRoute
+  '/guest/': typeof GuestIndexRoute
   '/admin/applications/$id': typeof AdminApplicationsIdRoute
   '/api/public/consultation': typeof ApiPublicConsultationRoute
+  '/guest/applications/$id': typeof GuestApplicationsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -244,8 +307,16 @@ export interface FileRoutesByTo {
   '/admin/applications': typeof AdminApplicationsRoute
   '/admin/consulting': typeof AdminConsultingRoute
   '/admin/diagnostics': typeof AdminDiagnosticsRoute
+  '/guest/applications': typeof GuestApplicationsRoute
+  '/guest/diagnostics': typeof GuestDiagnosticsRoute
+  '/guest/inventory': typeof GuestInventoryRoute
+  '/guest/operations': typeof GuestOperationsRoute
+  '/guest/profit': typeof GuestProfitRoute
+  '/guest/sales': typeof GuestSalesRoute
+  '/guest': typeof GuestIndexRoute
   '/admin/applications/$id': typeof AdminApplicationsIdRoute
   '/api/public/consultation': typeof ApiPublicConsultationRoute
+  '/guest/applications/$id': typeof GuestApplicationsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -260,6 +331,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/diagnosis': typeof DiagnosisRoute
   '/faq': typeof FaqRoute
+  '/guest': typeof GuestRouteWithChildren
   '/inventory': typeof InventoryRoute
   '/lectures': typeof LecturesRoute
   '/lectures-apply': typeof LecturesApplyRoute
@@ -276,8 +348,16 @@ export interface FileRoutesById {
   '/admin/applications': typeof AdminApplicationsRoute
   '/admin/consulting': typeof AdminConsultingRoute
   '/admin/diagnostics': typeof AdminDiagnosticsRoute
+  '/guest/applications': typeof GuestApplicationsRoute
+  '/guest/diagnostics': typeof GuestDiagnosticsRoute
+  '/guest/inventory': typeof GuestInventoryRoute
+  '/guest/operations': typeof GuestOperationsRoute
+  '/guest/profit': typeof GuestProfitRoute
+  '/guest/sales': typeof GuestSalesRoute
+  '/guest/': typeof GuestIndexRoute
   '/admin/applications_/$id': typeof AdminApplicationsIdRoute
   '/api/public/consultation': typeof ApiPublicConsultationRoute
+  '/guest/applications_/$id': typeof GuestApplicationsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -293,6 +373,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/diagnosis'
     | '/faq'
+    | '/guest'
     | '/inventory'
     | '/lectures'
     | '/lectures-apply'
@@ -309,8 +390,16 @@ export interface FileRouteTypes {
     | '/admin/applications'
     | '/admin/consulting'
     | '/admin/diagnostics'
+    | '/guest/applications'
+    | '/guest/diagnostics'
+    | '/guest/inventory'
+    | '/guest/operations'
+    | '/guest/profit'
+    | '/guest/sales'
+    | '/guest/'
     | '/admin/applications/$id'
     | '/api/public/consultation'
+    | '/guest/applications/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -340,8 +429,16 @@ export interface FileRouteTypes {
     | '/admin/applications'
     | '/admin/consulting'
     | '/admin/diagnostics'
+    | '/guest/applications'
+    | '/guest/diagnostics'
+    | '/guest/inventory'
+    | '/guest/operations'
+    | '/guest/profit'
+    | '/guest/sales'
+    | '/guest'
     | '/admin/applications/$id'
     | '/api/public/consultation'
+    | '/guest/applications/$id'
   id:
     | '__root__'
     | '/'
@@ -355,6 +452,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/diagnosis'
     | '/faq'
+    | '/guest'
     | '/inventory'
     | '/lectures'
     | '/lectures-apply'
@@ -371,8 +469,16 @@ export interface FileRouteTypes {
     | '/admin/applications'
     | '/admin/consulting'
     | '/admin/diagnostics'
+    | '/guest/applications'
+    | '/guest/diagnostics'
+    | '/guest/inventory'
+    | '/guest/operations'
+    | '/guest/profit'
+    | '/guest/sales'
+    | '/guest/'
     | '/admin/applications_/$id'
     | '/api/public/consultation'
+    | '/guest/applications_/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -387,6 +493,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   DiagnosisRoute: typeof DiagnosisRoute
   FaqRoute: typeof FaqRoute
+  GuestRoute: typeof GuestRouteWithChildren
   InventoryRoute: typeof InventoryRoute
   LecturesRoute: typeof LecturesRoute
   LecturesApplyRoute: typeof LecturesApplyRoute
@@ -484,6 +591,13 @@ declare module '@tanstack/react-router' {
       path: '/faq'
       fullPath: '/faq'
       preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guest': {
+      id: '/guest'
+      path: '/guest'
+      fullPath: '/guest'
+      preLoaderRoute: typeof GuestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/inventory': {
@@ -598,6 +712,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminDiagnosticsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guest/': {
+      id: '/guest/'
+      path: '/'
+      fullPath: '/guest/'
+      preLoaderRoute: typeof GuestIndexRouteImport
+      parentRoute: typeof GuestRoute
+    }
+    '/guest/applications': {
+      id: '/guest/applications'
+      path: '/applications'
+      fullPath: '/guest/applications'
+      preLoaderRoute: typeof GuestApplicationsRouteImport
+      parentRoute: typeof GuestRoute
+    }
+    '/guest/diagnostics': {
+      id: '/guest/diagnostics'
+      path: '/diagnostics'
+      fullPath: '/guest/diagnostics'
+      preLoaderRoute: typeof GuestDiagnosticsRouteImport
+      parentRoute: typeof GuestRoute
+    }
+    '/guest/inventory': {
+      id: '/guest/inventory'
+      path: '/inventory'
+      fullPath: '/guest/inventory'
+      preLoaderRoute: typeof GuestInventoryRouteImport
+      parentRoute: typeof GuestRoute
+    }
+    '/guest/operations': {
+      id: '/guest/operations'
+      path: '/operations'
+      fullPath: '/guest/operations'
+      preLoaderRoute: typeof GuestOperationsRouteImport
+      parentRoute: typeof GuestRoute
+    }
+    '/guest/profit': {
+      id: '/guest/profit'
+      path: '/profit'
+      fullPath: '/guest/profit'
+      preLoaderRoute: typeof GuestProfitRouteImport
+      parentRoute: typeof GuestRoute
+    }
+    '/guest/sales': {
+      id: '/guest/sales'
+      path: '/sales'
+      fullPath: '/guest/sales'
+      preLoaderRoute: typeof GuestSalesRouteImport
+      parentRoute: typeof GuestRoute
+    }
     '/admin/applications_/$id': {
       id: '/admin/applications_/$id'
       path: '/admin/applications/$id'
@@ -612,8 +775,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicConsultationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guest/applications_/$id': {
+      id: '/guest/applications_/$id'
+      path: '/applications/$id'
+      fullPath: '/guest/applications/$id'
+      preLoaderRoute: typeof GuestApplicationsIdRouteImport
+      parentRoute: typeof GuestRoute
+    }
   }
 }
+
+interface GuestRouteChildren {
+  GuestApplicationsRoute: typeof GuestApplicationsRoute
+  GuestDiagnosticsRoute: typeof GuestDiagnosticsRoute
+  GuestInventoryRoute: typeof GuestInventoryRoute
+  GuestOperationsRoute: typeof GuestOperationsRoute
+  GuestProfitRoute: typeof GuestProfitRoute
+  GuestSalesRoute: typeof GuestSalesRoute
+  GuestIndexRoute: typeof GuestIndexRoute
+  GuestApplicationsIdRoute: typeof GuestApplicationsIdRoute
+}
+
+const GuestRouteChildren: GuestRouteChildren = {
+  GuestApplicationsRoute: GuestApplicationsRoute,
+  GuestDiagnosticsRoute: GuestDiagnosticsRoute,
+  GuestInventoryRoute: GuestInventoryRoute,
+  GuestOperationsRoute: GuestOperationsRoute,
+  GuestProfitRoute: GuestProfitRoute,
+  GuestSalesRoute: GuestSalesRoute,
+  GuestIndexRoute: GuestIndexRoute,
+  GuestApplicationsIdRoute: GuestApplicationsIdRoute,
+}
+
+const GuestRouteWithChildren = GuestRoute._addFileChildren(GuestRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -627,6 +821,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   DiagnosisRoute: DiagnosisRoute,
   FaqRoute: FaqRoute,
+  GuestRoute: GuestRouteWithChildren,
   InventoryRoute: InventoryRoute,
   LecturesRoute: LecturesRoute,
   LecturesApplyRoute: LecturesApplyRoute,

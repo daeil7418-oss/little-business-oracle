@@ -32,6 +32,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <footer className="home-footer"><div className="home-container">
         <Link to="/" className="home-brand"><BrandLogo /><span>더 위드 | 사장님나침반</span></Link>
         <p>창업의 시작부터 경영의 성장까지, 더 위드가 함께합니다.</p>
+        <Button variant="outline" asChild><Link to="/guest">기관 운영자 · 관리자 게스트 체험 <ArrowRight /></Link></Button>
         <div><Link to="/services">서비스 소개</Link><Link to="/diagnosis">창업 기초 진단</Link><Link to="/analysis-example">분석 예시</Link><Link to="/checklist">실행 체크리스트</Link><Link to="/application-status">신청 결과 확인</Link><Link to="/pricing">가격 안내</Link><Link to="/faq">자주 묻는 질문</Link><Link to="/about">더 위드 소개</Link><Link to="/privacy">개인정보 처리 안내</Link><Link to="/terms">이용 안내·약관 확인</Link></div>
         <p className="site-footer-note">경기·수도권 대면 상담 · 전국 온라인 상담 · 개인정보와 사업 정보는 상담 목적으로만 사용합니다.</p>
         <p className="site-footer-note">상담 문의·개인정보 삭제 요청: {SERVICE_CONTACT.label} <a href={SERVICE_CONTACT.href} className="underline">{SERVICE_CONTACT.phone}</a></p>
