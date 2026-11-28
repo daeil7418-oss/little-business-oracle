@@ -42,3 +42,5 @@ use the editor.
 - Gate reused dashboard panels through the pure client-dashboard availability helper and retain client selection in dashboard search and shared state so missing data never falls back to unrelated rows.
 - Use shared semantic brand tokens across the public homepage, login, and workspace, and reuse the member form so visual renewal never changes authentication behavior.
 - Keep the public introduction at the index route and submit lightweight consultations through the existing private application workflow; map interest to the stored concern and mark the initial analysis area as provisional rather than creating another data store.
+- Customer-site pages (/, /services, /diagnosis, /analysis-example, /checklist, /admin/diagnostics) share SiteShell; diagnosis rules and summaries live in pure src/lib/diagnosis.ts so the result restates answers and never judges startup success.
+- Diagnosis requests insert only through a public server function (admin client) and are readable/updatable only by operators via has_role RLS; service products are publicly readable and operator-edited; checklists are per-owner rows.

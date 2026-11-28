@@ -1,0 +1,85 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { requireOperator } from "@/lib/operator-guard";
+import { SiteShell } from "@/components/site-shell";
+import { Button } from "@/components/ui/button";
+import { listDiagnostics, listProducts, updateDiagnosis, updateProduct } from "@/lib/diagnosis.functions";
+import { DIAGNOSIS_STATUSES } from "@/lib/diagnosis";
+
+export const Route = createFileRoute("/admin/diagnostics")({
+  ssr: false,
+  beforeLoad: requireOperator,
+  head: () => ({ meta: [{ title: "관리자 | 더 위드 사장님나침반" }, { name: "robots", content: "noindex" }] }),
+  component: Admin,
+});
+
+type Row = Awaited<ReturnType<typeof listDiagnostics>>[number];
+
+function Admin() {
+  const load = useServerFn(listDiagnostics);
+  const q = useQuery({ queryKey: ["admin-diagnostics"], queryFn: () => load() });
+  const [open, setOpen] = useState<string | null>(null);
+  const rows = q.data ?? [];
+  const count = (s: string) => rows.filter((r) => r.status === s).length;
+  return <SiteShell><section className="home-section"><div className="home-container">
+    <p className="home-eyebrow">관리자 전용</p><h1 className="site-page-title">창업 진단 · 상담 신청 관리</h1>
+    <p><Link to="/admin/applications" className="underline">컨설팅·강의 신청 관리로 이동</Link></p>
+    <div className="site-stat-grid">
+      <div><span>신규 상담 신청</span><strong>{count("신규 신청")}</strong></div>
+      <div><span>전체 고객 수</span><strong>{new Set(rows.map((r) => r.phone)).size}</strong></div>
+      <div><span>상담 예정</span><strong>{count("상담 예정")}</strong></div>
+      <div><span>분석 진행 중</span><strong>{count("분석 진행 중")}</strong></div>
+      <div><span>보고서 완료</span><strong>{count("보고서 완료")}</strong></div>
+    </div>
+    <h2 className="site-sub">고객 목록</h2>
+    {q.isLoading ? <p>불러오는 중…</p> : q.isError ? <p className="dx-error">목록을 불러오지 못했어요.</p> : !rows.length ? <p>아직 들어온 신청이 없어요.</p> :
+      <div className="site-table-wrap"><table className="site-table"><thead><tr><th>신청일</th><th>이름</th><th>연락처</th><th>상담 방식</th><th>희망 일정</th><th>상태</th><th></th></tr></thead><tbody>
+        {rows.map((r) => <tr key={r.id}><td>{r.created_at.slice(0, 10)}</td><td>{r.name}</td><td>{r.phone}</td><td>{r.consult_method}</td><td>{[r.preferred_date, r.preferred_time].filter(Boolean).join(" ") || "-"}</td><td>{r.status}</td><td><Button size="sm" variant="outline" onClick={() => setOpen(open === r.id ? null : r.id)}>{open === r.id ? "닫기" : "상세 보기"}</Button></td></tr>)}
+      </tbody></table></div>}
+    {open && rows.find((r) => r.id === open) && <Detail key={open} row={rows.find((r) => r.id === open)!} />}
+    <h2 className="site-sub">서비스 상품 관리</h2>
+    <Products />
+  </div></section></SiteShell>;
+}
+
+function Detail({ row }: { row: Row }) {
+  const save = useServerFn(updateDiagnosis);
+  const qc = useQueryClient();
+  const [status, setStatus] = useState(row.status);
+  const [note, setNote] = useState(row.admin_note);
+  const m = useMutation({ mutationFn: () => save({ data: { id: row.id, status: status as never, adminNote: note } }), onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-diagnostics"] }) });
+  return <div className="dx-card site-detail"><h3>{row.name} 님 상세</h3>
+    <dl className="dx-summary">
+      <div><dt>연락처</dt><dd>{row.phone}{row.email ? ` · ${row.email}` : ""}</dd></div>
+      <div><dt>상담 지역</dt><dd>{row.consult_region || "-"}</dd></div>
+      <div><dt>문의 내용</dt><dd>{row.message || "-"}</dd></div>
+      {row.summary ? row.summary.map((s) => <div key={s.label}><dt>{s.label}</dt><dd>{s.value}</dd></div>) : <div><dt>진단</dt><dd>진단 내용을 읽을 수 없어요.</dd></div>}
+    </dl>
+    <label className="dx-field dx-text">진행 상태<select value={status} onChange={(e) => setStatus(e.target.value)}>{DIAGNOSIS_STATUSES.map((s) => <option key={s}>{s}</option>)}</select></label>
+    <label className="dx-field dx-text">상담 내용 기록 · 메모<textarea rows={4} value={note} onChange={(e) => setNote(e.target.value)} /></label>
+    <Button size="lg" disabled={m.isPending} onClick={() => m.mutate()}>{m.isPending ? "저장 중…" : "저장"}</Button>
+    {m.isSuccess && <p role="status">저장했어요.</p>}{m.isError && <p className="dx-error">저장하지 못했어요.</p>}
+  </div>;
+}
+
+function Products() {
+  const q = useQuery({ queryKey: ["service-products"], queryFn: () => listProducts() });
+  if (!q.data) return <p>불러오는 중…</p>;
+  return <div className="site-product-grid">{q.data.map((p) => <ProductEditor key={p.id} p={p} />)}</div>;
+}
+function ProductEditor({ p }: { p: { id: string; name: string; summary: string; details: string; price_label: string } }) {
+  const save = useServerFn(updateProduct);
+  const qc = useQueryClient();
+  const [f, setF] = useState({ name: p.name, summary: p.summary, details: p.details, priceLabel: p.price_label });
+  const m = useMutation({ mutationFn: () => save({ data: { id: p.id, ...f } }), onSuccess: () => qc.invalidateQueries({ queryKey: ["service-products"] }) });
+  return <div className="dx-card">
+    <label className="dx-field dx-text">상품 이름<input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
+    <label className="dx-field dx-text">한 줄 설명<input value={f.summary} onChange={(e) => setF({ ...f, summary: e.target.value })} /></label>
+    <label className="dx-field dx-text">상세 내용 (· 로 구분)<textarea rows={3} value={f.details} onChange={(e) => setF({ ...f, details: e.target.value })} /></label>
+    <label className="dx-field dx-text">가격 표시<input value={f.priceLabel} onChange={(e) => setF({ ...f, priceLabel: e.target.value })} /></label>
+    <Button disabled={m.isPending || !f.name.trim() || !f.priceLabel.trim()} onClick={() => m.mutate()}>{m.isPending ? "저장 중…" : `${p.name} 저장`}</Button>
+    {m.isSuccess && <p role="status">저장했어요.</p>}{m.isError && <p className="dx-error">저장하지 못했어요.</p>}
+  </div>;
+}

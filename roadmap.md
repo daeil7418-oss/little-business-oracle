@@ -54,3 +54,7 @@
 - [x] Restrict analysis client lists to material-received applications and verify the full operator/applicant flow.
 - [x] Reuse dashboard panels for selected consulting clients, show missing-data requests, and verify list-to-dashboard-to-analysis navigation with operator-only access.
 - [x] Show per-area detailed analysis content for the six consulting areas and carry the selection through steps 2-3 and the completion screen, with no phone application text on the consulting form.
+
+## 더 위드 MVP (기획서)
+- [x] 메인·서비스 소개·창업 진단·결과·상담 신청·분석 예시·체크리스트·관리자(고객/상담/상품)
+- [x] 실서비스 점검 (관리자 화면 실제 조회는 운영자 로그인으로 확인 필요): 진단 이동, 단계 진행, 이전 단계 입력 유지, 요약 정확성, 저장, 관리자 확인, 권한 분리, PC/모바일, 버튼 연결, 입력 오류 안내

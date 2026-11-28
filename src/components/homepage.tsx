@@ -1,79 +1,97 @@
 import { useState, type FormEvent } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { SiteShell } from "@/components/site-shell";
+import { listProducts } from "@/lib/diagnosis.functions";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, Check, ChartNoAxesCombined, MapPin, Handshake, ShieldCheck, Coins, Clock3, Menu, X, ChevronRight } from "lucide-react";
+import { ArrowRight, Check, ChartNoAxesCombined, MapPin, ShieldCheck, Coins, ChevronRight, Lightbulb, FileText, Route, MessageCircleQuestion } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { BrandLogo } from "@/components/brand-logo";
-import { useBusinessState } from "@/components/business-context";
 import { submitApplication } from "@/lib/applications.functions";
 import { CONSULTATION_INTERESTS, quickConsultationInput, type ConsultationInterest } from "@/lib/quick-consultation";
 import { DONE_MESSAGE, isValidPhone } from "@/lib/applications";
 import consultationPhoto from "@/assets/business-consultation.jpg.asset.json";
 
-const services = [
-  { icon: MapPin, title: "상권·입지 분석", description: "좋아 보이는 자리보다, 내 손님이 있는 자리인지 함께 살펴봅니다.", note: "상권 흐름 · 고객 · 입지 점검" },
-  { icon: ChartNoAxesCombined, title: "고정비·수익성 진단", description: "얼마를 벌어야 얼마가 남을까요? 시작 전에 숫자부터 짚어봅니다.", note: "고정비 · 원가 · 손익분기점" },
-  { icon: Handshake, title: "양도양수·창업 동행", description: "가게 인수부터 첫 영업까지, 중요한 결정을 혼자 하지 않도록 돕습니다.", note: "가게 인수 · 창업 준비 · 운영 점검" },
+const worries = ["어떤 업종을 선택해야 할까요?", "이 상권에서 장사가 될까요?", "창업자금은 얼마나 필요할까요?", "투자한 돈을 회수할 수 있을까요?", "무엇부터 준비해야 할까요?"];
+const solutions = [
+  { icon: Lightbulb, title: "창업 아이템 분석", text: "내 경험과 상황에 맞는 아이템인지 살펴봅니다." },
+  { icon: MapPin, title: "상권 및 경쟁업체 분석", text: "손님 흐름과 주변 가게를 함께 확인합니다." },
+  { icon: Coins, title: "창업자금 및 예상 수익 분석", text: "필요한 돈과 남는 돈을 가정과 함께 따져봅니다." },
+  { icon: FileText, title: "사업계획 수립", text: "생각을 실행 가능한 계획서로 정리합니다." },
+  { icon: Route, title: "실행 로드맵 제공", text: "무엇을 언제 할지 순서대로 안내합니다." },
+  { icon: ChartNoAxesCombined, title: "창업 이후 경영 관리", text: "개업 후 매출과 비용을 꾸준히 점검합니다." },
+];
+const steps = ["창업 기초 진단", "전문가 상담", "맞춤형 창업 분석", "분석 보고서 제공", "실행 계획 수립", "선택형 지속 관리"];
+const trust = ["객관적인 데이터 기반 분석", "고객 상황을 고려한 맞춤 상담", "분석 결과 및 비용의 투명한 공개", "개인정보 및 사업 정보 보호", "과장된 성공이나 수익을 약속하지 않는 정직함"];
+const faqs = [
+  { q: "꼭 창업을 해야 상담을 받을 수 있나요?", a: "아닙니다. 더 위드는 무조건 창업을 권하지 않습니다. 상황을 먼저 살펴보고, 시작하지 않는 것이 낫다면 그렇게 솔직하게 말씀드립니다." },
+  { q: "자금 규모를 아직 모르는데 진단할 수 있나요?", a: "네. 금액을 모르시면 '아직 결정하지 않음'을 고르시면 됩니다. 상담 때 함께 정리해 드립니다." },
+  { q: "멀리 살아도 상담이 되나요?", a: "지역 고객은 대면·현장 분석, 전국 고객은 전화나 온라인 화상으로 상담해 드립니다." },
+  { q: "비용은 얼마인가요?", a: "기본 상담료에 필요한 서비스만 고르는 방식입니다. 상황에 따라 달라 상담 후 맞춤 견적을 안내해 드립니다." },
+  { q: "진단 결과로 성공 여부를 알려 주나요?", a: "진단은 입력하신 내용을 정리해 상담을 준비하는 단계입니다. 성공 가능성을 자동으로 판정하지 않고, 전문가가 직접 분석합니다." },
 ];
 
 export function Homepage() {
-  const [menu, setMenu] = useState(false);
-  const { user, isOperator } = useBusinessState();
+  const products = useQuery({ queryKey: ["service-products"], queryFn: () => listProducts() });
   return (
-    <div className="compass-home">
-      <header className="home-header">
-        <div className="home-container home-header-inner">
-          <Link to="/" className="home-brand"><BrandLogo /><span>더 위드 <span className="home-brand-separator">:</span> 사장님나침반</span></Link>
-          <nav className={menu ? "home-navigation open" : "home-navigation"} aria-label="주요 메뉴">
-            <a href="#services" onClick={() => setMenu(false)}>서비스 안내</a>
-            <a href="#about" onClick={() => setMenu(false)}>더 위드 소개</a>
-            <Link to={user ? (isOperator ? "/dashboard" : "/assistant") : "/auth"}>{user ? "내 상담 공간" : "로그인"}</Link>
-          </nav>
-          <Button variant="consultation" className="home-nav-cta" asChild><a href="#consultation">무료 상담 신청 <ArrowRight /></a></Button>
-          <Button variant="ghost" size="icon" className="home-menu-toggle" aria-label={menu ? "메뉴 닫기" : "메뉴 열기"} aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X /> : <Menu />}</Button>
-        </div>
-      </header>
-      <main>
+    <SiteShell>
         <section className="home-hero" aria-labelledby="home-title">
           <img src={consultationPhoto.url} alt="밝은 가게에서 매출 자료를 함께 살펴보는 상담 장면" className="home-hero-photo" fetchPriority="high" />
           <div className="home-container home-hero-inner">
-            <p className="home-eyebrow">사장님의 새로운 시작, 함께 가는 길</p>
-            <h1 id="home-title">더 위드 : 사장님나침반</h1>
-            <h2>막막한 인생 2막 창업,<br />데이터와 현장 경험으로<br /><span>안전한 길을 안내합니다.</span></h2>
-            <p className="home-hero-description">처음이라 몰라도 괜찮습니다.<br />내 가게에 맞는 답을, 사장님의 눈높이에서 찾겠습니다.</p>
-            <Button variant="consultation" size="lg" asChild><a href="#consultation">내 아이템 무료 진단하기 <ArrowRight /></a></Button>
-            <p className="home-hero-note"><ShieldCheck /> 부담 없이 상담하세요. 회원가입은 필요 없어요.</p>
+            <p className="home-eyebrow">더 위드 | 사장님나침반</p>
+            <h1 id="home-title" className="site-hero-title">창업을 시작하기 전,<br /><span>먼저 제대로 분석하세요.</span></h1>
+            <p className="home-hero-description">나에게 맞는 창업인지, 투자할 만한 사업인지, 어디서부터 시작해야 하는지 더 위드가 함께 분석하고 실행 방향을 제시합니다.</p>
+            <div className="site-button-row">
+              <Button variant="consultation" size="lg" asChild><Link to="/diagnosis">무료 창업 기초 진단 시작하기 <ArrowRight /></Link></Button>
+              <Button variant="outline" size="lg" asChild><a href="#consultation">전문가 상담 신청하기</a></Button>
+            </div>
+            <p className="home-hero-note"><ShieldCheck /> 회원가입 없이 바로 시작할 수 있어요.</p>
           </div>
         </section>
-        <section id="services" className="home-services home-section">
-          <div className="home-container">
-            <div className="home-section-heading"><div><p className="home-eyebrow">사장님에게 꼭 필요한 세 가지</p><h2>감이 아닌 근거로,<br className="home-mobile-break" /> 든든하게 시작하세요.</h2></div><p>준비부터 운영까지<br />지금의 고민에 맞춰 함께합니다.</p></div>
-            <div className="home-service-grid">{services.map((service, index) => <article className="home-service-card" key={service.title}>
-              <div className="home-service-top"><span className="home-service-icon"><service.icon /></span><span className="home-service-number">0{index + 1}</span></div>
-              <h3>{service.title}</h3><p>{service.description}</p><div className="home-service-bottom"><span>{service.note}</span><Button variant="ghost" size="icon-sm" asChild><a href="#consultation" aria-label={`${service.title} 상담 신청`}><ArrowRight /></a></Button></div>
-            </article>)}</div>
-          </div>
-        </section>
-        <section className="home-analysis home-section" aria-labelledby="analysis-title"><div className="home-container">
-          <div className="home-section-heading"><div><p className="home-eyebrow">시작하기 전, 숫자로 한 번 더</p><h2 id="analysis-title">내 가게의 현실을 한눈에.</h2></div><p>매출만큼 중요한 비용과 시간,<br />빠뜨리지 않고 함께 점검합니다.</p></div>
-          <div className="home-metric-grid">
-            {[{ icon: Coins, title: "예상 월 고정비", value: "매달 나가는 돈", note: "임대료 · 인건비 · 관리비" }, { icon: ChartNoAxesCombined, title: "손익분기점", value: "적자를 벗어나는 매출", note: "고정비와 원가를 함께 확인" }, { icon: Clock3, title: "주당 근무시간", value: "내가 지킬 수 있는 일상", note: "영업시간 · 준비시간 · 휴무" }].map((item) => <article className="home-metric" key={item.title}><div><item.icon /><span>{item.title}</span></div><h3>{item.value}</h3><p>{item.note}</p><span className="home-metric-status">상담 후 내 자료로 확인</span></article>)}
-          </div>
-          <p className="home-analysis-note"><ShieldCheck /> 실제 자료 없이 예상 금액이나 수익을 단정하지 않습니다.</p>
+        <section className="home-section site-alt" aria-labelledby="worry-title"><div className="home-container">
+          <div className="home-section-heading"><div><p className="home-eyebrow">이런 고민, 혼자 하고 계신가요?</p><h2 id="worry-title">처음이라 막막한 게 당연합니다.</h2></div></div>
+          <div className="site-worry-grid">{worries.map((w) => <article key={w} className="site-worry"><MessageCircleQuestion /><p>{w}</p></article>)}</div>
         </div></section>
-        <section id="about" className="home-about home-section"><div className="home-container home-about-inner">
-          <div className="home-about-mark"><BrandLogo /><span>함께 계산하고,<br />함께 나아갑니다.</span></div>
-          <div><p className="home-eyebrow">더 위드가 사장님께 드리는 약속</p><h2>혼자 고민하지 마세요.</h2><p className="home-about-message">현장을 직접 겪어본 동반자가<br />사장님의 시선에서 함께 계산하고 점검합니다.</p><p className="text-muted-foreground">큰 결심에 앞서 작은 질문부터 들려주세요.<br />사장님의 다음 걸음이 조금 더 단단해지도록 함께하겠습니다.</p><Button variant="default" size="lg" asChild><a href="#consultation">내 고민 이야기하기 <ArrowRight /></a></Button></div>
+        <section id="services" className="home-services home-section"><div className="home-container">
+          <div className="home-section-heading"><div><p className="home-eyebrow">더 위드의 해결 방법</p><h2>감이 아닌 근거로, 하나씩 함께 풀어갑니다.</h2></div><Button variant="link" asChild><Link to="/services">서비스 자세히 보기 <ChevronRight /></Link></Button></div>
+          <div className="home-service-grid">{solutions.map((s, i) => <article className="home-service-card" key={s.title}>
+            <div className="home-service-top"><span className="home-service-icon"><s.icon /></span><span className="home-service-number">0{i + 1}</span></div>
+            <h3>{s.title}</h3><p>{s.text}</p>
+          </article>)}</div>
         </div></section>
-        <section id="consultation" className="home-consultation home-section"><div className="home-container home-consultation-inner">
-          <div><p className="home-eyebrow">첫걸음은 가볍게</p><h2>어떤 고민이 있으세요?<br />편하게 남겨주세요.</h2><p className="text-muted-foreground">자료가 없어도 괜찮아요.<br />상담 때 함께 정리해 드립니다.</p><div className="home-contact-note"><Check /> 회원가입 없이 신청<Check /> 첫 상담 무료</div><Button variant="link" className="p-0" asChild><Link to="/consulting-apply">분야별 자세한 컨설팅 신청 <ChevronRight /></Link></Button></div>
+        <section id="process" className="home-section site-alt" aria-labelledby="process-title"><div className="home-container">
+          <div className="home-section-heading"><div><p className="home-eyebrow">서비스 이용 절차</p><h2 id="process-title">여섯 걸음이면 충분합니다.</h2></div></div>
+          <ol className="site-steps">{steps.map((s, i) => <li key={s}><span>STEP {i + 1}</span><strong>{s}</strong></li>)}</ol>
+        </div></section>
+        <section className="home-section" aria-labelledby="product-title"><div className="home-container">
+          <div className="home-section-heading"><div><p className="home-eyebrow">서비스 상품 안내</p><h2 id="product-title">필요한 만큼만 고르세요.</h2></div><p>기본 상담료 + 선택형 추가 서비스</p></div>
+          <ProductGrid products={products.data} loading={products.isLoading} />
+        </div></section>
+        <section className="home-section site-alt" aria-labelledby="trust-title"><div className="home-container">
+          <div className="home-section-heading"><div><p className="home-eyebrow">더 위드의 약속</p><h2 id="trust-title">무조건 창업을 권하지 않습니다.</h2></div><p>가능성과 위험을 솔직하게 알려드리고,<br />올바른 선택과 실행을 함께합니다.</p></div>
+          <ul className="site-trust">{trust.map((t) => <li key={t}><ShieldCheck />{t}</li>)}</ul>
+        </div></section>
+        <section className="home-section" aria-labelledby="faq-title"><div className="home-container site-narrow">
+          <p className="home-eyebrow">자주 묻는 질문</p><h2 id="faq-title">궁금한 점을 먼저 확인하세요.</h2>
+          <div className="site-faq">{faqs.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+        </div></section>
+        <section id="consultation" className="home-consultation home-section site-alt"><div className="home-container home-consultation-inner">
+          <div><p className="home-eyebrow">첫걸음은 가볍게</p><h2>어떤 고민이 있으세요?<br />편하게 남겨주세요.</h2><p className="text-muted-foreground">자료가 없어도 괜찮아요.<br />상담 때 함께 정리해 드립니다.</p><div className="home-contact-note"><Check /> 회원가입 없이 신청<Check /> 첫 상담 무료</div><Button variant="link" className="p-0" asChild><Link to="/diagnosis">8단계 창업 기초 진단으로 자세히 신청하기 <ChevronRight /></Link></Button></div>
           <QuickConsultationForm />
         </div></section>
-      </main>
-      <footer className="home-footer"><div className="home-container"><Link to="/" className="home-brand"><BrandLogo /><span>더 위드 : 사장님나침반</span></Link><p>사장님의 결정에 근거를, 새로운 시작에 동반자를.</p><div><Link to="/application-status">신청 결과 확인</Link><Link to="/lectures-apply">강의 신청</Link><Link to="/support">지원사업</Link></div></div></footer>
       <div className="home-mobile-bar"><Button variant="consultation" size="lg" asChild><a href="#consultation">간편 상담 예약 <ArrowRight /></a></Button></div>
-    </div>
+    </SiteShell>
   );
+}
+
+export function ProductGrid({ products, loading }: { products?: { id: string; name: string; summary: string; details: string; price_label: string }[] | undefined; loading: boolean }) {
+  if (loading) return <p className="text-muted-foreground">상품 안내를 불러오는 중이에요…</p>;
+  if (!products?.length) return <p className="text-muted-foreground">상품 안내를 준비하고 있어요. 상담 때 자세히 안내해 드릴게요.</p>;
+  return <div className="site-product-grid">{products.map((p) => <article key={p.id} className="home-service-card">
+    <h3>{p.name}</h3><p>{p.summary}</p>
+    <ul className="site-product-details">{p.details.split("·").map((d) => d.trim()).filter(Boolean).map((d) => <li key={d}><Check />{d}</li>)}</ul>
+    <p className="site-price">{p.price_label}</p>
+    <Button variant="outline" asChild><Link to="/diagnosis">이 서비스로 상담받기</Link></Button>
+  </article>)}</div>;
 }
 
 function QuickConsultationForm() {

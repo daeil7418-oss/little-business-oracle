@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      action_checklists: {
+        Row: {
+          admin_note: string
+          created_at: string
+          done: boolean
+          id: string
+          sort_order: number
+          status: string
+          target_date: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          admin_note?: string
+          created_at?: string
+          done?: boolean
+          id?: string
+          sort_order?: number
+          status?: string
+          target_date?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          admin_note?: string
+          created_at?: string
+          done?: boolean
+          id?: string
+          sort_order?: number
+          status?: string
+          target_date?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       analysis_preferences: {
         Row: {
           grouping: string
@@ -305,6 +341,93 @@ export type Database = {
           id?: string
           sales?: Json
           user_id?: string
+        }
+        Relationships: []
+      }
+      service_products: {
+        Row: {
+          details: string
+          id: string
+          is_active: boolean
+          name: string
+          price_label: string
+          sort_order: number
+          summary: string
+          updated_at: string
+        }
+        Insert: {
+          details?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          price_label?: string
+          sort_order?: number
+          summary?: string
+          updated_at?: string
+        }
+        Update: {
+          details?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          price_label?: string
+          sort_order?: number
+          summary?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      startup_diagnostics: {
+        Row: {
+          admin_note: string
+          answers: Json
+          consent: boolean
+          consult_method: string
+          consult_region: string
+          created_at: string
+          email: string | null
+          id: string
+          message: string
+          name: string
+          phone: string
+          preferred_date: string | null
+          preferred_time: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          admin_note?: string
+          answers?: Json
+          consent?: boolean
+          consult_method: string
+          consult_region?: string
+          created_at?: string
+          email?: string | null
+          id?: string
+          message?: string
+          name: string
+          phone: string
+          preferred_date?: string | null
+          preferred_time?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          admin_note?: string
+          answers?: Json
+          consent?: boolean
+          consult_method?: string
+          consult_region?: string
+          created_at?: string
+          email?: string | null
+          id?: string
+          message?: string
+          name?: string
+          phone?: string
+          preferred_date?: string | null
+          preferred_time?: string | null
+          status?: string
+          updated_at?: string
         }
         Relationships: []
       }

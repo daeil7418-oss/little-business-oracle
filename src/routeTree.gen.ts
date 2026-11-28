@@ -10,11 +10,14 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AnalysisExampleRouteImport } from './routes/analysis-example'
 import { Route as ApplicationStatusRouteImport } from './routes/application-status'
 import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ChecklistRouteImport } from './routes/checklist'
 import { Route as ConsultingApplyRouteImport } from './routes/consulting-apply'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as DiagnosisRouteImport } from './routes/diagnosis'
 import { Route as InventoryRouteImport } from './routes/inventory'
 import { Route as LecturesRouteImport } from './routes/lectures'
 import { Route as LecturesApplyRouteImport } from './routes/lectures-apply'
@@ -22,16 +25,23 @@ import { Route as OperationsRouteImport } from './routes/operations'
 import { Route as ProfitRouteImport } from './routes/profit'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SalesRouteImport } from './routes/sales'
+import { Route as ServicesRouteImport } from './routes/services'
 import { Route as StartupRouteImport } from './routes/startup'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as AdminApplicationsRouteImport } from './routes/admin.applications'
 import { Route as AdminConsultingRouteImport } from './routes/admin.consulting'
+import { Route as AdminDiagnosticsRouteImport } from './routes/admin.diagnostics'
 import { Route as AdminApplicationsIdRouteImport } from './routes/admin.applications_.$id'
 import { Route as ApiPublicConsultationRouteImport } from './routes/api.public.consultation'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnalysisExampleRoute = AnalysisExampleRouteImport.update({
+  id: '/analysis-example',
+  path: '/analysis-example',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApplicationStatusRoute = ApplicationStatusRouteImport.update({
@@ -49,6 +59,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChecklistRoute = ChecklistRouteImport.update({
+  id: '/checklist',
+  path: '/checklist',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ConsultingApplyRoute = ConsultingApplyRouteImport.update({
   id: '/consulting-apply',
   path: '/consulting-apply',
@@ -57,6 +72,11 @@ const ConsultingApplyRoute = ConsultingApplyRouteImport.update({
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiagnosisRoute = DiagnosisRouteImport.update({
+  id: '/diagnosis',
+  path: '/diagnosis',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InventoryRoute = InventoryRouteImport.update({
@@ -94,6 +114,11 @@ const SalesRoute = SalesRouteImport.update({
   path: '/sales',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServicesRoute = ServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StartupRoute = StartupRouteImport.update({
   id: '/startup',
   path: '/startup',
@@ -114,6 +139,11 @@ const AdminConsultingRoute = AdminConsultingRouteImport.update({
   path: '/admin/consulting',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminDiagnosticsRoute = AdminDiagnosticsRouteImport.update({
+  id: '/admin/diagnostics',
+  path: '/admin/diagnostics',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminApplicationsIdRoute = AdminApplicationsIdRouteImport.update({
   id: '/admin/applications_/$id',
   path: '/admin/applications/$id',
@@ -127,11 +157,14 @@ const ApiPublicConsultationRoute = ApiPublicConsultationRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/analysis-example': typeof AnalysisExampleRoute
   '/application-status': typeof ApplicationStatusRoute
   '/assistant': typeof AssistantRoute
   '/auth': typeof AuthRoute
+  '/checklist': typeof ChecklistRoute
   '/consulting-apply': typeof ConsultingApplyRoute
   '/dashboard': typeof DashboardRoute
+  '/diagnosis': typeof DiagnosisRoute
   '/inventory': typeof InventoryRoute
   '/lectures': typeof LecturesRoute
   '/lectures-apply': typeof LecturesApplyRoute
@@ -139,20 +172,25 @@ export interface FileRoutesByFullPath {
   '/profit': typeof ProfitRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
+  '/services': typeof ServicesRoute
   '/startup': typeof StartupRoute
   '/support': typeof SupportRoute
   '/admin/applications': typeof AdminApplicationsRoute
   '/admin/consulting': typeof AdminConsultingRoute
+  '/admin/diagnostics': typeof AdminDiagnosticsRoute
   '/admin/applications/$id': typeof AdminApplicationsIdRoute
   '/api/public/consultation': typeof ApiPublicConsultationRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/analysis-example': typeof AnalysisExampleRoute
   '/application-status': typeof ApplicationStatusRoute
   '/assistant': typeof AssistantRoute
   '/auth': typeof AuthRoute
+  '/checklist': typeof ChecklistRoute
   '/consulting-apply': typeof ConsultingApplyRoute
   '/dashboard': typeof DashboardRoute
+  '/diagnosis': typeof DiagnosisRoute
   '/inventory': typeof InventoryRoute
   '/lectures': typeof LecturesRoute
   '/lectures-apply': typeof LecturesApplyRoute
@@ -160,21 +198,26 @@ export interface FileRoutesByTo {
   '/profit': typeof ProfitRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
+  '/services': typeof ServicesRoute
   '/startup': typeof StartupRoute
   '/support': typeof SupportRoute
   '/admin/applications': typeof AdminApplicationsRoute
   '/admin/consulting': typeof AdminConsultingRoute
+  '/admin/diagnostics': typeof AdminDiagnosticsRoute
   '/admin/applications/$id': typeof AdminApplicationsIdRoute
   '/api/public/consultation': typeof ApiPublicConsultationRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/analysis-example': typeof AnalysisExampleRoute
   '/application-status': typeof ApplicationStatusRoute
   '/assistant': typeof AssistantRoute
   '/auth': typeof AuthRoute
+  '/checklist': typeof ChecklistRoute
   '/consulting-apply': typeof ConsultingApplyRoute
   '/dashboard': typeof DashboardRoute
+  '/diagnosis': typeof DiagnosisRoute
   '/inventory': typeof InventoryRoute
   '/lectures': typeof LecturesRoute
   '/lectures-apply': typeof LecturesApplyRoute
@@ -182,10 +225,12 @@ export interface FileRoutesById {
   '/profit': typeof ProfitRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
+  '/services': typeof ServicesRoute
   '/startup': typeof StartupRoute
   '/support': typeof SupportRoute
   '/admin/applications': typeof AdminApplicationsRoute
   '/admin/consulting': typeof AdminConsultingRoute
+  '/admin/diagnostics': typeof AdminDiagnosticsRoute
   '/admin/applications_/$id': typeof AdminApplicationsIdRoute
   '/api/public/consultation': typeof ApiPublicConsultationRoute
 }
@@ -193,11 +238,14 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/analysis-example'
     | '/application-status'
     | '/assistant'
     | '/auth'
+    | '/checklist'
     | '/consulting-apply'
     | '/dashboard'
+    | '/diagnosis'
     | '/inventory'
     | '/lectures'
     | '/lectures-apply'
@@ -205,20 +253,25 @@ export interface FileRouteTypes {
     | '/profit'
     | '/reset-password'
     | '/sales'
+    | '/services'
     | '/startup'
     | '/support'
     | '/admin/applications'
     | '/admin/consulting'
+    | '/admin/diagnostics'
     | '/admin/applications/$id'
     | '/api/public/consultation'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/analysis-example'
     | '/application-status'
     | '/assistant'
     | '/auth'
+    | '/checklist'
     | '/consulting-apply'
     | '/dashboard'
+    | '/diagnosis'
     | '/inventory'
     | '/lectures'
     | '/lectures-apply'
@@ -226,20 +279,25 @@ export interface FileRouteTypes {
     | '/profit'
     | '/reset-password'
     | '/sales'
+    | '/services'
     | '/startup'
     | '/support'
     | '/admin/applications'
     | '/admin/consulting'
+    | '/admin/diagnostics'
     | '/admin/applications/$id'
     | '/api/public/consultation'
   id:
     | '__root__'
     | '/'
+    | '/analysis-example'
     | '/application-status'
     | '/assistant'
     | '/auth'
+    | '/checklist'
     | '/consulting-apply'
     | '/dashboard'
+    | '/diagnosis'
     | '/inventory'
     | '/lectures'
     | '/lectures-apply'
@@ -247,21 +305,26 @@ export interface FileRouteTypes {
     | '/profit'
     | '/reset-password'
     | '/sales'
+    | '/services'
     | '/startup'
     | '/support'
     | '/admin/applications'
     | '/admin/consulting'
+    | '/admin/diagnostics'
     | '/admin/applications_/$id'
     | '/api/public/consultation'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AnalysisExampleRoute: typeof AnalysisExampleRoute
   ApplicationStatusRoute: typeof ApplicationStatusRoute
   AssistantRoute: typeof AssistantRoute
   AuthRoute: typeof AuthRoute
+  ChecklistRoute: typeof ChecklistRoute
   ConsultingApplyRoute: typeof ConsultingApplyRoute
   DashboardRoute: typeof DashboardRoute
+  DiagnosisRoute: typeof DiagnosisRoute
   InventoryRoute: typeof InventoryRoute
   LecturesRoute: typeof LecturesRoute
   LecturesApplyRoute: typeof LecturesApplyRoute
@@ -269,10 +332,12 @@ export interface RootRouteChildren {
   ProfitRoute: typeof ProfitRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SalesRoute: typeof SalesRoute
+  ServicesRoute: typeof ServicesRoute
   StartupRoute: typeof StartupRoute
   SupportRoute: typeof SupportRoute
   AdminApplicationsRoute: typeof AdminApplicationsRoute
   AdminConsultingRoute: typeof AdminConsultingRoute
+  AdminDiagnosticsRoute: typeof AdminDiagnosticsRoute
   AdminApplicationsIdRoute: typeof AdminApplicationsIdRoute
   ApiPublicConsultationRoute: typeof ApiPublicConsultationRoute
 }
@@ -284,6 +349,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/analysis-example': {
+      id: '/analysis-example'
+      path: '/analysis-example'
+      fullPath: '/analysis-example'
+      preLoaderRoute: typeof AnalysisExampleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/application-status': {
@@ -307,6 +379,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/checklist': {
+      id: '/checklist'
+      path: '/checklist'
+      fullPath: '/checklist'
+      preLoaderRoute: typeof ChecklistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/consulting-apply': {
       id: '/consulting-apply'
       path: '/consulting-apply'
@@ -319,6 +398,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/diagnosis': {
+      id: '/diagnosis'
+      path: '/diagnosis'
+      fullPath: '/diagnosis'
+      preLoaderRoute: typeof DiagnosisRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/inventory': {
@@ -370,6 +456,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SalesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/services': {
+      id: '/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof ServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/startup': {
       id: '/startup'
       path: '/startup'
@@ -398,6 +491,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminConsultingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/diagnostics': {
+      id: '/admin/diagnostics'
+      path: '/admin/diagnostics'
+      fullPath: '/admin/diagnostics'
+      preLoaderRoute: typeof AdminDiagnosticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/applications_/$id': {
       id: '/admin/applications_/$id'
       path: '/admin/applications/$id'
@@ -417,11 +517,14 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AnalysisExampleRoute: AnalysisExampleRoute,
   ApplicationStatusRoute: ApplicationStatusRoute,
   AssistantRoute: AssistantRoute,
   AuthRoute: AuthRoute,
+  ChecklistRoute: ChecklistRoute,
   ConsultingApplyRoute: ConsultingApplyRoute,
   DashboardRoute: DashboardRoute,
+  DiagnosisRoute: DiagnosisRoute,
   InventoryRoute: InventoryRoute,
   LecturesRoute: LecturesRoute,
   LecturesApplyRoute: LecturesApplyRoute,
@@ -429,10 +532,12 @@ const rootRouteChildren: RootRouteChildren = {
   ProfitRoute: ProfitRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SalesRoute: SalesRoute,
+  ServicesRoute: ServicesRoute,
   StartupRoute: StartupRoute,
   SupportRoute: SupportRoute,
   AdminApplicationsRoute: AdminApplicationsRoute,
   AdminConsultingRoute: AdminConsultingRoute,
+  AdminDiagnosticsRoute: AdminDiagnosticsRoute,
   AdminApplicationsIdRoute: AdminApplicationsIdRoute,
   ApiPublicConsultationRoute: ApiPublicConsultationRoute,
 }
