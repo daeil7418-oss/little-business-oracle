@@ -14,6 +14,7 @@ export const Route = createFileRoute("/checklist")({
     { name: "description", content: "내 창업 준비 과정을 한 단계씩 확인하세요." },
     { property: "og:title", content: "실행 체크리스트 | 더 위드 사장님나침반" },
     { property: "og:description", content: "내 창업 준비 과정을 한 단계씩 확인하세요." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
   component: Checklist,
 });

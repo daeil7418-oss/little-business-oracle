@@ -18,6 +18,7 @@ export const Route = createFileRoute("/services")({
     { name: "description", content: "창업 아이템·상권·자금 분석부터 실행 계획과 개업 후 경영 관리까지, 더 위드의 서비스를 소개합니다." },
     { property: "og:title", content: "서비스 소개 | 더 위드 사장님나침반" },
     { property: "og:description", content: "창업의 시작부터 경영의 성장까지, 더 위드가 함께합니다." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
   ] }),
   component: Services,
 });

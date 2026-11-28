@@ -1,5 +1,11 @@
 # Tasks
 
+## Homepage targeted improvements
+- [x] Preserve the current brand/layout and update hero copy and separate both customer groups.
+- [x] Add three independent benefit image placeholders, HTML comparison, genuine-review section and closing CTA.
+- [x] Enable operator-managed consented real reviews without fabricated seed data.
+- [x] Verify desktop/mobile, consultation links and review publication/access end to end; remove all temporary verification entries.
+
 - [x] Renew the public homepage with brand navigation, services, honest analysis summary, greeting, and a simple consultation form.
 - [x] Apply the navy/white senior-friendly visual system to existing screens without changing access or analysis logic.
 - [x] Verify consultation saving, operator and applicant readback, navigation, desktop/mobile layouts, and existing regression tests.

@@ -28,6 +28,7 @@ export const Route = createFileRoute("/analysis-example")({
     { name: "description", content: "더 위드가 드리는 창업 분석 보고서가 어떤 모습인지 예시로 확인하세요." },
     { property: "og:title", content: "분석 결과 예시 | 더 위드 사장님나침반" },
     { property: "og:description", content: "예시 데이터로 만든 창업 분석 보고서 화면입니다." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
   ] }),
   component: Example,
 });

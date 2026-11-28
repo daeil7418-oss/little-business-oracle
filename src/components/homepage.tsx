@@ -10,8 +10,10 @@ import { submitApplication } from "@/lib/applications.functions";
 import { CONSULTATION_INTERESTS, quickConsultationInput, type ConsultationInterest } from "@/lib/quick-consultation";
 import { DONE_MESSAGE, isValidPhone } from "@/lib/applications";
 import consultationPhoto from "@/assets/business-consultation.jpg.asset.json";
+import { BenefitSections, ClosingConsultationSection, ComparisonSection, RealReviewsSection } from "@/components/homepage-additions";
 
 const worries = ["어떤 업종을 선택해야 할까요?", "이 상권에서 장사가 될까요?", "창업자금은 얼마나 필요할까요?", "투자한 돈을 회수할 수 있을까요?", "무엇부터 준비해야 할까요?"];
+const ownerWorries = ["매출은 있는데 실제로 남는 돈이 적어요.", "원가와 운영비를 어떻게 줄여야 할까요?", "재고와 폐기량을 줄이고 싶어요.", "우리 가게의 경영 상태를 객관적으로 알고 싶어요."];
 const solutions = [
   { icon: Lightbulb, title: "창업 아이템 분석", text: "내 경험과 상황에 맞는 아이템인지 살펴봅니다." },
   { icon: MapPin, title: "상권 및 경쟁업체 분석", text: "손님 흐름과 주변 가게를 함께 확인합니다." },
@@ -38,8 +40,9 @@ export function Homepage() {
           <img src={consultationPhoto.url} alt="밝은 가게에서 매출 자료를 함께 살펴보는 상담 장면" className="home-hero-photo" fetchPriority="high" />
           <div className="home-container home-hero-inner">
             <p className="home-eyebrow">더 위드 | 사장님나침반</p>
-            <h1 id="home-title" className="site-hero-title">창업을 시작하기 전,<br /><span>먼저 제대로 분석하세요.</span></h1>
-            <p className="home-hero-description">나에게 맞는 창업인지, 투자할 만한 사업인지, 어디서부터 시작해야 하는지 더 위드가 함께 분석하고 실행 방향을 제시합니다.</p>
+            <h1 id="home-title" className="site-hero-title">창업은 감으로 하지 말고,<br /><span>경영은 혼자 고민하지 마세요.</span></h1>
+            <p className="home-hero-description">창업을 준비하는 순간부터 매장을 운영하는 지금까지, 더 위드가 객관적인 분석과 현실적인 실행 방향을 함께 고민합니다.</p>
+            <dl className="home-audiences"><div><dt>예비창업자</dt><dd>창업 아이템 · 상권 · 창업자금 · 예상 수익 분석</dd></div><div><dt>기존 자영업자</dt><dd>매출 · 원가 · 비용 · 재고 · 수익 개선 분석</dd></div></dl>
             <div className="site-button-row">
               <Button variant="consultation" size="lg" asChild><Link to="/diagnosis">무료 창업 기초 진단 시작하기 <ArrowRight /></Link></Button>
               <Button variant="outline" size="lg" asChild><a href="#consultation">전문가 상담 신청하기</a></Button>
@@ -48,8 +51,9 @@ export function Homepage() {
           </div>
         </section>
         <section className="home-section site-alt" aria-labelledby="worry-title"><div className="home-container">
-          <div className="home-section-heading"><div><p className="home-eyebrow">이런 고민, 혼자 하고 계신가요?</p><h2 id="worry-title">처음이라 막막한 게 당연합니다.</h2></div></div>
-          <div className="site-worry-grid">{worries.map((w) => <article key={w} className="site-worry"><MessageCircleQuestion /><p>{w}</p></article>)}</div>
+          <div className="home-section-heading"><div><p className="home-eyebrow">이런 고민, 혼자 하고 계신가요?</p><h2 id="worry-title">시작할 때도, 운영할 때도 함께 고민합니다.</h2></div></div>
+          <div className="home-worry-group"><h3>창업을 준비하는 분의 고민</h3><div className="site-worry-grid">{worries.map((w) => <article key={w} className="site-worry"><MessageCircleQuestion /><p>{w}</p></article>)}</div></div>
+          <div className="home-worry-group"><h3>가게를 운영하는 사장님의 고민</h3><div className="site-worry-grid">{ownerWorries.map((w) => <article key={w} className="site-worry"><MessageCircleQuestion /><p>{w}</p></article>)}</div></div>
         </div></section>
         <section id="services" className="home-services home-section"><div className="home-container">
           <div className="home-section-heading"><div><p className="home-eyebrow">더 위드의 해결 방법</p><h2>감이 아닌 근거로, 하나씩 함께 풀어갑니다.</h2></div><Button variant="link" asChild><Link to="/services">서비스 자세히 보기 <ChevronRight /></Link></Button></div>
@@ -58,6 +62,7 @@ export function Homepage() {
             <h3>{s.title}</h3><p>{s.text}</p>
           </article>)}</div>
         </div></section>
+        <BenefitSections />
         <section id="process" className="home-section site-alt" aria-labelledby="process-title"><div className="home-container">
           <div className="home-section-heading"><div><p className="home-eyebrow">서비스 이용 절차</p><h2 id="process-title">여섯 걸음이면 충분합니다.</h2></div></div>
           <ol className="site-steps">{steps.map((s, i) => <li key={s}><span>STEP {i + 1}</span><strong>{s}</strong></li>)}</ol>
@@ -70,6 +75,8 @@ export function Homepage() {
           <div className="home-section-heading"><div><p className="home-eyebrow">더 위드의 약속</p><h2 id="trust-title">무조건 창업을 권하지 않습니다.</h2></div><p>가능성과 위험을 솔직하게 알려드리고,<br />올바른 선택과 실행을 함께합니다.</p></div>
           <ul className="site-trust">{trust.map((t) => <li key={t}><ShieldCheck />{t}</li>)}</ul>
         </div></section>
+        <ComparisonSection />
+        <RealReviewsSection />
         <section className="home-section" aria-labelledby="faq-title"><div className="home-container site-narrow">
           <p className="home-eyebrow">자주 묻는 질문</p><h2 id="faq-title">궁금한 점을 먼저 확인하세요.</h2>
           <div className="site-faq">{faqs.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
@@ -78,6 +85,7 @@ export function Homepage() {
           <div><p className="home-eyebrow">첫걸음은 가볍게</p><h2>어떤 고민이 있으세요?<br />편하게 남겨주세요.</h2><p className="text-muted-foreground">자료가 없어도 괜찮아요.<br />상담 때 함께 정리해 드립니다.</p><div className="home-contact-note"><Check /> 회원가입 없이 신청<Check /> 첫 상담 무료</div><Button variant="link" className="p-0" asChild><Link to="/diagnosis">8단계 창업 기초 진단으로 자세히 신청하기 <ChevronRight /></Link></Button></div>
           <QuickConsultationForm />
         </div></section>
+        <ClosingConsultationSection />
       <div className="home-mobile-bar"><Button variant="consultation" size="lg" asChild><a href="#consultation">간편 상담 예약 <ArrowRight /></a></Button></div>
     </SiteShell>
   );

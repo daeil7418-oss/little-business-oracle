@@ -7,11 +7,19 @@ import { SiteShell } from "@/components/site-shell";
 import { Button } from "@/components/ui/button";
 import { listDiagnostics, listProducts, updateDiagnosis, updateProduct } from "@/lib/diagnosis.functions";
 import { DIAGNOSIS_STATUSES } from "@/lib/diagnosis";
+import { CustomerReviewManager } from "@/components/customer-review-manager";
 
 export const Route = createFileRoute("/admin/diagnostics")({
   ssr: false,
   beforeLoad: requireOperator,
-  head: () => ({ meta: [{ title: "관리자 | 더 위드 사장님나침반" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [
+    { title: "상담·상품·후기 관리 | 더 위드 사장님나침반" },
+    { name: "description", content: "운영자 전용 창업 진단 신청, 상담, 상품 및 실제 고객 후기 관리 화면입니다." },
+    { property: "og:title", content: "상담·상품·후기 관리 | 더 위드 사장님나침반" },
+    { property: "og:description", content: "운영자 전용 상담·상품·실제 고객 후기 관리." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" },
+  ] }),
   component: Admin,
 });
 
@@ -23,6 +31,7 @@ function Admin() {
   const [open, setOpen] = useState<string | null>(null);
   const rows = q.data ?? [];
   const count = (s: string) => rows.filter((r) => r.status === s).length;
+  const selected = rows.find((r) => r.id === open);
   return <SiteShell><section className="home-section"><div className="home-container">
     <p className="home-eyebrow">관리자 전용</p><h1 className="site-page-title">창업 진단 · 상담 신청 관리</h1>
     <p><Link to="/admin/applications" className="underline">컨설팅·강의 신청 관리로 이동</Link></p>
@@ -38,9 +47,10 @@ function Admin() {
       <div className="site-table-wrap"><table className="site-table"><thead><tr><th>신청일</th><th>이름</th><th>연락처</th><th>상담 방식</th><th>희망 일정</th><th>상태</th><th></th></tr></thead><tbody>
         {rows.map((r) => <tr key={r.id}><td>{r.created_at.slice(0, 10)}</td><td>{r.name}</td><td>{r.phone}</td><td>{r.consult_method}</td><td>{[r.preferred_date, r.preferred_time].filter(Boolean).join(" ") || "-"}</td><td>{r.status}</td><td><Button size="sm" variant="outline" onClick={() => setOpen(open === r.id ? null : r.id)}>{open === r.id ? "닫기" : "상세 보기"}</Button></td></tr>)}
       </tbody></table></div>}
-    {open && rows.find((r) => r.id === open) && <Detail key={open} row={rows.find((r) => r.id === open)!} />}
+    {selected && <Detail key={selected.id} row={selected} />}
     <h2 className="site-sub">서비스 상품 관리</h2>
     <Products />
+    <CustomerReviewManager />
   </div></section></SiteShell>;
 }
 

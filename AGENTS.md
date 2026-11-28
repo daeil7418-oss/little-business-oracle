@@ -44,3 +44,5 @@ use the editor.
 - Keep the public introduction at the index route and submit lightweight consultations through the existing private application workflow; map interest to the stored concern and mark the initial analysis area as provisional rather than creating another data store.
 - Customer-site pages (/, /services, /diagnosis, /analysis-example, /checklist, /admin/diagnostics) share SiteShell; diagnosis rules and summaries live in pure src/lib/diagnosis.ts so the result restates answers and never judges startup success.
 - Diagnosis requests insert only through a public server function (admin client) and are readable/updatable only by operators via has_role RLS; service products are publicly readable and operator-edited; checklists are per-owner rows.
+- Homepage additions reuse the existing shell and tokens; each benefit image has an independent asset pointer so replacing one does not affect the others.
+- Customer reviews use a dedicated RLS-protected table; public reads project only consented published content with a publishable client, while management verifies the operator role and shares invalidated query caches.

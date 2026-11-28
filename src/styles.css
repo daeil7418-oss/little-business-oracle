@@ -2158,6 +2158,50 @@
 .dx-done { text-align: center; }
 .dx-done > svg { width: 48px; height: 48px; color: var(--primary); margin: 0 auto; }
 .dx-done .dx-summary { text-align: left; margin: 20px 0; }
+.home-hero-description { max-width: 680px; word-break: keep-all; }
+.home-hero h1.site-hero-title { word-break: keep-all; }
+.home-audiences { max-width: 780px; margin: 20px 0; display: grid; gap: 8px; }
+.home-audiences > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+.home-audiences dt { color: var(--primary); font-weight: 750; min-width: 126px; }
+.home-audiences dd { margin: 0; }
+.home-worry-group + .home-worry-group { margin-top: 32px; }
+.home-worry-group h3 { font-size: 22px; color: var(--primary); margin: 0 0 18px; }
+.home-benefit-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 54px; align-items: center; }
+.home-benefit-image { margin: 0; position: relative; aspect-ratio: 10 / 7; background: var(--muted); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+.home-benefit-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.home-benefit-image figcaption { position: absolute; bottom: 15%; inset-inline: 0; text-align: center; color: var(--muted-foreground); font-size: 17px; }
+.home-benefit-subtitle { font-weight: 650; margin: 20px 0 12px; }
+.home-benefit-inner .text-muted-foreground { margin-bottom: 24px; }
+.home-benefit-inner a { white-space: normal; height: auto; min-height: 56px; }
+.home-comparison-scroll { border: 1px solid var(--border); border-radius: 16px; }
+.home-comparison { width: 100%; min-width: 720px; table-layout: fixed; border-collapse: collapse; font-size: 18px; }
+.home-comparison th, .home-comparison td { text-align: left; vertical-align: top; padding: 24px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.home-comparison thead { background: var(--muted); }
+.home-comparison th:first-child { width: 26%; }
+.home-comparison th:last-child, .home-comparison td:last-child { background: var(--secondary); }
+.home-comparison thead th:last-child { color: var(--primary); }
+.home-comparison tbody tr:last-child > * { border-bottom: 0; }
+.home-reviews-empty { display: flex; align-items: center; justify-content: center; gap: 14px; padding-block: 36px; border-block: 1px solid var(--border); color: var(--muted-foreground); }
+.home-reviews-empty svg { color: var(--primary); flex-shrink: 0; }
+.home-real-review blockquote { margin: 0 0 24px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.home-real-review > p { margin-top: auto; margin-bottom: 0; color: var(--primary); }
+.home-review-editors { display: grid; gap: 22px; margin-top: 28px; }
+.home-closing { text-align: center; background: var(--greeting-background); }
+.home-closing-emphasis { color: var(--primary); font-size: 24px; font-weight: 750; margin: 18px 0; }
+.home-closing a { margin-top: 14px; }
+@media (max-width: 850px) {
+  .home-benefit-inner { grid-template-columns: 1fr; gap: 28px; }
+  .home-benefit-image { max-width: 580px; width: 100%; }
+}
+@media (max-width: 680px) {
+  .home-audiences { font-size: 17px; gap: 14px; }
+  .home-audiences > div { display: block; }
+  .home-benefit-inner a, .home-closing a { width: 100%; white-space: normal; height: auto; min-height: 56px; }
+  .home-comparison th, .home-comparison td { padding: 18px; }
+  .home-reviews-empty { align-items: flex-start; padding-block: 22px; }
+  .home-reviews-empty p { margin: 0; }
+  .home-closing-emphasis { font-size: 21px; }
+}
 @media (max-width: 720px) {
   .home-hero h1.site-hero-title { font-size: 32px; }
   .site-page-title { font-size: 27px; }

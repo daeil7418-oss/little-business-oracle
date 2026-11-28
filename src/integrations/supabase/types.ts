@@ -266,6 +266,33 @@ export type Database = {
         }
         Relationships: []
       }
+      customer_reviews: {
+        Row: {
+          consent_confirmed: boolean
+          content: string
+          created_at: string
+          display_name: string
+          id: string
+          is_published: boolean
+        }
+        Insert: {
+          consent_confirmed?: boolean
+          content: string
+          created_at?: string
+          display_name: string
+          id?: string
+          is_published?: boolean
+        }
+        Update: {
+          consent_confirmed?: boolean
+          content?: string
+          created_at?: string
+          display_name?: string
+          id?: string
+          is_published?: boolean
+        }
+        Relationships: []
+      }
       daily_briefings: {
         Row: {
           briefing_date: string
