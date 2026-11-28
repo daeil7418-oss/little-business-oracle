@@ -54,3 +54,6 @@ use the editor.
 - Diagnosis requests have their own application number and use the existing caller-verified status lookup without exposing answer or contact data.
 - Public price guidance reads operator-managed proposal rows; confirmation is explicit and never enables checkout.
 - Checklist reads never seed rows; members explicitly create audience-specific owner rows, while guest checks persist only in browser storage.
+
+- Report downloads use saved analysis snapshots with PDF, XLSX and DOCX exports; revised PDFs are validated and attached separately without changing analysis or workflow status.
+- Revised report storage uses operator-verified signed uploads in the existing private bucket; metadata lives on each report or diagnosis and public lookup never selects it.

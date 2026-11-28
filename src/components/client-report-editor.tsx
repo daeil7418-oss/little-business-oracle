@@ -1,7 +1,8 @@
+import { ReportDownloads } from "@/components/report-downloads";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, Download, FileSpreadsheet, FileText, Save } from "lucide-react";
+import { Check, Save } from "lucide-react";
 import {
   confirmClientReport,
   getApplication,
@@ -10,22 +11,12 @@ import {
 } from "@/lib/clients.functions";
 import { clientTabs, displayName, type AnalysisView } from "@/lib/clients";
 import type { InventoryRow, Sale } from "@/lib/business";
-import {
-  clientReportFileName,
-  createClientReportExcelBlob,
-  createClientReportPdfBlob,
-  defaultAnalysisOpinion,
-  type ClientReport,
-  type ReportArea,
-} from "@/lib/client-report";
-import { deliverFile } from "@/lib/file-download";
+import { defaultAnalysisOpinion, type ReportArea } from "@/lib/client-report";
 
 const big = "text-[17px] leading-relaxed";
 const btn = "min-h-12 rounded-xl px-5 text-[17px] font-bold disabled:opacity-40";
 const primaryBtn = `${btn} bg-primary text-primary-foreground`;
 const ghostBtn = `${btn} border-2 border-border bg-card`;
-
-type Prepared = { blob: Blob; fileName: string } | null;
 
 export function ClientReportEditor({
   applicationId,
@@ -55,10 +46,9 @@ export function ClientReportEditor({
   });
   const [opinions, setOpinions] = useState<Record<string, string>>({});
   const [comment, setComment] = useState("");
-  const [busy, setBusy] = useState<"save" | "confirm" | "pdf" | "excel" | null>(null);
+  const [busy, setBusy] = useState<"save" | "confirm" | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [prepared, setPrepared] = useState<Prepared>(null);
   const initialized = useRef(false);
   const defaults = useRef<Record<string, string>>({});
   const requestedAreas = application.data?.areas;
@@ -123,7 +113,6 @@ export function ClientReportEditor({
   function editOpinion(value: string) {
     if (!active) return;
     setOpinions((current) => ({ ...current, [active.label]: value }));
-    setPrepared(null);
     setMessage("");
   }
   async function onSave() {
@@ -148,46 +137,10 @@ export function ClientReportEditor({
       await save();
       await confirmReport({ data: { applicationId } });
       await invalidate();
-      setPrepared(null);
-      setMessage("분석을 확정했습니다. 상태가 리포트 준비 완료로 바뀌었습니다.");
+        setMessage("분석을 확정했습니다. 상태가 리포트 준비 완료로 바뀌었습니다.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "분석을 확정하지 못했습니다.");
       await invalidate();
-    } finally {
-      setBusy(null);
-    }
-  }
-  function confirmedReport(): ClientReport {
-    if (!application.data || !review.data?.confirmedAt)
-      throw new Error("분석 확정 후 파일을 만들 수 있습니다.");
-    return {
-      businessName: displayName(application.data),
-      industry: application.data.industry ?? "",
-      confirmedAt: review.data.confirmedAt,
-      areas: areas.map((area) => ({ label: area.label, opinion: opinions[area.label] ?? "" })),
-      consultantComment: comment,
-      sales,
-      inventory,
-    };
-  }
-  async function prepare(kind: "pdf" | "excel") {
-    setBusy(kind);
-    setError("");
-    setMessage("");
-    setPrepared(null);
-    try {
-      const report = confirmedReport();
-      const blob =
-        kind === "pdf"
-          ? await createClientReportPdfBlob(report)
-          : await createClientReportExcelBlob(report);
-      setPrepared({
-        blob,
-        fileName: clientReportFileName(report, kind === "pdf" ? "pdf" : "xlsx"),
-      });
-      setMessage("파일이 준비되었습니다. 아래 저장 버튼을 눌러 주세요.");
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "리포트 파일을 만들지 못했습니다.");
     } finally {
       setBusy(null);
     }
@@ -221,8 +174,7 @@ export function ClientReportEditor({
           value={comment}
           onChange={(event) => {
             setComment(event.target.value);
-            setPrepared(null);
-            setMessage("");
+                    setMessage("");
           }}
           maxLength={10000}
           placeholder="사장님에게 전달할 설명과 다음 행동을 적어 주세요."
@@ -264,47 +216,11 @@ export function ClientReportEditor({
           {busy === "confirm" ? "확정 중…" : "분석 확정"}
         </button>
       </div>
-      <div className="border-t-2 border-border pt-5">
-        <h3 className="text-[20px] font-bold">확정 리포트 다운로드</h3>
-        <p className="mt-1 text-muted-foreground">
-          확정된 분야별 분석과 컨설턴트 코멘트를 PDF와 엑셀로 저장합니다.
-        </p>
-        {!confirmedAt && (
-          <p className="mt-3 rounded-xl bg-secondary p-4 font-semibold">
-            분석 확정 후 파일을 만들 수 있습니다.
-          </p>
-        )}
-        <div className="mt-3 flex flex-wrap gap-3">
-          <button
-            type="button"
-            className={ghostBtn}
-            disabled={!confirmedAt || busy !== null}
-            onClick={() => void prepare("pdf")}
-          >
-            <FileText className="mr-2 inline size-5" />
-            {busy === "pdf" ? "PDF 만드는 중…" : "PDF 준비"}
-          </button>
-          <button
-            type="button"
-            className={ghostBtn}
-            disabled={!confirmedAt || busy !== null}
-            onClick={() => void prepare("excel")}
-          >
-            <FileSpreadsheet className="mr-2 inline size-5" />
-            {busy === "excel" ? "엑셀 만드는 중…" : "엑셀 준비"}
-          </button>
-          {prepared && (
-            <button
-              type="button"
-              className={primaryBtn}
-              onClick={() => void deliverFile(prepared.blob, prepared.fileName)}
-            >
-              <Download className="mr-2 inline size-5" />
-              {prepared.fileName.endsWith(".pdf") ? "PDF 파일 저장" : "엑셀 파일 저장"}
-            </button>
-          )}
-        </div>
-      </div>
+      <ReportDownloads key={`${applicationId}-${confirmedAt}-${JSON.stringify(review.data?.opinions)}-${review.data?.consultantComment}`} report={application.data && confirmedAt ? {
+        businessName: displayName(application.data), industry: application.data.industry ?? "", confirmedAt,
+        areas: areas.map(area => ({ label: area.label, opinion: review.data?.opinions[area.label] ?? "" })),
+        consultantComment: review.data?.consultantComment ?? "", sales, inventory,
+      } : null} source={{ kind: "client", id: applicationId }} />
     </section>
   );
 }

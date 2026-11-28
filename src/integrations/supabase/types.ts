@@ -182,6 +182,7 @@ export type Database = {
           confirmed_at: string | null
           consultant_comment: string
           created_at: string
+          revised_report: Json | null
           updated_at: string
         }
         Insert: {
@@ -190,6 +191,7 @@ export type Database = {
           confirmed_at?: string | null
           consultant_comment?: string
           created_at?: string
+          revised_report?: Json | null
           updated_at?: string
         }
         Update: {
@@ -198,6 +200,7 @@ export type Database = {
           confirmed_at?: string | null
           consultant_comment?: string
           created_at?: string
+          revised_report?: Json | null
           updated_at?: string
         }
         Relationships: [
@@ -462,6 +465,7 @@ export type Database = {
           phone: string
           preferred_date: string | null
           preferred_time: string | null
+          revised_report: Json | null
           status: string
           updated_at: string
         }
@@ -480,6 +484,7 @@ export type Database = {
           phone: string
           preferred_date?: string | null
           preferred_time?: string | null
+          revised_report?: Json | null
           status?: string
           updated_at?: string
         }
@@ -498,6 +503,7 @@ export type Database = {
           phone?: string
           preferred_date?: string | null
           preferred_time?: string | null
+          revised_report?: Json | null
           status?: string
           updated_at?: string
         }

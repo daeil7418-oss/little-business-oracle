@@ -1,5 +1,10 @@
 # Tasks
 
+## Price wording and editable reports
+- [x] Remove customer-facing initial-proposal/unconfirmed wording without changing prices or silently enabling payments.
+- [x] Add Word-editable report download and PDF printing to existing private client reports.
+- [x] Store uploaded revised PDFs per client privately; verify download, edit-format contents, upload/readback and access.
+
 ## Second service readiness improvements
 - [x] Apply the confirmed public contact and one-year post-consultation retention wording.
 - [x] Add editable price proposals, brand/FAQ/terms navigation, audience questions and report assumptions.

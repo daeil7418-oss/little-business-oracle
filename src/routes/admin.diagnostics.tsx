@@ -1,3 +1,4 @@
+import { ReportDownloads } from "@/components/report-downloads";
 import { ServicePriceManager } from "@/components/service-price-manager";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -75,6 +76,7 @@ function Detail({ row }: { row: Row }) {
     <label className="dx-field dx-text">상담 내용 기록 · 메모<textarea rows={4} value={note} onChange={(e) => setNote(e.target.value)} /></label>
     <Button size="lg" disabled={m.isPending} onClick={() => m.mutate()}>{m.isPending ? "저장 중…" : "저장"}</Button>
     {m.isSuccess && <p role="status">저장했어요.</p>}{m.isError && <p className="dx-error">저장하지 못했어요.</p>}
+    <ReportDownloads key={`${row.id}-${row.updated_at}`} source={{ kind: "diagnosis", id: row.id }} report={{ businessName: row.name, industry: "상담 진단", confirmedAt: row.updated_at, areas: (row.summary ?? []).map(s => ({ label: s.label, opinion: s.value })), consultantComment: row.admin_note || "상담 분석 기록 없음", sales: [], inventory: [] }} />
   </div>;
 }
 

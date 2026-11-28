@@ -54,11 +54,11 @@ export function buildClientReportText(report: ClientReport): string {
     `확정일: ${report.confirmedAt.slice(0, 10)}`,
     "",
     "[경영 수치 요약]",
-    `총매출: ${won(m.revenue)}원`,
-    `거래 건수: ${won(m.transactions)}건`,
-    `평균 객단가: ${won(m.average)}원`,
-    `매출총이익: ${m.grossProfit === null ? "기록 없음" : `${won(m.grossProfit)}원`}`,
-    `매출총이익률: ${m.margin === null ? "기록 없음" : `${m.margin.toFixed(1)}%`}`,
+    `총매출: ${report.sales.length ? `${won(m.revenue)}원` : "기록 없음"}`,
+    `거래 건수: ${report.sales.length ? `${won(m.transactions)}건` : "기록 없음"}`,
+    `평균 객단가: ${report.sales.length ? `${won(m.average)}원` : "기록 없음"}`,
+    `매출총이익: ${!report.sales.length || m.grossProfit === null ? "기록 없음" : `${won(m.grossProfit)}원`}`,
+    `매출총이익률: ${!report.sales.length || m.margin === null ? "기록 없음" : `${m.margin.toFixed(1)}%`}`,
   ];
   for (const area of report.areas) {
     lines.push("", `[${area.label}]`, area.opinion || "기록 없음");
@@ -70,7 +70,8 @@ export function buildClientReportText(report: ClientReport): string {
 export async function createClientReportPdfBlob(report: ClientReport): Promise<Blob> {
   return createTextPdfBlob({
     title: `${report.businessName} 컨설팅 리포트`,
-    subtitle: `새빛온케어 · ${report.industry || "업종 기록 없음"} · 확정일 ${report.confirmedAt.slice(0, 10)}`,
+    subtitle: `더 위드 | 사장님나침반 · ${report.industry || "업종 기록 없음"} · 기준일 ${report.confirmedAt.slice(0, 10)}`,
+    author: "더 위드 | 사장님나침반",
     content: buildClientReportText(report),
     subject: "확정된 분야별 분석과 컨설턴트 코멘트",
     notes: [
@@ -134,7 +135,26 @@ export async function createClientReportExcelBlob(report: ClientReport): Promise
   });
 }
 
-export function clientReportFileName(report: ClientReport, extension: "pdf" | "xlsx"): string {
+export async function createClientReportWordBlob(report: ClientReport): Promise<Blob> {
+  const { Document, Packer, Paragraph, TextRun, HeadingLevel } = await import("docx");
+  const doc = new Document({
+    creator: "더 위드 | 사장님나침반",
+    title: `${report.businessName} 컨설팅 리포트`,
+    styles: { default: { document: { run: { font: "맑은 고딕", size: 24 }, paragraph: { spacing: { after: 160, line: 360 } } } } },
+    sections: [{ properties: {}, children: [
+      new Paragraph({ text: `${report.businessName} 컨설팅 리포트`, heading: HeadingLevel.TITLE }),
+      new Paragraph({ text: "더 위드 | 사장님나침반" }),
+      ...buildClientReportText(report).split("\n").map(line => new Paragraph({
+        children: [new TextRun({ text: line, bold: line.startsWith("[") })],
+        ...(line.startsWith("[") ? { heading: HeadingLevel.HEADING_2 } : {}),
+      })),
+      new Paragraph({ text: "매출총이익과 수익률은 영업비용을 제외한 값입니다. 실제 자료와 함께 검토해 주세요." }),
+    ] }],
+  });
+  return Packer.toBlob(doc);
+}
+
+export function clientReportFileName(report: ClientReport, extension: "pdf" | "xlsx" | "docx"): string {
   const safeName = report.businessName.replace(/[\\/:*?"<>|]/g, "_").slice(0, 50) || "업체";
   return `${safeName}_컨설팅_리포트_${report.confirmedAt.slice(0, 10)}.${extension}`;
 }

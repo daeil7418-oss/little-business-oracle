@@ -4,6 +4,7 @@ import {
   defaultAnalysisOpinion,
   buildClientReportText,
   createClientReportExcelBlob,
+  createClientReportWordBlob,
   type ClientReport,
 } from "@/lib/client-report";
 import { STATUSES } from "@/lib/clients";
@@ -33,6 +34,24 @@ const report: ClientReport = {
 };
 
 describe("client report rules", () => {
+  it("keeps missing metrics unknown in consultation-only reports", () => {
+    const text = buildClientReportText({ ...report, sales: [] });
+    expect(text).toContain("총매출: 기록 없음");
+    expect(text).toContain("매출총이익: 기록 없음");
+    expect(text).not.toContain("총매출: 0원");
+  });
+  it("puts saved analysis and comment into a Word-editable DOCX", async () => {
+    const blob = await createClientReportWordBlob(report);
+    const bytes = await new Promise<ArrayBuffer>((resolve, reject) => {
+      const reader = new FileReader(); reader.onload = () => resolve(reader.result as ArrayBuffer); reader.onerror = () => reject(reader.error); reader.readAsArrayBuffer(blob);
+    });
+    const { default: JSZip } = await import("jszip");
+    const zip = await JSZip.loadAsync(bytes);
+    const xml = await zip.file("word/document.xml")?.async("string");
+    expect(xml).toContain("돼지국밥 매출을 유지하세요.");
+    expect(xml).toContain("다음 상담에서 점심 매출을 함께 확인합니다.");
+    expect(xml).toContain("행복분식");
+  });
   it("uses the requested six application statuses", () => {
     expect(STATUSES).toEqual([
       "승인 대기",

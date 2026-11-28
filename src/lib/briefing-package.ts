@@ -41,6 +41,7 @@ export async function createTextPdfBlob(options: {
   subtitle: string;
   content: string;
   subject: string;
+  author?: string;
   notes?: string[];
 }): Promise<Blob> {
   const [{ jsPDF }, fontResponse] = await Promise.all([
@@ -54,7 +55,7 @@ export async function createTextPdfBlob(options: {
   document.setFont("NanumGothic", "normal");
   document.setProperties({
     title: options.title,
-    author: "새빛온케어 AI 경영비서",
+    author: options.author ?? "새빛온케어 AI 경영비서",
     subject: options.subject,
   });
   const margin = 17;
