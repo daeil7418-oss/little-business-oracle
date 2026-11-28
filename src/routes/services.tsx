@@ -1,18 +1,21 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
-import { ProductGrid } from "@/components/homepage";
+import { ConsultationScope, ProductGrid } from "@/components/homepage";
 import { Button } from "@/components/ui/button";
-import { listProducts } from "@/lib/diagnosis.functions";
+import { serviceProductsQuery } from "@/lib/service-products-query";
 
 const ops = [
   { title: "지역 고객", text: "직접 만나 상담하고, 점포와 상권을 현장에서 함께 살펴봅니다." },
   { title: "전국 고객", text: "전화나 온라인 화상으로 상담하고, 분석 결과를 보고서로 전해 드립니다." },
-  { title: "비용 안내", text: "기본 상담료에 필요한 서비스만 더하는 방식입니다. 상담 후 맞춤 견적을 투명하게 알려드립니다." },
+  { title: "비용 안내", text: "기초 진단과 첫 상담은 무료입니다. 추가 분석과 실행 지원은 범위와 유료 견적을 먼저 확인한 뒤 선택합니다." },
 ];
 
 export const Route = createFileRoute("/services")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(serviceProductsQuery),
+  errorComponent: () => <p role="alert">서비스 안내를 불러오지 못했습니다. 잠시 후 다시 방문해 주세요.</p>,
+  notFoundComponent: () => <p>페이지를 찾을 수 없습니다.</p>,
   head: () => ({ meta: [
     { title: "서비스 소개 | 더 위드 사장님나침반" },
     { name: "description", content: "창업 아이템·상권·자금 분석부터 실행 계획과 개업 후 경영 관리까지, 더 위드의 서비스를 소개합니다." },
@@ -24,7 +27,7 @@ export const Route = createFileRoute("/services")({
 });
 
 function Services() {
-  const products = useQuery({ queryKey: ["service-products"], queryFn: () => listProducts() });
+  const products = useSuspenseQuery(serviceProductsQuery);
   return <SiteShell>
     <section className="home-section"><div className="home-container">
       <p className="home-eyebrow">서비스 소개</p>
@@ -34,7 +37,8 @@ function Services() {
     </div></section>
     <section className="home-section site-alt"><div className="home-container">
       <div className="home-section-heading"><div><p className="home-eyebrow">서비스 상품</p><h2>상황에 맞게 고르세요.</h2></div></div>
-      <ProductGrid products={products.data} loading={products.isLoading} />
+      <ConsultationScope />
+      <ProductGrid products={products.data.products} error={products.data.error} onRetry={() => void products.refetch()} />
       <div className="site-button-row"><Button variant="consultation" size="lg" asChild><Link to="/diagnosis">무료 창업 기초 진단 시작하기 <ArrowRight /></Link></Button><Button variant="outline" size="lg" asChild><Link to="/analysis-example">분석 결과 예시 보기</Link></Button></div>
     </div></section>
   </SiteShell>;

@@ -1,5 +1,10 @@
 # Tasks
 
+## Pre-publication final check
+- [x] Connect the supplied startup, profit and tailored-analysis photos independently and remove placeholder captions.
+- [x] Resolve product loading/errors and clarify six service steps versus eight diagnosis steps and confirmed free/paid scope.
+- [x] Verify consultation persistence and full desktop/mobile page, links and images; remove the test submission.
+
 ## Homepage targeted improvements
 - [x] Preserve the current brand/layout and update hero copy and separate both customer groups.
 - [x] Add three independent benefit image placeholders, HTML comparison, genuine-review section and closing CTA.

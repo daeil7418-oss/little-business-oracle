@@ -3,9 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, MessageCircleQuestion } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { listPublicReviews } from "@/lib/customer-reviews.functions";
-import startupImage from "@/assets/benefit-startup.png.asset.json";
-import profitImage from "@/assets/benefit-profit.png.asset.json";
-import customImage from "@/assets/benefit-custom.png.asset.json";
+import startupImage from "@/assets/startup-planning.png.asset.json";
+import profitImage from "@/assets/store-profit-review.png.asset.json";
+import customImage from "@/assets/tailored-business-consultation.png.asset.json";
 
 // Independent asset pointers: replace only the pointer for the corresponding benefit.
 const benefits = [
@@ -17,7 +17,7 @@ const benefits = [
 export function BenefitSections() {
   return <div>{benefits.map((b, i) => <section className={`home-section home-benefit${i % 2 === 0 ? " site-alt" : ""}`} aria-labelledby={`benefit-title-${i}`} key={b.topic}>
     <div className="home-container home-benefit-inner">
-      <figure className="home-benefit-image"><img src={b.image.url} alt={`${b.topic} 이미지 준비 중`} loading="lazy" width={800} height={560} /><figcaption>이미지 준비 중</figcaption></figure>
+      <figure className="home-benefit-image"><img src={b.image.url} alt={`${b.topic}을 위해 사업 자료를 살펴보는 장면`} loading="lazy" width={1029} height={768} /></figure>
       <div><p className="home-eyebrow">{b.topic}</p><h2 id={`benefit-title-${i}`}>{b.title}</h2><p className="home-benefit-subtitle">{b.subtitle}</p><p className="text-muted-foreground">{b.text}</p>
         <Button variant="outline" size="lg" asChild><Link to="/consulting-apply">{b.button}<ArrowRight /></Link></Button></div>
     </div>
@@ -25,7 +25,7 @@ export function BenefitSections() {
 }
 
 const comparisons = [
-  ["상담 비용이 부담스러워요.", "상담 범위와 비용은 제공자별로 다르므로 사전 확인이 필요합니다.", "기본 상담료와 선택형 추가 서비스 비용으로 구성하고, 서비스 범위와 비용을 사전에 안내합니다."],
+  ["상담 비용이 부담스러워요.", "상담 범위와 비용은 제공자별로 다르므로 사전 확인이 필요합니다.", "첫 상담은 무료이며, 상세 분석·보고서·현장 동행 등 추가 서비스의 범위와 유료 견적은 사전에 안내합니다."],
   ["상담을 받아도 실제 도움이 될까요?", "상담 결과물과 후속 지원 여부는 제공 서비스에 따라 다르므로 확인이 필요합니다.", "맞춤 분석 보고서, 표와 그래프, 실행 체크리스트 및 일정표를 제공합니다."],
   ["전문가의 분석을 믿을 수 있을까요?", "분석 기준, 활용 데이터, 전문가 경력은 제공자별로 다르므로 확인이 필요합니다.", "객관적인 자료와 분석 근거를 바탕으로 현실적인 가능성과 위험을 함께 검토합니다."],
 ];

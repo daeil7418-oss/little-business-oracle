@@ -1,7 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Homepage } from "@/components/homepage";
+import { serviceProductsQuery } from "@/lib/service-products-query";
 
 export const Route = createFileRoute("/")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(serviceProductsQuery),
+  errorComponent: () => <p role="alert">홈페이지를 불러오지 못했습니다. 잠시 후 다시 방문해 주세요.</p>,
+  notFoundComponent: () => <p>페이지를 찾을 수 없습니다.</p>,
   head: () => ({
     meta: [
       { title: "더 위드 : 사장님나침반 | 든든한 창업·경영 동반자" },

@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { SiteShell } from "@/components/site-shell";
-import { listProducts } from "@/lib/diagnosis.functions";
+import { serviceProductsQuery } from "@/lib/service-products-query";
+import { DIAGNOSIS_STEPS } from "@/lib/diagnosis";
+import { CONSULTATION_SCOPE } from "@/lib/consultation-scope";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, Check, ChartNoAxesCombined, MapPin, ShieldCheck, Coins, ChevronRight, Lightbulb, FileText, Route, MessageCircleQuestion } from "lucide-react";
@@ -28,12 +30,12 @@ const faqs = [
   { q: "꼭 창업을 해야 상담을 받을 수 있나요?", a: "아닙니다. 더 위드는 무조건 창업을 권하지 않습니다. 상황을 먼저 살펴보고, 시작하지 않는 것이 낫다면 그렇게 솔직하게 말씀드립니다." },
   { q: "자금 규모를 아직 모르는데 진단할 수 있나요?", a: "네. 금액을 모르시면 '아직 결정하지 않음'을 고르시면 됩니다. 상담 때 함께 정리해 드립니다." },
   { q: "멀리 살아도 상담이 되나요?", a: "지역 고객은 대면·현장 분석, 전국 고객은 전화나 온라인 화상으로 상담해 드립니다." },
-  { q: "비용은 얼마인가요?", a: "기본 상담료에 필요한 서비스만 고르는 방식입니다. 상황에 따라 달라 상담 후 맞춤 견적을 안내해 드립니다." },
+  { q: "비용은 얼마인가요?", a: "창업 기초 진단과 첫 상담은 무료입니다. 상세 분석·보고서·실행 지원·현장 동행·지속 관리는 필요한 항목만 선택하고, 범위와 비용을 확인한 뒤 진행합니다." },
   { q: "진단 결과로 성공 여부를 알려 주나요?", a: "진단은 입력하신 내용을 정리해 상담을 준비하는 단계입니다. 성공 가능성을 자동으로 판정하지 않고, 전문가가 직접 분석합니다." },
 ];
 
 export function Homepage() {
-  const products = useQuery({ queryKey: ["service-products"], queryFn: () => listProducts() });
+  const products = useSuspenseQuery(serviceProductsQuery);
   return (
     <SiteShell>
         <section className="home-hero" aria-labelledby="home-title">
@@ -64,12 +66,13 @@ export function Homepage() {
         </div></section>
         <BenefitSections />
         <section id="process" className="home-section site-alt" aria-labelledby="process-title"><div className="home-container">
-          <div className="home-section-heading"><div><p className="home-eyebrow">서비스 이용 절차</p><h2 id="process-title">여섯 걸음이면 충분합니다.</h2></div></div>
-          <ol className="site-steps">{steps.map((s, i) => <li key={s}><span>STEP {i + 1}</span><strong>{s}</strong></li>)}</ol>
+          <div className="home-section-heading"><div><p className="home-eyebrow">서비스 이용 절차 · {steps.length}단계</p><h2 id="process-title">상담부터 실행까지, 함께하는 순서입니다.</h2><p className="text-muted-foreground">아래는 전체 서비스 이용 순서입니다. 첫 단계인 창업 기초 진단은 {DIAGNOSIS_STEPS.length}단계 질문(마지막 입력 확인 포함)으로 진행되며, 유료 추가 서비스는 필요한 경우에만 선택합니다.</p></div></div>
+          <ol className="site-steps">{steps.map((s, i) => <li key={s}><span>{i + 1}단계</span><strong>{s}</strong></li>)}</ol>
         </div></section>
         <section className="home-section" aria-labelledby="product-title"><div className="home-container">
-          <div className="home-section-heading"><div><p className="home-eyebrow">서비스 상품 안내</p><h2 id="product-title">필요한 만큼만 고르세요.</h2></div><p>기본 상담료 + 선택형 추가 서비스</p></div>
-          <ProductGrid products={products.data} loading={products.isLoading} />
+          <div className="home-section-heading"><div><p className="home-eyebrow">서비스 상품 안내</p><h2 id="product-title">필요한 만큼만 고르세요.</h2></div><p>무료 첫 상담 + 선택형 유료 추가 서비스</p></div>
+          <ConsultationScope />
+          <ProductGrid products={products.data.products} error={products.data.error} onRetry={() => void products.refetch()} />
         </div></section>
         <section className="home-section site-alt" aria-labelledby="trust-title"><div className="home-container">
           <div className="home-section-heading"><div><p className="home-eyebrow">더 위드의 약속</p><h2 id="trust-title">무조건 창업을 권하지 않습니다.</h2></div><p>가능성과 위험을 솔직하게 알려드리고,<br />올바른 선택과 실행을 함께합니다.</p></div>
@@ -91,8 +94,12 @@ export function Homepage() {
   );
 }
 
-export function ProductGrid({ products, loading }: { products?: { id: string; name: string; summary: string; details: string; price_label: string }[] | undefined; loading: boolean }) {
-  if (loading) return <p className="text-muted-foreground">상품 안내를 불러오는 중이에요…</p>;
+export function ConsultationScope() {
+  return <div className="site-lead"><p><strong>{CONSULTATION_SCOPE.initialDirection.paid ? "유료" : "무료"} 안내</strong> · 창업 기초 진단, 첫 상담에서 현재 고민 확인과 준비 방향 안내.</p><p><strong>{CONSULTATION_SCOPE.detailedAnalysis.paid ? "유료" : "무료"} 추가 서비스</strong> · 상세 자료 분석, 맞춤 보고서, 실행 계획 지원, 현장 동행, 지속 관리. 진행 전 필요한 범위와 견적을 안내하고 동의 후 시작합니다.</p></div>;
+}
+
+export function ProductGrid({ products, error, onRetry }: { products?: { id: string; name: string; summary: string; details: string; price_label: string }[] | undefined; error: boolean; onRetry: () => void }) {
+  if (error) return <p className="text-muted-foreground" role="alert">상품 안내를 불러오지 못했습니다. <Button variant="link" onClick={onRetry}>다시 불러오기</Button></p>;
   if (!products?.length) return <p className="text-muted-foreground">상품 안내를 준비하고 있어요. 상담 때 자세히 안내해 드릴게요.</p>;
   return <div className="site-product-grid">{products.map((p) => <article key={p.id} className="home-service-card">
     <h3>{p.name}</h3><p>{p.summary}</p>

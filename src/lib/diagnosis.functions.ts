@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertOperator } from "@/lib/operator-check.server-safe";
 import { answersSchema, summarize, CHECKLIST_STATUSES, DEFAULT_CHECKLIST, DIAGNOSIS_STATUSES, requestSchema } from "@/lib/diagnosis";
@@ -48,10 +50,25 @@ export const updateDiagnosis = createServerFn({ method: "POST" })
   });
 
 export const listProducts = createServerFn({ method: "GET" }).handler(async () => {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data, error } = await supabaseAdmin.from("service_products").select("id,name,summary,details,price_label,sort_order").eq("is_active", true).order("sort_order");
-  if (error) return [];
-  return data;
+  try {
+    const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+    const url = process.env["SUPABASE_URL"];
+    if (!key || !url) throw new Error("Missing public configuration");
+    const client = createClient<Database>(url, key, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { fetch: (input, init) => {
+        const headers = new Headers(init?.headers);
+        if (key.startsWith("sb_") && headers.get("Authorization") === `Bearer ${key}`) headers.delete("Authorization");
+        headers.set("apikey", key);
+        return fetch(input, { ...init, headers, signal: AbortSignal.timeout(10_000) });
+      } },
+    });
+    const { data, error } = await client.from("service_products").select("id,name,summary,details,price_label,sort_order").eq("is_active", true).order("sort_order").limit(100);
+    if (error) throw error;
+    return { products: data, error: false };
+  } catch {
+    return { products: [], error: true };
+  }
 });
 
 export const updateProduct = createServerFn({ method: "POST" })

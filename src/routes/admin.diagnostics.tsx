@@ -5,7 +5,8 @@ import { useState } from "react";
 import { requireOperator } from "@/lib/operator-guard";
 import { SiteShell } from "@/components/site-shell";
 import { Button } from "@/components/ui/button";
-import { listDiagnostics, listProducts, updateDiagnosis, updateProduct } from "@/lib/diagnosis.functions";
+import { listDiagnostics, updateDiagnosis, updateProduct } from "@/lib/diagnosis.functions";
+import { serviceProductsQuery } from "@/lib/service-products-query";
 import { DIAGNOSIS_STATUSES } from "@/lib/diagnosis";
 import { CustomerReviewManager } from "@/components/customer-review-manager";
 
@@ -75,9 +76,10 @@ function Detail({ row }: { row: Row }) {
 }
 
 function Products() {
-  const q = useQuery({ queryKey: ["service-products"], queryFn: () => listProducts() });
+  const q = useQuery(serviceProductsQuery);
+  if (q.isError || q.data?.error) return <p role="alert">상품 안내를 불러오지 못했습니다. <Button variant="link" onClick={() => void q.refetch()}>다시 불러오기</Button></p>;
   if (!q.data) return <p>불러오는 중…</p>;
-  return <div className="site-product-grid">{q.data.map((p) => <ProductEditor key={p.id} p={p} />)}</div>;
+  return <div className="site-product-grid">{q.data.products.map((p) => <ProductEditor key={p.id} p={p} />)}</div>;
 }
 function ProductEditor({ p }: { p: { id: string; name: string; summary: string; details: string; price_label: string } }) {
   const save = useServerFn(updateProduct);
