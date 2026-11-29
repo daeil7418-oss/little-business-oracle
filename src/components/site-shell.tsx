@@ -37,7 +37,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
               </div>
             ))}
             {user && !isOperator && MEMBER_MENU.map((m) => <Link key={m.to} to={m.to} onClick={close}>{m.label}</Link>)}
-            {user && !isOperator && <Link to="/auth" onClick={close}>내 계정</Link>}
+            {!isOperator && <Link to="/application-status" onClick={close}>신청 결과 조회</Link>}
             {!user && <Link to="/auth" onClick={close}>로그인</Link>}
             {user && <SignOutButton onDone={close} />}
             {isOperator ? (

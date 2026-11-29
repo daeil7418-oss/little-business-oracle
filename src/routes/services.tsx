@@ -54,7 +54,7 @@ function Services() {
     <section className="home-section site-alt"><div className="home-container">
       <div className="home-section-heading"><div><p className="home-eyebrow">서비스 상품</p><h2>단계별 서비스 상품</h2></div></div>
       <ProductGrid products={products.data.products} error={products.data.error} onRetry={() => void products.refetch()} />
-      <div className="site-button-row"><Button variant="consultation" size="lg" asChild><Link to="/diagnosis">무료 창업 기초 진단 시작하기 <ArrowRight /></Link></Button><Button variant="outline" size="lg" asChild><Link to="/pricing">서비스 비용 확인하기</Link></Button><Button variant="outline" size="lg" asChild><Link to="/analysis-example">분석 결과 예시 보기</Link></Button></div>
+      <div className="site-button-row"><Button variant="consultation" size="lg" asChild><Link to="/diagnosis">무료 창업 기초 진단 시작하기 <ArrowRight /></Link></Button><Button variant="outline" size="lg" asChild><Link to="/analysis-example">분석 결과 예시 보기</Link></Button></div>
     </div></section>
     <ComparisonSection />
   </SiteShell>;

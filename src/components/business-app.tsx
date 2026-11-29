@@ -725,10 +725,9 @@ export function BusinessApp({
                 <Eye size={16} /> 고객 화면 보기
               </Button>
             )}
-            <Button variant="outline" size="sm" onClick={() => navigate({ to: "/auth" })}>
-              {user ? "내 계정" : "로그인"}
-            </Button>
-            {user && <SignOutButton />}
+            {user ? <SignOutButton /> : (
+              <Button variant="outline" size="sm" onClick={() => navigate({ to: "/auth" })}>로그인</Button>
+            )}
           </div>
         </header>
         <main className="content">
