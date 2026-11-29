@@ -2,6 +2,13 @@ import { describe, expect, it } from "vitest";
 import { CONSULTATION_INTERESTS, quickConsultationInput } from "@/lib/quick-consultation";
 
 describe("simple consultation applications", () => {
+  it("accepts a consultation without a requested date and preserves the chosen method", () => {
+    const result = quickConsultationInput("상담검증", "010-0000-1122", "신규창업", true, { customerType: "예비창업자", method: "전화 상담", concern: "준비 비용" });
+    if (result.kind !== "consulting") throw new Error("Wrong application kind");
+    expect(result.preferredSchedule).toBe("");
+    expect(result.consultMethod).toBe("전화 상담");
+    expect(result.concern).toBe("준비 비용");
+  });
   it("preserves customer type, method, schedule and main concern", () => {
     const result = quickConsultationInput("상담검증", "010-0000-1122", "경영개선", true, { customerType: "기존 자영업자", method: "온라인 화상 상담", schedule: "담당자와 조율", concern: "폐기 줄이기" });
     if (result.kind !== "consulting") throw new Error("Wrong application kind");

@@ -17,9 +17,7 @@ export const PUBLIC_MENU = [
   { to: "/assistant", label: "사장님 AI 비서", children: [] },
 ] as const;
 
-export const MEMBER_MENU = [
-  { to: "/startup", label: "창업·경영 상담" },
-] as const;
+export const MEMBER_MENU: ReadonlyArray<{ to: "/assistant"; label: string }> = [];
 
 export const FOOTER_LINKS = [
   { to: "/about", label: "더 위드 소개" },

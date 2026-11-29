@@ -64,6 +64,7 @@ import { ApplicationStatusLookup } from "./application-status";
 import { ClientDetailHeader, ClientPicker } from "./client-views";
 import { ClientReportEditor } from "./client-report-editor";
 import { ClientAiAnalysis } from "./client-ai";
+import { ConsultingOverview } from "./consulting-overview";
 import { ConsultationCalendar, ScheduleReminders } from "./consultation-schedule";
 import type { AnalysisView } from "@/lib/clients";
 import { normalizeInventory, latestInventory, type InventoryRow } from "@/lib/business";
@@ -86,7 +87,7 @@ type View =
   | "clientAI"
   | "calendar"
   | "consulting";
-const placeholderViews: string[] = ["lectures", "consulting"];
+const placeholderViews: string[] = ["lectures"];
 const formViews: string[] = [
   "consultingApply",
   "applicationStatus",
@@ -132,7 +133,6 @@ const MEMBER_SIDEBAR = [
   { view: "assistant", path: "/assistant", label: "사장님 AI 비서", icon: Sparkles },
   { view: "consultingApply", path: "/consulting-apply", label: "컨설팅 신청", icon: ClipboardList },
   { view: "lecturesApply", path: "/lectures-apply", label: "강의 신청", icon: Rocket },
-  { view: "startup", path: "/startup", label: "창업·경영 상담", icon: Rocket },
 ] as const;
 const nav = [
   { view: "dashboard", path: "/dashboard", label: "경영 대시보드", icon: ChartNoAxesCombined },
@@ -343,6 +343,7 @@ export function BusinessApp({
           ? "업체 상세"
           : "경영 대시보드");
   const isAdmin = isOperator;
+  const isAnalysisWorkspace = clientViews.includes(view);
   async function importFile(file: File, kind: "sales" | "inventory" = uploadType) {
     setImportError("");
     setImporting(true);
@@ -676,19 +677,19 @@ export function BusinessApp({
             도움말
           </Button>
           <div className="account">
-            <div className="avatar">사</div>
+            <div className="avatar">{isAdmin ? "관" : "사"}</div>
             <div>
-              <strong>{view === "dashboard" ? "컨설팅 업체" : "우리 가게"}</strong>
-              <small>{view === "dashboard" ? "업체별 경영 현황" : demo ? "가상 카페 · 체험 공간" : "내 사업 · 분석 공간"}</small>
+              <strong>{isAdmin ? "컨설팅 운영자" : "사장님"}</strong>
+              <small>{isAdmin ? "고객 신청 · 업체 분석 관리" : "상담 · 강의 신청"}</small>
             </div>
-            <Button
+            {!isAdmin && <Button
               variant="ghost"
               size="icon"
               aria-label="가게 정보"
               onClick={() => setModal("store")}
             >
               <ChevronDown size={14} />
-            </Button>
+            </Button>}
           </div>
         </div>
       </aside>
@@ -711,7 +712,7 @@ export function BusinessApp({
           <div className="top-actions">
             <span className="demo-status">
               <i className="demo-dot" />
-              {view === "dashboard" ? (dashboardClient ? "업체 자료 분석 중" : "업체 선택 대기") : demo ? "샘플 데이터로 체험 중" : "업로드 데이터 분석 중"}
+              {view === "dashboard" ? (dashboardClient ? "업체 자료 분석 중" : "업체 선택 대기") : isAdmin ? (isAnalysisWorkspace ? "업체 분석" : "컨설팅 운영 관리") : "상담 · 신청"}
             </span>
             <Button
               variant="ghost"
@@ -765,7 +766,7 @@ export function BusinessApp({
                     : view === "startup"
                       ? "실제 창업 질문을 입력하고 준비 순서를 확인해 보세요."
                       : view === "support"
-                        ? "공고에 적힌 근거로 내게 맞는 지원사업을 찾아보세요."
+                        ? "업체 조건에 맞는 공고를 확인하고 상담 피드백을 준비하세요."
                         : view === "consultingApply"
                           ? "고민되는 분야를 고르고 편하게 신청하세요."
                           : view === "applicationStatus"
@@ -773,14 +774,14 @@ export function BusinessApp({
                             : view === "lecturesApply"
                               ? "듣고 싶은 강의를 골라 신청하세요."
                               : view === "applications"
-                                ? "들어온 컨설팅·강의 신청을 한눈에 확인하세요."
+                                ? "컨설팅·강의 신청을 확인하고 접수·승인을 처리하세요."
+                                : view === "consulting"
+                                  ? "업체별 진행 상태와 확정 약속을 확인하세요."
                                 : "데이터를 바탕으로 더 나은 운영을 준비하세요."}
               </p>
             </div>
             <div className="heading-actions">
-              {!["assistant", "startup", "support", ...placeholderViews, ...formViews].includes(
-                view,
-              ) && (view !== "dashboard" || Boolean(dashboardClient)) && (
+              {isAnalysisWorkspace && view !== "clientAI" && (view !== "dashboard" || Boolean(dashboardClient)) && (
                 <Button variant="outline" onClick={() => setModal("upload")}>
                   <Upload size={14} />
                   데이터 업로드
@@ -797,7 +798,7 @@ export function BusinessApp({
                     리포트 다운로드
                   </Button>
                 </>
-              ) : view !== "clientAI" && view !== "calendar" ? (
+              ) : isAnalysisWorkspace && view !== "clientAI" ? (
                 <Button variant="outline" asChild>
                   <Link to={isOperator ? "/admin/analysis" : "/assistant"}>
                     <Sparkles />
@@ -819,6 +820,8 @@ export function BusinessApp({
             <ClientAiAnalysis />
           ) : view === "calendar" ? (
             <ConsultationCalendar />
+          ) : view === "consulting" ? (
+            <ConsultingOverview />
           ) : placeholderViews.includes(view) ? (
             <div className="storage-banner">준비 중입니다. 곧 이 화면에서 이용하실 수 있어요.</div>
           ) : view === "support" ? (
@@ -1151,14 +1154,16 @@ export function BusinessApp({
           <footer className="footer">
             <span className="flex items-center gap-1">
               <ShieldCheck size={12} />
-              {demo
+              {isAdmin
+                ? "고객 신청과 업체 자료는 운영자만 확인할 수 있습니다."
+                : demo
                 ? "이 화면의 매출·상품·재고는 가상 시연 데이터입니다."
                 : "매출·재고와 상담 기록은 내 계정에 저장됩니다."}
             </span>
             <span>더 위드 : 사장님나침반 · 작은 사업의 든든한 파트너</span>
           </footer>
         </main>
-        {!["assistant", "startup", "support", "clientAI", "calendar"].includes(view) && (
+        {isAnalysisWorkspace && view !== "clientAI" && (
           <Button className="floating-ai" asChild>
             <Link to={isOperator ? "/admin/analysis" : "/assistant"}>
               <Sparkles />

@@ -4,7 +4,7 @@ export const CONSULTATION_INTERESTS = ["신규창업", "가게인수", "경영�
 export type ConsultationInterest = (typeof CONSULTATION_INTERESTS)[number];
 
 /** Keep a lightweight enquiry in the existing private approval workflow. */
-export function quickConsultationInput(name: string, phone: string, interest: ConsultationInterest, consent: boolean, details?: { customerType: string; method: string; schedule: string; concern: string }, marketingConsent = false): ApplicationInput {
+export function quickConsultationInput(name: string, phone: string, interest: ConsultationInterest, consent: boolean, details?: { customerType: string; method: string; schedule?: string; concern: string }, marketingConsent = false): ApplicationInput {
   return applicationSchema.parse({
     kind: "consulting",
     name,
