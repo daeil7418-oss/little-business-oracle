@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Menu, Settings, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/brand-logo";
 import { useBusinessState } from "@/components/business-context";
@@ -27,22 +27,21 @@ export function SiteShell({ children }: { children: ReactNode }) {
                     <button type="button" className="home-nav-expand" aria-label={`${m.label} 하위 메뉴 ${openSub === m.to ? "닫기" : "열기"}`} aria-expanded={openSub === m.to} onClick={() => setOpenSub(openSub === m.to ? null : m.to)}>
                       <ChevronDown size={18} />
                     </button>
-                    {openSub === m.to && (
-                      <div className="home-nav-sub">
-                        {m.children.map((c) => <Link key={c.to} to={c.to} onClick={close}>{c.label}</Link>)}
-                      </div>
-                    )}
+                    <div className={openSub === m.to ? "home-nav-sub open" : "home-nav-sub"}>
+                      {m.children.map((c) => <Link key={c.label} to={c.to} onClick={close}>{c.label}</Link>)}
+                    </div>
                   </>
                 )}
               </div>
             ))}
             {user && !isOperator && MEMBER_MENU.map((m) => <Link key={m.to} to={m.to} onClick={close}>{m.label}</Link>)}
-            {user ? (
-              <Link to={isOperator ? "/assistant" : "/auth"} onClick={close}>{isOperator ? "관리자" : "내 계정"}</Link>
+            {user && !isOperator && <Link to="/auth" onClick={close}>내 계정</Link>}
+            {!user && <Link to="/auth" onClick={close}>로그인</Link>}
+            {isOperator ? (
+              <Button variant="outline" className="home-nav-apply" asChild><Link to="/dashboard" onClick={close}><Settings /> 관리자 모드</Link></Button>
             ) : (
-              <Link to="/auth" onClick={close}>로그인</Link>
+              <Button variant="consultation" className="home-nav-apply" asChild><Link to="/consulting-apply" onClick={close}>무료 1:1 상담 신청 <ArrowRight /></Link></Button>
             )}
-            <Button variant="consultation" className="home-nav-apply" asChild><Link to="/consulting-apply" onClick={close}>컨설팅 신청 <ArrowRight /></Link></Button>
           </nav>
           <Button variant="ghost" size="icon" className="home-menu-toggle" aria-label={menu ? "메뉴 닫기" : "메뉴 열기"} aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X /> : <Menu />}</Button>
         </div>

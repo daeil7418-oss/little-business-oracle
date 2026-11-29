@@ -1,3 +1,4 @@
+import { DailyBriefing } from "./daily-briefing";
 import { useServerFn } from "@tanstack/react-start";
 import { listApplications } from "@/lib/applications.functions";
 import { dashboardAvailability } from "@/lib/client-dashboard";
@@ -47,6 +48,7 @@ import {
   Rocket,
   HandCoins,
   SearchCheck,
+  Eye,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/brand-logo";
@@ -715,6 +717,11 @@ export function BusinessApp({
             >
               <Bell size={18} />
             </Button>
+            {isOperator && (
+              <Button variant="outline" size="sm" onClick={() => navigate({ to: "/" })}>
+                <Eye size={16} /> 고객 화면 보기
+              </Button>
+            )}
             <Button variant="outline" size="sm" onClick={() => navigate({ to: "/auth" })}>
               {user ? "내 계정" : "로그인"}
             </Button>
@@ -822,6 +829,9 @@ export function BusinessApp({
                   importing={importing}
                   importError={importError}
                 />
+              )}
+              {view === "dashboard" && isOperator && (
+                <DailyBriefing onAsk={() => navigate({ to: "/assistant" })} />
               )}
               {view === "dashboard" && (
                 <div className="mb-6 space-y-3">

@@ -1,11 +1,18 @@
 /** Public site menu order shared by the desktop and mobile header. */
 export const PUBLIC_MENU = [
-  { to: "/services", label: "서비스 안내", children: [
-    { to: "/analysis-example", label: "실전 분석 예시" },
-    { to: "/pricing", label: "가격 안내" },
+  { to: "/about", label: "왜 더 위드인가", children: [
+    { to: "/analysis-example", label: "실전 분석 리포트 미리보기" },
+    { to: "/faq", label: "자주 묻는 질문" },
   ] },
-  { to: "/diagnosis", label: "창업 진단", children: [{ to: "/checklist", label: "실행 체크리스트" }] },
-  { to: "/lectures-apply", label: "강의 신청", children: [] },
+  { to: "/diagnosis", label: "내 가게 무료 진단", children: [
+    { to: "/diagnosis", label: "창업 기초 진단" },
+    { to: "/checklist", label: "실행 체크리스트" },
+  ] },
+  { to: "/services", label: "서비스·비용 안내", children: [
+    { to: "/services", label: "핵심 서비스" },
+    { to: "/pricing", label: "서비스 비용 안내" },
+  ] },
+  { to: "/lectures-apply", label: "실전 강의", children: [] },
 ] as const;
 
 export const MEMBER_MENU = [
