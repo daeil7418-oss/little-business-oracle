@@ -50,6 +50,7 @@ import {
   SearchCheck,
   Eye,
 } from "lucide-react";
+import { SiteShell } from "@/components/site-shell";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/brand-logo";
 import { metrics, won, depletion, recommendedOrder, normalizeRows } from "@/lib/business";
@@ -614,6 +615,18 @@ export function BusinessApp({
       ))}
     </section>
   );
+  if (view === "consultingApply" || view === "lecturesApply" || view === "assistant") {
+    return (
+      <SiteShell>
+        <section className="home-section"><div className="home-container">
+          <h1 className="site-page-title">{title}</h1>
+          {view === "consultingApply" ? <ConsultingApply /> : view === "lecturesApply" ? <LectureApply /> : (
+            <ConsultationChat topic="customer" onLogin={() => navigate({ to: "/auth" })} />
+          )}
+        </div></section>
+      </SiteShell>
+    );
+  }
   return (
     <div className="app-shell">
       <aside className={`sidebar ${mobile ? "open" : ""}`}>
@@ -645,7 +658,7 @@ export function BusinessApp({
         ) : (
           <nav>
             {MEMBER_SIDEBAR.map((n) => (
-              <Link key={n.path} to={n.path} className={`nav-item ${view === n.view ? "active" : ""}`} onClick={() => setMobile(false)}>
+              <Link key={n.path} to={n.path} className={`nav-item ${view === (n.view as string) ? "active" : ""}`} onClick={() => setMobile(false)}>
                 <n.icon />
                 {n.label}
               </Link>
@@ -675,23 +688,6 @@ export function BusinessApp({
             <CircleHelp />
             도움말
           </Button>
-          {!isAdmin && (
-            <div className="account">
-              <div className="avatar">사</div>
-              <div>
-                <strong>사장님</strong>
-                <small>상담 · 강의 신청</small>
-              </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="가게 정보"
-                onClick={() => setModal("store")}
-              >
-                <ChevronDown size={14} />
-              </Button>
-            </div>
-          )}
         </div>
       </aside>
       <div className="main-shell">
@@ -758,9 +754,7 @@ export function BusinessApp({
               <p>
                 {view === "dashboard"
                   ? "선택한 업체의 자료와 경영 상태를 확인하세요."
-                  : view === "assistant"
-                    ? "창업과 가게 운영의 고민을 편하게 남겨 주세요."
-                    : view === "clientAI"
+                  : view === "clientAI"
                       ? "선택 업체의 고민과 자료를 검토하고 분석 의견을 정리하세요."
                     : view === "calendar"
                       ? "추가 자료 마감과 피드백·상담 약속을 확인하세요."
@@ -768,13 +762,9 @@ export function BusinessApp({
                       ? "실제 창업 질문을 입력하고 준비 순서를 확인해 보세요."
                       : view === "support"
                         ? "업체 조건에 맞는 공고를 확인하고 상담 피드백을 준비하세요."
-                        : view === "consultingApply"
-                          ? "고민되는 분야를 고르고 편하게 신청하세요."
-                          : view === "applicationStatus"
+                        : view === "applicationStatus"
                             ? "신청 진행 상태를 확인하고 요청받은 자료를 올리세요."
-                            : view === "lecturesApply"
-                              ? "듣고 싶은 강의를 골라 신청하세요."
-                              : view === "applications"
+                            : view === "applications"
                                 ? "컨설팅·강의 신청을 확인하고 접수·승인을 처리하세요."
                                 : view === "consulting"
                                   ? "업체별 진행 상태와 확정 약속을 확인하세요."
@@ -809,12 +799,8 @@ export function BusinessApp({
               ) : null}
             </div>
           </div>
-          {view === "consultingApply" ? (
-            <ConsultingApply />
-          ) : view === "applicationStatus" ? (
+          {view === "applicationStatus" ? (
             <ApplicationStatusLookup />
-          ) : view === "lecturesApply" ? (
-            <LectureApply />
           ) : view === "applications" ? (
             <ApplicationsList />
           ) : view === "clientAI" ? (

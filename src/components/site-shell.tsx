@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/brand-logo";
 import { useBusinessState } from "@/components/business-context";
 import { SERVICE_CONTACT } from "@/lib/consultation-scope";
+import { PageBackBar, PageNextStep } from "@/components/page-nav";
 import { FOOTER_LINKS, MEMBER_MENU, PUBLIC_MENU } from "@/lib/site-navigation";
 
 /** Shared public header and footer for the customer-facing site. */
@@ -46,7 +47,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           <Button variant="ghost" size="icon" className="home-menu-toggle" aria-label={menu ? "메뉴 닫기" : "메뉴 열기"} aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X /> : <Menu />}</Button>
         </div>
       </header>
-      <main>{children}</main>
+      <main><PageBackBar />{children}<PageNextStep /></main>
       <footer className="home-footer"><div className="home-container">
         <Link to="/" className="home-brand"><BrandLogo /><span>더 위드 | 사장님나침반</span></Link>
         <p>창업의 시작부터 경영의 성장까지, 더 위드가 함께합니다.</p>

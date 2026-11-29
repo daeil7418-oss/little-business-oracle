@@ -66,3 +66,6 @@ use the editor.
 - Derive schedule urgency in the shared pure KST helper and reuse it for operator reminders and calendar colors; retain distinct legacy appointments to avoid data loss.
 - /support is operator-only; customer 컨설팅 신청 and 사장님 AI 비서 have no submenus, so customers go straight to form or chat.
 - Reuse private applications for the operations overview to avoid parallel state.
+
+- Customer views (consulting-apply, lectures-apply, assistant) render inside SiteShell even for operators, so customer pages never show the operator sidebar.
+- SiteShell adds the shared back bar, next-step link and back-to-top button (src/components/page-nav.tsx) so every customer page navigates the same way.

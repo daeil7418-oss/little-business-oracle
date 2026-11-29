@@ -2385,3 +2385,14 @@ body :is(button, [data-slot="button"], .nav-item, input, select) {
 .schedule-calendar .schedule-date { color: var(--schedule-tone); border-radius: 6px; background: color-mix(in srgb, var(--schedule-tone) 12%, var(--card)); }
 .schedule-calendar .schedule-date button { color: var(--schedule-tone); font-weight: 700; border-bottom: 4px solid var(--schedule-tone); }
 .schedule-calendar .schedule-date button[data-selected-single=true] { background: var(--schedule-tone); color: var(--primary-foreground); }
+
+.page-back-bar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding-top: 20px; }
+.page-trail { display: flex; align-items: center; gap: 6px; color: var(--muted-foreground); font-size: 16px; }
+.page-trail a { display: inline-flex; align-items: center; gap: 4px; }
+.page-next-step { display: flex; justify-content: center; padding: 8px 0 48px; }
+.page-top-button { position: fixed; right: 20px; bottom: 96px; z-index: 40; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 12px; border-radius: 14px; background: var(--primary); color: var(--primary-foreground); font-size: 13px; box-shadow: 0 6px 18px rgb(0 0 0 / 0.2); }
+.core-services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 32px; }
+.core-services article { border: 1px solid var(--border); border-radius: 16px; padding: 22px; background: var(--card); }
+.core-services h3 { font-size: 20px; font-weight: 800; margin: 0 0 10px; }
+.core-services ul { margin: 0; padding-left: 18px; list-style: disc; line-height: 1.7; }
+@media (max-width: 768px) { .core-services { grid-template-columns: 1fr; } }
