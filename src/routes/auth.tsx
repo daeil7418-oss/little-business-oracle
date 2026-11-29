@@ -28,9 +28,6 @@ function AuthPage() {
           <BrandLogo className="lantern-header-logo" />
           <span>더 위드 <span className="lantern-brand-divider">:</span> 사장님나침반</span>
         </Link>
-        <Button variant="ghost" asChild>
-          <Link to="/consulting-apply">컨설팅 신청 <ArrowUpRight size={18} /></Link>
-        </Button>
       </header>
       <section className="lantern-hero" aria-labelledby="lantern-title">
         <img className="lantern-hero-photo" src={alleyPhoto.url} alt="사장님과 상담자가 함께 사업 자료를 점검하는 장면" fetchPriority="high" />
