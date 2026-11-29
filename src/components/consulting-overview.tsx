@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/client-views";
 import { listApplications } from "@/lib/applications.functions";
 import { STATUSES, displayName } from "@/lib/clients";
+import { ContactInquiryList } from "@/components/contact-inquiry";
 import { appointmentDisplay, publicAppointments } from "@/lib/consultation-schedule";
 
 export function ConsultingOverview() {
@@ -35,5 +36,6 @@ export function ConsultingOverview() {
         </tr>)}</tbody>
       </table>
     </div>}
+    <ContactInquiryList />
   </section>;
 }
