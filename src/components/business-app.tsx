@@ -108,7 +108,7 @@ const adminNav = [
 type MenuItem = { view: string; path: "/admin/analysis" | "/admin/calendar" | "/support" | "/admin/diagnostics" | "/admin/applications" | "/admin/consulting" | "/dashboard" | "/sales" | "/inventory" | "/profit" | "/operations"; label: string; icon: typeof Sparkles };
 const OPERATOR_MENU: { label: string; items: MenuItem[] }[] = [
   {
-    label: "신청 관리",
+    label: "신청·운영 관리",
     items: [
       { view: "diagnostics", path: "/admin/diagnostics", label: "창업 진단 관리", icon: SearchCheck },
       { view: "applications", path: "/admin/applications", label: "컨설팅 신청 목록", icon: ClipboardList },
@@ -125,7 +125,6 @@ const OPERATOR_MENU: { label: string; items: MenuItem[] }[] = [
       { view: "sales", path: "/sales", label: "매출 분석", icon: TrendingUp },
       { view: "inventory", path: "/inventory", label: "재고 관리", icon: Package },
       { view: "profit", path: "/profit", label: "수익성 분석", icon: Wallet },
-      { view: "operations", path: "/operations", label: "운영 관리", icon: ClipboardList },
     ],
   },
 ];

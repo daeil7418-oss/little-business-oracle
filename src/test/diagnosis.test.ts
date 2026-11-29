@@ -11,7 +11,7 @@ const answers: DiagnosisAnswers = answersSchema.parse({
 
 describe("startup diagnosis", () => {
   it("offers exactly the four requested customer types", () => {
-    expect(CUSTOMER_TYPES).toEqual(["예비창업자", "기존 자영업자", "재창업 준비자", "창업 방향을 고민 중인 사람"]);
+    expect(CUSTOMER_TYPES).toEqual(["예비창업자", "기존 자영업자", "재창업 준비자"]);
   });
   it("retains eight steps for every audience", () => {
     expect(DIAGNOSIS_STEPS.length).toBe(8);

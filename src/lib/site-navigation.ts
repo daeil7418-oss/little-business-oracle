@@ -4,10 +4,7 @@ export const PUBLIC_MENU = [
     { to: "/analysis-example", label: "실전 분석 리포트 미리보기" },
     { to: "/faq", label: "자주 묻는 질문" },
   ] },
-  { to: "/diagnosis", label: "내 가게 무료 진단", children: [
-    { to: "/diagnosis", label: "창업 기초 진단" },
-    { to: "/checklist", label: "실행 체크리스트" },
-  ] },
+  { to: "/diagnosis", label: "내 가게 무료 진단", children: [] },
   { to: "/services", label: "서비스·비용 안내", children: [
     { to: "/services", label: "핵심 서비스" },
     { to: "/pricing", label: "서비스 비용 안내" },
