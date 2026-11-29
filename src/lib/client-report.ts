@@ -2,8 +2,12 @@ import { latestInventory, metrics, won, type InventoryRow, type Sale } from "@/l
 import { createTextPdfBlob } from "@/lib/briefing-package";
 import { salesBackupRows, SALES_BACKUP_HEADERS } from "@/lib/sales-backup";
 import type { AnalysisView } from "@/lib/clients";
+import { CONSULTING_AREAS } from "@/lib/applications";
 
-export type ReportArea = { view: AnalysisView; label: string };
+export type ReportArea = { view: AnalysisView | "startup-cost" | "bookkeeping"; label: string };
+export function reportAreas(areas: string[]): ReportArea[] {
+  return CONSULTING_AREAS.filter(area => areas.includes(area.label)).map(area => ({ view: area.id, label: area.label }));
+}
 export type ClientReport = {
   businessName: string;
   industry: string;
@@ -16,10 +20,12 @@ export type ClientReport = {
 
 /** Calculation-based editable drafts; unknown records stay unknown. */
 export function defaultAnalysisOpinion(
-  view: AnalysisView,
+  view: ReportArea["view"],
   sales: Sale[],
   inventory: InventoryRow[],
 ): string {
+  if (view === "startup-cost") return "초기 투자비·보증금·권리금·고정비·예비자금: 기록 없음. 상담에서 받은 자료를 확인한 뒤 점검 의견을 작성해 주세요.";
+  if (view === "bookkeeping") return "장부 정리 현황·수입 및 지출 기록 방법: 기록 없음. 제공된 장부와 증빙을 확인한 뒤 정리 방법을 작성해 주세요.";
   const m = metrics(sales);
   if (view === "inventory") {
     const stock = latestInventory(inventory);
@@ -100,7 +106,7 @@ export async function createClientReportExcelBlob(report: ClientReport): Promise
   XLSX.utils.book_append_sheet(workbook, summary, "리포트 요약");
   const opinions = XLSX.utils.json_to_sheet(
     report.areas.map((area) => ({
-      "신청 분야": area.label,
+      "전문 분석 분야": area.label,
       "확정된 분석 의견": area.opinion || "기록 없음",
     })),
   );

@@ -4,6 +4,7 @@ import { assertOperator } from "@/lib/operator-check.server-safe";
 import { z } from "zod";
 import { createConsentRecord } from "@/lib/customer-consent";
 import { publicAppointments } from "@/lib/consultation-schedule";
+import { applicationPresentation } from "@/lib/application-presentation";
 import {
   applicationSchema,
   attachmentSchema,
@@ -52,6 +53,9 @@ export const submitApplication = createServerFn({ method: "POST" })
             industry: data.industry,
             concern: data.concern,
             business_name: data.businessName ?? "",
+            consultation_purpose: data.purpose ?? "",
+            preferred_schedule_text: data.preferredSchedule ?? "",
+            consult_method: data.consultMethod ?? "",
             status: "승인 대기",
           }
         : { kind: "lecture", lecture_title: data.lectureTitle, status: "신청" };
@@ -84,7 +88,7 @@ export const listApplications = createServerFn({ method: "POST" })
       .order("created_at", { ascending: false })
       .limit(500);
     if (error) throw new Error("신청 목록을 불러오지 못했습니다.");
-    return data;
+    return data.map(applicationPresentation);
   });
 
 /** Public: returns only workflow status after both secrets match. */
@@ -98,12 +102,7 @@ export const lookupApplication = createServerFn({ method: "POST" })
       .eq("kind", "consulting")
       .eq("application_number", normalizeApplicationNumber(data.applicationNumber))
       .maybeSingle();
-    if (!row) {
-      const { data: diagnosis } = await supabaseAdmin.from("startup_diagnostics").select("status,phone").eq("application_number", normalizeApplicationNumber(data.applicationNumber)).maybeSingle();
-      if (!diagnosis || phoneLastFour(diagnosis.phone) !== data.phoneLast4) throw new Error(LOOKUP_ERROR);
-      return { status: "승인 대기" as const, requestMessage: "", rejectionReason: "", consultationStatus: diagnosis.status };
-    }
-    if (phoneLastFour(row.phone) !== data.phoneLast4) throw new Error(LOOKUP_ERROR);
+    if (!row || phoneLastFour(row.phone) !== data.phoneLast4) throw new Error(LOOKUP_ERROR);
     return {
       status: z.enum(STATUSES).parse(row.status),
       requestMessage: row.material_request_message,

@@ -8,6 +8,7 @@ import { useBusinessState } from "@/components/business-context";
 import { FilePicker } from "@/components/file-picker";
 import { ConsentRecord } from "@/components/consent-record";
 import { ScheduleEditor } from "@/components/consultation-schedule";
+import { InitialAnalysisAreas } from "@/components/initial-analysis-areas";
 import { supabase } from "@/integrations/supabase/client";
 import {
   createOperatorUploadUrls,
@@ -338,12 +339,14 @@ export function ClientDetailHeader({
   );
   const info: [string, string][] = [
     ["업체명", displayName(r)],
-    ["구분", r.applicant_type],
+    ["고객 유형", r.applicant_type],
     ["이름", r.name],
     ["연락처", r.phone],
     ["업종", r.industry || "-"],
     ["고민", r.concern || "-"],
-    ["희망 일정", r.preferred_date ? `${r.preferred_date} ${r.preferred_slot ?? ""}` : "-"],
+    ["상담 목적", r.consultation_purpose || "-"],
+    ["상담 방식", r.consult_method || "담당자와 조율"],
+    ["희망 일정 (미확정)", r.preferred_schedule_text || [r.preferred_date, r.preferred_slot].filter(Boolean).join(" ") || "담당자와 조율"],
     ["신청일", format(new Date(r.created_at), "yyyy-MM-dd")],
   ];
   return (
@@ -369,17 +372,19 @@ export function ClientDetailHeader({
         <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
           {info.map(([k, v]) => (
             <div key={k} className="flex gap-3">
-              <dt className="w-20 shrink-0 font-bold">{k}</dt>
+              <dt className="w-32 shrink-0 font-bold">{k}</dt>
               <dd className="break-all">{v}</dd>
             </div>
           ))}
           <div className="flex gap-3 sm:col-span-2">
-            <dt className="w-20 shrink-0 font-bold">신청 분야</dt>
-            <dd>{r.areas.join(", ")}</dd>
+            <dt className="w-32 shrink-0 font-bold">전문 분석 분야</dt>
+            <dd>{r.areas.join(", ") || "상담 후 확인"}</dd>
           </div>
         </dl>
         <ConsentRecord value={r.consent_record} />
+        {r.diagnosis_id && <details><summary className="font-bold">무료 기초 진단 답변</summary><dl className="dx-summary">{r.diagnosisSummary.map(item => <div key={item.label}><dt>{item.label}</dt><dd>{item.value}</dd></div>)}</dl></details>}
       </section>
+      {!r.areas.length && <InitialAnalysisAreas applicationId={r.id} />}
       {r.status === "승인 대기" && <ApplicationReview id={r.id} />}
       <ScheduleEditor key={r.id} applicationId={r.id} value={r.consultation_schedule} />
       {r.status === "자료 요청" && (

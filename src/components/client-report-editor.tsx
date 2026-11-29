@@ -4,15 +4,16 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, Save } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   confirmClientReport,
   getApplication,
   getClientReview,
   saveClientReview,
 } from "@/lib/clients.functions";
-import { clientTabs, displayName, type AnalysisView } from "@/lib/clients";
+import { canAnalyze, displayName, type AnalysisView } from "@/lib/clients";
 import type { InventoryRow, Sale } from "@/lib/business";
-import { defaultAnalysisOpinion, type ReportArea } from "@/lib/client-report";
+import { defaultAnalysisOpinion, reportAreas, type ReportArea } from "@/lib/client-report";
 
 const big = "text-[17px] leading-relaxed";
 const btn = "min-h-12 rounded-xl px-5 text-[17px] font-bold disabled:opacity-40";
@@ -27,7 +28,7 @@ export function ClientReportEditor({
   loading,
 }: {
   applicationId: string;
-  currentArea: AnalysisView;
+  currentArea: AnalysisView | null;
   sales: Sale[];
   inventory: InventoryRow[];
   loading: boolean;
@@ -46,6 +47,7 @@ export function ClientReportEditor({
     queryFn: () => getClient({ data: { applicationId } }),
   });
   const [opinions, setOpinions] = useState<Record<string, string>>({});
+  const [chosenArea, setChosenArea] = useState("");
   const [comment, setComment] = useState("");
   const [busy, setBusy] = useState<"save" | "confirm" | null>(null);
   const [message, setMessage] = useState("");
@@ -53,8 +55,9 @@ export function ClientReportEditor({
   const initialized = useRef(false);
   const defaults = useRef<Record<string, string>>({});
   const requestedAreas = application.data?.areas;
-  const areas: ReportArea[] = useMemo(() => clientTabs(requestedAreas ?? []), [requestedAreas]);
-  const active = areas.find((area) => area.view === currentArea) ?? areas[0];
+  const areas: ReportArea[] = useMemo(() => reportAreas(requestedAreas ?? []), [requestedAreas]);
+  const active = areas.find((area) => area.label === chosenArea) ?? areas.find((area) => area.view === currentArea) ?? areas[0];
+  useEffect(() => { setChosenArea(""); }, [currentArea]);
 
   useEffect(() => {
     if (
@@ -147,16 +150,17 @@ export function ClientReportEditor({
     }
   }
 
-  if (!active) return null;
+  if (!active || !application.data || !canAnalyze(application.data.status)) return null;
   const confirmedAt = review.data?.confirmedAt ?? null;
   return (
     <section className={`panel mt-5 space-y-5 p-5 ${big}`} aria-label="분석 의견과 리포트">
       <div>
         <h2 className="text-[22px] font-bold">분야별 분석 의견</h2>
         <p className="mt-1 text-muted-foreground">
-          현재 화면의 계산 결과로 만든 초안입니다. 내용을 직접 고친 뒤 저장할 수 있습니다.
+          {active.view === "startup-cost" || active.view === "bookkeeping" ? "상담에서 확인한 자료를 바탕으로 점검 의견을 작성해 주세요." : "현재 화면의 계산 결과로 만든 초안입니다. 내용을 직접 고친 뒤 저장할 수 있습니다."}
         </p>
       </div>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="전문 분석 분야">{areas.map(area => <Button key={area.label} variant={area.label === active.label ? "secondary" : "outline"} aria-pressed={area.label === active.label} onClick={() => setChosenArea(area.label)}>{area.label}</Button>)}</div>
       <ClientAiPanel key={`${applicationId}-${active.label}`} applicationId={applicationId} area={active.label} onApply={editOpinion} />
       <label className="block space-y-2">
         <span className="font-bold">{active.label} 분석 의견</span>

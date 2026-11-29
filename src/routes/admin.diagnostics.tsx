@@ -9,7 +9,7 @@ import { SiteShell } from "@/components/site-shell";
 import { Button } from "@/components/ui/button";
 import { listDiagnostics, updateDiagnosis, updateProduct } from "@/lib/diagnosis.functions";
 import { serviceProductsQuery } from "@/lib/service-products-query";
-import { DIAGNOSIS_STATUSES } from "@/lib/diagnosis";
+import { OperatorChecklists } from "@/components/operator-checklists";
 import { CustomerReviewManager } from "@/components/customer-review-manager";
 import { ConsentRecord } from "@/components/consent-record";
 
@@ -40,11 +40,11 @@ function Admin() {
     <p className="home-eyebrow">관리자 전용</p><h1 className="site-page-title">창업 진단 · 상담 신청 관리</h1>
     <p><Link to="/admin/applications" className="underline">컨설팅·강의 신청 관리로 이동</Link></p>
     <div className="site-stat-grid">
-      <div><span>신규 상담 신청</span><strong>{count("신규 신청") + count("접수 완료")}</strong></div>
+      <div><span>승인 대기</span><strong>{count("승인 대기")}</strong></div>
       <div><span>전체 고객 수</span><strong>{new Set(rows.map((r) => r.phone)).size}</strong></div>
-      <div><span>상담 예정</span><strong>{count("상담 예정") + count("상담 일정 조율 중")}</strong></div>
-      <div><span>분석 진행 중</span><strong>{count("분석 진행 중")}</strong></div>
-      <div><span>보고서 완료</span><strong>{count("보고서 완료")}</strong></div>
+      <div><span>자료 요청</span><strong>{count("자료 요청")}</strong></div>
+      <div><span>분석 중</span><strong>{count("분석 중")}</strong></div>
+      <div><span>리포트 준비 완료</span><strong>{count("리포트 준비 완료")}</strong></div>
     </div>
     <h2 className="site-sub">고객 목록</h2>
     {q.isLoading ? <p>불러오는 중…</p> : q.isError ? <p className="dx-error">목록을 불러오지 못했어요.</p> : !rows.length ? <p>아직 들어온 신청이 없어요.</p> :
@@ -56,15 +56,15 @@ function Admin() {
     <Products />
     <ServicePriceManager />
     <CustomerReviewManager />
+    <OperatorChecklists />
   </div></section></SiteShell>;
 }
 
 function Detail({ row }: { row: Row }) {
   const save = useServerFn(updateDiagnosis);
   const qc = useQueryClient();
-  const [status, setStatus] = useState(row.status);
   const [note, setNote] = useState(row.admin_note);
-  const m = useMutation({ mutationFn: () => save({ data: { id: row.id, status: status as never, adminNote: note } }), onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-diagnostics"] }) });
+  const m = useMutation({ mutationFn: () => save({ data: { id: row.id, adminNote: note } }), onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-diagnostics"] }) });
   return <div className="dx-card site-detail"><h3>{row.name} 님 상세</h3>
     <dl className="dx-summary">
       <div><dt>신청번호</dt><dd>{row.application_number}</dd></div>
@@ -74,7 +74,8 @@ function Detail({ row }: { row: Row }) {
       {row.summary ? row.summary.map((s) => <div key={s.label}><dt>{s.label}</dt><dd>{s.value}</dd></div>) : <div><dt>진단</dt><dd>진단 내용을 읽을 수 없어요.</dd></div>}
     </dl>
     <ConsentRecord value={row.consent_record} />
-    <label className="dx-field dx-text">진행 상태<select value={status} onChange={(e) => setStatus(e.target.value)}>{DIAGNOSIS_STATUSES.map((s) => <option key={s}>{s}</option>)}</select></label>
+    <p>진행 상태: <strong>{row.status}</strong></p>
+    {row.applicationId && <div className="site-button-row"><Button asChild><Link to="/admin/applications/$id" params={{ id: row.applicationId }}>신청 검토 · 약속 일정 · 분석 관리</Link></Button><Button variant="outline" asChild><Link to="/dashboard" search={{ client: row.applicationId }}>이 고객 대시보드</Link></Button></div>}
     <label className="dx-field dx-text">상담 내용 기록 · 메모<textarea rows={4} value={note} onChange={(e) => setNote(e.target.value)} /></label>
     <Button size="lg" disabled={m.isPending} onClick={() => m.mutate()}>{m.isPending ? "저장 중…" : "저장"}</Button>
     {m.isSuccess && <p role="status">저장했어요.</p>}{m.isError && <p className="dx-error">저장하지 못했어요.</p>}

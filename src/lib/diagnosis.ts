@@ -3,7 +3,8 @@ import { isValidPhone } from "@/lib/applications";
 import { marketingConsentSchema } from "@/lib/customer-consent";
 
 /** Browser-safe rules for the 8-step startup diagnosis and consultation request. */
-export const CUSTOMER_TYPES = ["예비창업자", "기존 자영업자", "재창업 준비자", "창업 방향을 고민 중인 사람"] as const;
+import { CUSTOMER_TYPES } from "@/lib/customer-types";
+export { CUSTOMER_TYPES } from "@/lib/customer-types";
 export const BRANCH_QUESTIONS = {
   "기존 자영업자": [
     { key: "sales", label: "어떤 업종을 얼마 동안 운영하셨고, 한 달 평균 매출은 얼마인가요?" },

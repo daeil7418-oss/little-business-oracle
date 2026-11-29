@@ -84,8 +84,11 @@ export type Database = {
           concern: string
           consent: boolean
           consent_record: Json | null
+          consult_method: string
+          consultation_purpose: string
           consultation_schedule: Json
           created_at: string
+          diagnosis_id: string | null
           id: string
           industry: string
           kind: string
@@ -94,6 +97,7 @@ export type Database = {
           name: string
           phone: string
           preferred_date: string | null
+          preferred_schedule_text: string
           preferred_slot: string | null
           rejection_reason: string
           status: string
@@ -108,8 +112,11 @@ export type Database = {
           concern?: string
           consent?: boolean
           consent_record?: Json | null
+          consult_method?: string
+          consultation_purpose?: string
           consultation_schedule?: Json
           created_at?: string
+          diagnosis_id?: string | null
           id?: string
           industry?: string
           kind: string
@@ -118,6 +125,7 @@ export type Database = {
           name: string
           phone: string
           preferred_date?: string | null
+          preferred_schedule_text?: string
           preferred_slot?: string | null
           rejection_reason?: string
           status?: string
@@ -132,8 +140,11 @@ export type Database = {
           concern?: string
           consent?: boolean
           consent_record?: Json | null
+          consult_method?: string
+          consultation_purpose?: string
           consultation_schedule?: Json
           created_at?: string
+          diagnosis_id?: string | null
           id?: string
           industry?: string
           kind?: string
@@ -142,12 +153,21 @@ export type Database = {
           name?: string
           phone?: string
           preferred_date?: string | null
+          preferred_schedule_text?: string
           preferred_slot?: string | null
           rejection_reason?: string
           status?: string
           user_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "applications_diagnosis_id_fkey"
+            columns: ["diagnosis_id"]
+            isOneToOne: true
+            referencedRelation: "startup_diagnostics"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       client_inventory_uploads: {
         Row: {

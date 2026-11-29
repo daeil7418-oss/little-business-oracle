@@ -1135,7 +1135,7 @@ export function BusinessApp({
                   </div>
                 </>
               )}
-              {view === "clientDetail" && applicationId && detailTab && (
+              {view === "clientDetail" && applicationId && (
                 <ClientReportEditor
                   key={applicationId}
                   applicationId={applicationId}

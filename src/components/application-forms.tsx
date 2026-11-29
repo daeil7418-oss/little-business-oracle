@@ -20,6 +20,7 @@ import {
   toggleArea,
 } from "@/lib/applications";
 import { listApplications, submitApplication } from "@/lib/applications.functions";
+import { customerTypeLabel } from "@/lib/customer-types";
 
 const big = "text-[17px] leading-relaxed";
 const btn = "min-h-14 rounded-xl px-6 text-[18px] font-bold disabled:opacity-40";
@@ -205,7 +206,7 @@ function About({
 }) {
   return (
     <>
-      <Field label="구분" required group>
+      <Field label="고객 유형" required group>
         <Choice options={APPLICANT_TYPES} value={type} onChange={setType} />
       </Field>
       <Field label="이름" required>
@@ -556,7 +557,7 @@ export function ApplicationsList() {
           <table className="w-full min-w-[1100px] text-left">
             <thead className="bg-secondary">
               <tr>
-                {["상태", "신청일", "업체명", "구분", "업종", "신청 분야", "희망 일정"].map((h) => (
+                {["상태", "신청일", "업체명", "고객 유형", "업종", "상담 목적 · 전문 분석 분야", "희망 일정 (미확정)"].map((h) => (
                   <th key={h} className="p-3">
                     {h}
                   </th>
@@ -590,11 +591,11 @@ export function ApplicationsList() {
                     </span>
                     <Link to="/dashboard" search={{ client: r.id }} onClick={(event) => { event.stopPropagation(); setClientId(r.id); }} className="mt-1 block text-sm text-primary underline">대시보드 보기</Link>
                   </td>
-                  <td className="p-3">{r.applicant_type}</td>
+                  <td className="p-3">{customerTypeLabel(r.applicant_type)}</td>
                   <td className="p-3">{r.industry || "-"}</td>
-                  <td className="p-3">{r.areas.join(", ")}</td>
+                  <td className="p-3">{r.consultation_purpose && <p>상담 목적: {r.consultation_purpose}</p>}{r.diagnosis_id && <p>무료 기초 진단 후 신청</p>}{r.areas.join(", ") || "전문 분석 분야: 상담 후 확인"}</td>
                   <td className="p-3 whitespace-nowrap">
-                    {r.preferred_date || "-"} {r.preferred_slot || ""}
+                    {r.preferred_schedule_text || [r.preferred_date, r.preferred_slot].filter(Boolean).join(" ") || "담당자와 조율"}
                   </td>
                 </tr>
               ))}
@@ -610,7 +611,7 @@ export function ApplicationsList() {
           <table className="w-full min-w-[640px] text-left">
             <thead className="bg-secondary">
               <tr>
-                {["신청일", "강의", "이름", "연락처", "구분"].map((h) => (
+                {["신청일", "강의", "이름", "연락처", "고객 유형"].map((h) => (
                   <th key={h} className="p-3">
                     {h}
                   </th>
@@ -628,7 +629,7 @@ export function ApplicationsList() {
                       {r.phone}
                     </a>
                   </td>
-                  <td className="p-3">{r.applicant_type}</td>
+                  <td className="p-3">{customerTypeLabel(r.applicant_type)}</td>
                 </tr>
               ))}
             </tbody>

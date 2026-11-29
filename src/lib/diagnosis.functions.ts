@@ -5,7 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertOperator } from "@/lib/operator-check.server-safe";
-import { answersSchema, summarize, CHECKLIST_STATUSES, DIAGNOSIS_STATUSES, requestSchema } from "@/lib/diagnosis";
+import { answersSchema, summarize, CHECKLIST_STATUSES, requestSchema } from "@/lib/diagnosis";
 
 /** Public: anyone can send a diagnosis + consultation request. Only operators read it back. */
 export const submitDiagnosis = createServerFn({ method: "POST" })
@@ -39,15 +39,17 @@ export const listDiagnostics = createServerFn({ method: "POST" })
     await assertOperator(context.supabase, context.userId);
     const { data, error } = await context.supabase.from("startup_diagnostics").select("*").order("created_at", { ascending: false }).limit(500);
     if (error) throw new Error("신청 목록을 불러오지 못했습니다.");
-    return data.map(({ answers, ...row }) => { const parsed = answersSchema.safeParse(answers); return { ...row, summary: parsed.success ? summarize(parsed.data) : null }; });
+    const { data: applications, error: appError } = await context.supabase.from("applications").select("id,diagnosis_id,status").in("diagnosis_id", data.map(row => row.id)).limit(500);
+    if (appError) throw new Error("신청 진행 상태를 불러오지 못했습니다.");
+    return data.map(({ answers, ...row }) => { const parsed = answersSchema.safeParse(answers); const application = applications?.find(a => a.diagnosis_id === row.id); return { ...row, status: application?.status ?? row.status, applicationId: application?.id ?? null, summary: parsed.success ? summarize(parsed.data) : null }; });
   });
 
 export const updateDiagnosis = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ id: z.string().uuid(), status: z.enum(DIAGNOSIS_STATUSES), adminNote: z.string().max(2000) }).parse(input))
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid(), adminNote: z.string().max(2000) }).parse(input))
   .handler(async ({ data, context }) => {
     await assertOperator(context.supabase, context.userId);
-    const { error } = await context.supabase.from("startup_diagnostics").update({ status: data.status, admin_note: data.adminNote, updated_at: new Date().toISOString() }).eq("id", data.id);
+    const { error } = await context.supabase.from("startup_diagnostics").update({ admin_note: data.adminNote, updated_at: new Date().toISOString() }).eq("id", data.id);
     if (error) throw new Error("저장하지 못했습니다.");
     return { ok: true };
   });

@@ -4,6 +4,9 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertOperator } from "@/lib/operator-check.server-safe";
 import { inventorySchema, saleSchema } from "@/lib/sales-storage";
 import { ANALYSIS_STATUSES, DEFAULT_MATERIAL_REQUEST } from "@/lib/clients";
+import { applicationPresentation } from "@/lib/application-presentation";
+import { AREA_LABELS } from "@/lib/applications";
+import { answersSchema, summarize } from "@/lib/diagnosis";
 
 const idSchema = z.object({ applicationId: z.string().uuid() });
 
@@ -34,7 +37,28 @@ export const getApplication = createServerFn({ method: "POST" })
       .maybeSingle();
     if (error) throw new Error("업체 정보를 불러오지 못했습니다.");
     if (!row) throw new Error("업체를 찾지 못했습니다.");
-    return row;
+    let diagnosisSummary: { label: string; value: string }[] = [];
+    if (row.diagnosis_id) {
+      const { data: diagnosis, error: diagnosisError } = await context.supabase.from("startup_diagnostics").select("answers").eq("id", row.diagnosis_id).single();
+      if (diagnosisError) throw new Error("진단 답변을 불러오지 못했습니다.");
+      const parsed = answersSchema.safeParse(diagnosis.answers);
+      if (parsed.success) diagnosisSummary = summarize(parsed.data);
+    }
+    return { ...applicationPresentation(row), diagnosisSummary };
+  });
+
+export const setInitialAnalysisAreas = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(idSchema.extend({ areas: z.array(z.enum(AREA_LABELS)).min(1).max(6) }))
+  .handler(async ({ context, data }) => {
+    await assertOperator(context.supabase, context.userId);
+    const { data: row, error: readError } = await context.supabase.from("applications").select("*").eq("id", data.applicationId).eq("kind", "consulting").single();
+    if (readError || !row || applicationPresentation(row).areas.length)
+      throw new Error("분석 분야가 미정인 신청만 설정할 수 있습니다.");
+    const presented = applicationPresentation(row);
+    const { data: saved, error } = await context.supabase.from("applications").update({ areas: data.areas, concern: presented.concern, consultation_purpose: presented.consultation_purpose, preferred_schedule_text: presented.preferred_schedule_text, consult_method: presented.consult_method, applicant_type: presented.applicant_type }).eq("id", row.id).eq("concern", row.concern).select("id").maybeSingle();
+    if (error || !saved) throw new Error("분석 분야를 저장하지 못했습니다. 화면을 새로고침해 주세요.");
+    return { ok: true };
   });
 
 export const reviewApplication = createServerFn({ method: "POST" })

@@ -41,7 +41,7 @@ use the editor.
 - Define business context and its consumer hook separately from the provider component so hot updates preserve the shared context identity.
 - Gate reused dashboard panels through the pure client-dashboard availability helper and retain client selection in dashboard search and shared state so missing data never falls back to unrelated rows.
 - Use shared semantic brand tokens across the public homepage, login, and workspace, and reuse the member form so visual renewal never changes authentication behavior.
-- Keep the public introduction at the index route and submit lightweight consultations through the existing private application workflow; map interest to the stored concern and mark the initial analysis area as provisional rather than creating another data store.
+- All intake uses shared customer types. Quick forms preserve purpose and preferences without guessed areas; diagnosis links atomically to applications, which own workflow and schedules.
 - Customer-site pages (/, /services, /diagnosis, /analysis-example, /checklist, /admin/diagnostics) share SiteShell; diagnosis rules and summaries live in pure src/lib/diagnosis.ts so the result restates answers and never judges startup success.
 - Diagnosis requests insert only through a public server function (admin client) and are readable/updatable only by operators via has_role RLS; service products are publicly readable and operator-edited; checklists are per-owner rows.
 - Homepage additions reuse the existing shell and tokens; each benefit image has an independent asset pointer so replacing one does not affect the others.
@@ -55,7 +55,7 @@ use the editor.
 - Public price guidance reads only explicitly published operator-managed rows; new prices default to private and operators retain draft access, so publication never enables checkout.
 - Checklist reads never seed rows; members explicitly create audience-specific owner rows, while guest checks persist only in browser storage.
 
-- Report downloads use saved analysis snapshots with PDF, XLSX and DOCX exports; revised PDFs are validated and attached separately without changing analysis or workflow status.
+- Reports include all six selected areas; four calculated workspaces stay separate from manual startup/bookkeeping opinions. Exports use saved snapshots; revised PDFs stay separate.
 - Revised report storage uses operator-verified signed uploads in the existing private bucket; metadata lives on each report or diagnosis and public lookup never selects it.
 - Institution guest routes use a separate browser-only synthetic-data provider, exclude the production business provider, and never call private read/write functions; this enables anonymous demonstrations without granting operator permissions.
 - Share consent terms and validation in a browser-safe module; save versioned consent with server timestamps on existing private applications, never infer marketing consent for legacy rows or expose it through public lookup.

@@ -1,6 +1,7 @@
 /** Browser-safe rules for consulting and lecture applications. */
 import { z } from "zod";
 import { marketingConsentSchema } from "@/lib/customer-consent";
+import { CUSTOMER_TYPES, customerTypeLabel } from "@/lib/customer-types";
 
 /** 1단계에서 고르는 6개 고민 분야 — 한 줄 요약과 함께 봐드리는 상세 내용을 담습니다. */
 export const CONSULTING_AREAS = [
@@ -99,7 +100,7 @@ export const MAX_FILES = 10;
 export const NO_FILE_NOTE = "자료가 없어도 신청할 수 있어요. 상담 때 함께 정리해 드려요";
 export const SALES_DATA_NOTE = "올려 주신 매출 자료는 컨설팅 분석에만 사용합니다";
 export function fileExt(name: string): string {
-  return name.includes(".") ? name.split(".").pop()!.toLowerCase() : "";
+  return name.includes(".") ? name.split(".").pop()?.toLowerCase() ?? "" : "";
 }
 /** Returns a plain-language reason when a file cannot be attached, otherwise null. */
 export function fileProblem(name: string, size: number, alreadyCount: number): string | null {
@@ -127,9 +128,9 @@ export const attachmentSchema = z.object({
     .max(MAX_FILES),
 });
 
-export const APPLICANT_TYPES = ["예비창업자", "자영업자"] as const;
+export const APPLICANT_TYPES = CUSTOMER_TYPES;
 export const SLOTS = ["오전", "오후", "저녁"] as const;
-export const PHONE_NUMBER = "010-0000-0000";
+export const PHONE_NUMBER = "010-6221-3324";
 export const DONE_MESSAGE = "신청이 완료되었습니다. 2일 안에 연락드릴게요";
 
 export function toggleArea(selected: string[], label: string): string[] {
@@ -144,7 +145,7 @@ export function isValidPhone(p: string): boolean {
 }
 
 const base = {
-  applicantType: z.enum(APPLICANT_TYPES),
+  applicantType: z.preprocess((value) => typeof value === "string" ? customerTypeLabel(value) : value, z.enum(APPLICANT_TYPES)),
   name: z.string().trim().min(1).max(50),
   phone: z.string().trim().regex(phoneRe),
   consent: z.literal(true),
@@ -154,9 +155,12 @@ export const applicationSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("consulting"),
     ...base,
-    areas: z.array(z.enum(AREA_LABELS)).min(1).max(6),
+    areas: z.array(z.enum(AREA_LABELS)).max(6),
     industry: z.string().trim().max(50),
-    concern: z.string().trim().max(200),
+    concern: z.string().trim().max(2000),
+    purpose: z.enum(["신규창업", "가게인수", "경영개선"]).optional(),
+    preferredSchedule: z.string().trim().max(100).optional(),
+    consultMethod: z.string().trim().max(50).optional(),
     businessName: z.string().trim().max(60).optional(),
   }),
   z.object({
@@ -164,5 +168,8 @@ export const applicationSchema = z.discriminatedUnion("kind", [
     ...base,
     lectureTitle: z.string().trim().min(1).max(100),
   }),
-]);
+]).superRefine((value, ctx) => {
+  if (value.kind === "consulting" && !value.areas.length && !value.purpose)
+    ctx.addIssue({ code: "custom", path: ["areas"], message: "분석 분야를 1개 이상 골라 주세요." });
+});
 export type ApplicationInput = z.infer<typeof applicationSchema>;
