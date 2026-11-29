@@ -1,3 +1,4 @@
+import { SignOutButton } from "@/components/sign-out-button";
 import { DailyBriefing } from "./daily-briefing";
 import { useServerFn } from "@tanstack/react-start";
 import { listApplications } from "@/lib/applications.functions";
@@ -727,6 +728,7 @@ export function BusinessApp({
             <Button variant="outline" size="sm" onClick={() => navigate({ to: "/auth" })}>
               {user ? "내 계정" : "로그인"}
             </Button>
+            {user && <SignOutButton />}
           </div>
         </header>
         <main className="content">
