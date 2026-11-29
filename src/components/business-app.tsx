@@ -104,7 +104,7 @@ const adminNav = [
     icon: ClipboardList,
   },
 ] as const;
-type MenuItem = { view: string; path: "/admin/analysis" | "/admin/calendar" | "/admin/diagnostics" | "/admin/applications" | "/admin/consulting" | "/dashboard" | "/sales" | "/inventory" | "/profit" | "/operations"; label: string; icon: typeof Sparkles };
+type MenuItem = { view: string; path: "/admin/analysis" | "/admin/calendar" | "/support" | "/admin/diagnostics" | "/admin/applications" | "/admin/consulting" | "/dashboard" | "/sales" | "/inventory" | "/profit" | "/operations"; label: string; icon: typeof Sparkles };
 const OPERATOR_MENU: { label: string; items: MenuItem[] }[] = [
   {
     label: "신청 관리",
@@ -113,6 +113,7 @@ const OPERATOR_MENU: { label: string; items: MenuItem[] }[] = [
       { view: "applications", path: "/admin/applications", label: "컨설팅 신청 목록", icon: ClipboardList },
       { view: "consulting", path: "/admin/consulting", label: "컨설팅 운영 현황", icon: ClipboardList },
       { view: "calendar", path: "/admin/calendar", label: "상담·피드백 캘린더", icon: CalendarDays },
+      { view: "support", path: "/support", label: "업체 맞춤 지원사업 찾기", icon: HandCoins },
     ],
   },
   {
@@ -132,7 +133,6 @@ const MEMBER_SIDEBAR = [
   { view: "consultingApply", path: "/consulting-apply", label: "컨설팅 신청", icon: ClipboardList },
   { view: "lecturesApply", path: "/lectures-apply", label: "강의 신청", icon: Rocket },
   { view: "startup", path: "/startup", label: "창업·경영 상담", icon: Rocket },
-  { view: "support", path: "/support", label: "지원사업 찾기", icon: HandCoins },
 ] as const;
 const nav = [
   { view: "dashboard", path: "/dashboard", label: "경영 대시보드", icon: ChartNoAxesCombined },

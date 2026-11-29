@@ -64,3 +64,4 @@ use the editor.
 - Client AI reads selected-client aggregates server-side after operator verification; customer chat has a separate topic without business context to prevent cross-mode disclosure.
 - Store per-application appointments in the existing private application row; verified public lookup projects appointments only and excludes internal notes.
 - Derive schedule urgency in the shared pure KST helper and reuse it for operator reminders and calendar colors; retain distinct legacy appointments to avoid data loss.
+- /support is operator-only; customer 컨설팅 신청 and 사장님 AI 비서 have no submenus, so customers go straight to form or chat.

@@ -12,19 +12,13 @@ export const PUBLIC_MENU = [
     { to: "/services", label: "핵심 서비스" },
     { to: "/pricing", label: "서비스 비용 안내" },
   ] },
-  { to: "/consulting-apply", label: "컨설팅 신청", children: [
-    { to: "/application-status", label: "신청 결과·약속 확인" },
-  ] },
+  { to: "/consulting-apply", label: "컨설팅 신청", children: [] },
   { to: "/lectures-apply", label: "강의 신청", children: [] },
-  { to: "/assistant", label: "사장님 AI 비서", children: [
-    { to: "/startup", label: "창업·경영 상담" },
-    { to: "/support", label: "지원사업 찾기" },
-  ] },
+  { to: "/assistant", label: "사장님 AI 비서", children: [] },
 ] as const;
 
 export const MEMBER_MENU = [
   { to: "/startup", label: "창업·경영 상담" },
-  { to: "/support", label: "지원사업 찾기" },
 ] as const;
 
 export const FOOTER_LINKS = [

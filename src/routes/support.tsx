@@ -1,7 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireOperator } from "@/lib/operator-guard";
 import { BusinessApp } from "@/components/business-app";
 
 export const Route = createFileRoute("/support")({
+  ssr: false,
+  beforeLoad: requireOperator,
   head: () => ({
     meta: [
       { title: "더 위드 : 사장님나침반 | 맞춤 지원사업" },
