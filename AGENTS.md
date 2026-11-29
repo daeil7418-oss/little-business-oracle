@@ -63,3 +63,4 @@ use the editor.
 - Public header shows the full menu with hover submenus above 768px; operators see '관리자 모드' instead of the consultation CTA, and the operator top bar has '고객 화면 보기', so mode switching never changes permissions.
 - Client AI reads selected-client aggregates server-side after operator verification; customer chat has a separate topic without business context to prevent cross-mode disclosure.
 - Store per-application appointments in the existing private application row; verified public lookup projects appointments only and excludes internal notes.
+- Derive schedule urgency in the shared pure KST helper and reuse it for operator reminders and calendar colors; retain distinct legacy appointments to avoid data loss.

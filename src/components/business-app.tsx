@@ -64,7 +64,7 @@ import { ApplicationStatusLookup } from "./application-status";
 import { ClientDetailHeader, ClientPicker } from "./client-views";
 import { ClientReportEditor } from "./client-report-editor";
 import { ClientAiAnalysis } from "./client-ai";
-import { ConsultationCalendar } from "./consultation-schedule";
+import { ConsultationCalendar, ScheduleReminders } from "./consultation-schedule";
 import type { AnalysisView } from "@/lib/clients";
 import { normalizeInventory, latestInventory, type InventoryRow } from "@/lib/business";
 
@@ -761,7 +761,7 @@ export function BusinessApp({
                     : view === "clientAI"
                       ? "선택 업체의 고민과 자료를 검토하고 분석 의견을 정리하세요."
                     : view === "calendar"
-                      ? "자료 마감과 피드백 약속, 상담 일정을 확인하세요."
+                      ? "추가 자료 마감과 피드백·상담 약속을 확인하세요."
                     : view === "startup"
                       ? "실제 창업 질문을 입력하고 준비 순서를 확인해 보세요."
                       : view === "support"
@@ -843,7 +843,10 @@ export function BusinessApp({
                 />
               )}
               {view === "dashboard" && isOperator && (
-                <DailyBriefing onAsk={() => navigate({ to: "/admin/analysis" })} />
+                <>
+                  <ScheduleReminders />
+                  <DailyBriefing onAsk={() => navigate({ to: "/admin/analysis" })} />
+                </>
               )}
               {view === "dashboard" && (
                 <div className="mb-6 space-y-3">

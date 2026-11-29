@@ -69,6 +69,10 @@
   --reading-leading: 1.8;
   --heading-leading: 1.5;
   --control-leading: 1.55;
+  --schedule-five: #1d4ed8;
+  --schedule-three: #15803d;
+  --schedule-one: #c2410c;
+  --schedule-overdue: #b91c1c;
 }
 @layer base {
   * {
@@ -2369,3 +2373,15 @@ body :is(button, [data-slot="button"], .nav-item, input, select) {
 }
 .home-navigation .home-nav-apply[data-slot], .home-navigation a.home-nav-apply { color: var(--primary); }
 .home-navigation a.home-nav-apply.bg-warm { color: var(--warm-foreground); }
+
+.schedule-five { --schedule-tone: var(--schedule-five); }
+.schedule-three { --schedule-tone: var(--schedule-three); }
+.schedule-one { --schedule-tone: var(--schedule-one); }
+.schedule-overdue { --schedule-tone: var(--schedule-overdue); }
+.schedule-future, .schedule-done { --schedule-tone: var(--muted-foreground); }
+.schedule-alert { color: var(--schedule-tone); background: color-mix(in srgb, var(--schedule-tone) 6%, var(--card)); border: 1px solid color-mix(in srgb, var(--schedule-tone) 30%, var(--border)); border-left: 5px solid var(--schedule-tone); border-radius: 6px; overflow-wrap: anywhere; }
+.schedule-legend { display: inline-flex; align-items: center; gap: 8px; color: var(--schedule-tone); font-weight: 700; }
+.schedule-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--schedule-tone); flex: none; }
+.schedule-calendar .schedule-date { color: var(--schedule-tone); border-radius: 6px; background: color-mix(in srgb, var(--schedule-tone) 12%, var(--card)); }
+.schedule-calendar .schedule-date button { color: var(--schedule-tone); font-weight: 700; border-bottom: 4px solid var(--schedule-tone); }
+.schedule-calendar .schedule-date button[data-selected-single=true] { background: var(--schedule-tone); color: var(--primary-foreground); }
