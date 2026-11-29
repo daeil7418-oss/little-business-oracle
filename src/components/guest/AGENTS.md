@@ -1,0 +1,1 @@
+- Institution guest routes use a separate browser-only synthetic-data provider, exclude the production business provider, and never call private read/write functions; this enables anonymous demonstrations without granting operator permissions.

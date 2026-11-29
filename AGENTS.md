@@ -57,7 +57,6 @@ use the editor.
 
 - Reports include all six selected areas; four calculated workspaces stay separate from manual startup/bookkeeping opinions. Exports use saved snapshots; revised PDFs stay separate.
 - Revised report storage uses operator-verified signed uploads in the existing private bucket; metadata lives on each report or diagnosis and public lookup never selects it.
-- Institution guest routes use a separate browser-only synthetic-data provider, exclude the production business provider, and never call private read/write functions; this enables anonymous demonstrations without granting operator permissions.
 - Share consent terms and validation in a browser-safe module; save versioned consent with server timestamps on existing private applications, never infer marketing consent for legacy rows or expose it through public lookup.
 - Public, member, operator and guest menus are defined as data (src/lib/site-navigation.ts, OPERATOR_MENU in business-app, src/components/guest/guest-nav.ts); the guest menu and entry link stay separate so the temporary demo can be removed without touching operator menus.
 - Public header (order matches page-nav next steps) shows the full menu with hover submenus above 768px; operators see '관리자 모드' instead of the consultation CTA, and the operator top bar has '고객 화면 보기', so mode switching never changes permissions.
