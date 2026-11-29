@@ -40,25 +40,16 @@ export function Homepage() {
         <p className="home-hero-note"><ShieldCheck /> 회원가입 없이 바로 시작할 수 있어요.</p>
       </div>
     </section>
-    <section className="home-section site-alt" data-home-section="공감" aria-labelledby="worry-title"><div className="home-container">
-      <p className="home-eyebrow">이런 고민, 혼자 하고 계신가요?</p><h2 id="worry-title">시작할 때도, 운영할 때도 함께 고민합니다.</h2>
-      <div className="home-worry-group"><h3>예비창업자의 고민</h3><div className="site-worry-grid">{worries.map((w) => <article key={w} className="site-worry"><MessageCircleQuestion /><p>{w}</p></article>)}</div></div>
-      <div className="home-worry-group"><h3>기존 자영업자의 고민</h3><div className="site-worry-grid">{ownerWorries.map((w) => <article key={w} className="site-worry"><MessageCircleQuestion /><p>{w}</p></article>)}</div></div>
-    </div></section>
-    <section id="services" data-home-section="해결" aria-label="내 사업에 맞는 해결 방법"><BenefitSections /></section>
     <section data-home-section="바로가기" className="home-section" aria-labelledby="quick-title"><div className="home-container">
       <p className="home-eyebrow">원하는 안내로 바로 가기</p><h2 id="quick-title">필요한 내용을 골라 확인하세요.</h2>
       <div className="site-worry-grid">{quickLinks.map((q) => <Link key={q.to} to={q.to} className="site-worry"><ArrowRight /><p><strong>{q.title}</strong><br />{q.text}</p></Link>)}</div>
     </div></section>
-    <section data-home-section="차별점" aria-labelledby="trust-title">
-      <div className="home-section site-alt"><div className="home-container"><p className="home-eyebrow">더 위드의 약속</p><h2 id="trust-title">무조건 시작하라고 권하지 않습니다.</h2><p>내 상황에 맞는 선택인지 먼저 살펴보고, 가능성과 현실적인 위험을 함께 안내합니다.</p><ul className="site-trust">{trust.map((t) => <li key={t}><ShieldCheck />{t}</li>)}</ul><Link to="/about" className="text-primary underline">더 위드의 운영 목적과 원칙 보기</Link></div></div>
-      <RealReviewsSection />
-    </section>
-    <section data-home-section="구매안내" aria-labelledby="process-title">
-      <div id="process" className="home-section site-alt"><div className="home-container"><p className="home-eyebrow">이용 절차 · 3단계</p><h2 id="process-title">무료 진단부터 맞춤 리포트까지</h2><p className="text-muted-foreground">상황 확인과 방향 안내는 무료이며, 유료 서비스는 범위와 비용에 동의하신 뒤에만 진행합니다.</p><ol className="site-steps">{steps.map((s, i) => <li key={s}><span>{i + 1}단계</span><strong>{s}</strong></li>)}</ol><div className="site-button-row"><Button variant="outline" size="lg" asChild><Link to="/pricing">서비스·비용 자세히 보기 <ArrowRight /></Link></Button><Button variant="outline" size="lg" asChild><Link to="/faq">자주 묻는 질문 보기</Link></Button></div></div></div>
-      <div id="consultation" className="home-consultation home-section"><div className="home-container home-consultation-inner"><div><p className="home-eyebrow">첫걸음은 가볍게</p><h2>전문가 상담 신청</h2><p className="text-muted-foreground">자료가 없어도 괜찮아요. 상황 확인과 방향 안내는 무료이며, 추가 유료 서비스는 범위와 비용에 동의하신 뒤에만 진행합니다.</p><div className="home-contact-note"><Check /> 회원가입 없이 신청<Check /> 상황 확인·방향 안내 무료</div><Button variant="link" className="p-0" asChild><Link to="/diagnosis">{DIAGNOSIS_STEPS.length}단계 무료 기초 진단 시작하기 <ChevronRight /></Link></Button></div><QuickConsultationForm /></div></div>
-    </section>
-    <div className="home-mobile-bar"><Button variant="consultation" size="lg" asChild><a href="#consultation">전문가 상담 신청 <ArrowRight /></a></Button></div>
+    <section id="consultation" data-home-section="상담안내" className="home-section site-alt" aria-labelledby="cta-title"><div className="home-container">
+      <p className="home-eyebrow">첫걸음은 가볍게</p><h2 id="cta-title">무료 진단과 상담을 받아보세요.</h2>
+      <p className="text-muted-foreground">자료가 없어도 괜찮아요. 상황 확인과 방향 안내는 무료이며, 추가 유료 서비스는 범위와 비용에 동의하신 뒤에만 진행합니다.</p>
+      <div className="site-button-row"><Button variant="consultation" size="lg" asChild><Link to="/consulting-apply">상담 신청하기 <ArrowRight /></Link></Button><Button variant="outline" size="lg" asChild><Link to="/diagnosis">{DIAGNOSIS_STEPS.length}단계 무료 진단 <ChevronRight /></Link></Button></div>
+    </div></section>
+    <div className="home-mobile-bar"><Button variant="consultation" size="lg" asChild><Link to="/consulting-apply">전문가 상담 신청 <ArrowRight /></Link></Button></div>
   </SiteShell>;
 }
 
