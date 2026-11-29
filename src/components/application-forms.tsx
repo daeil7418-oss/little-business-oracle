@@ -99,6 +99,11 @@ function Done({
             </Link>
           </div>
         )}
+        {!applicationNumber && (
+          <Link to="/application-status" className={`${primaryBtn} mt-6 inline-flex items-center justify-center`}>
+            신청 결과 확인
+          </Link>
+        )}
       </div>
       {areas && areas.length > 0 && (
         <AreaSummary areas={areas} title="신청해 주신 분야와 분석 내용" />
@@ -563,7 +568,7 @@ export function ApplicationsList() {
                 <tr
                   key={r.id}
                   className="cursor-pointer border-t border-border align-top hover:bg-secondary"
-                  onClick={() => { setClientId(r.id); void navigate({ to: "/dashboard", search: { client: r.id } }); }}
+                  onClick={() => { setClientId(r.id); void navigate({ to: "/admin/applications/$id", params: { id: r.id } }); }}
                 >
                   <td className="p-3 whitespace-nowrap">
                     <StatusBadge value={r.status === "자료 요청" ? "승인 · 자료 요청" : r.status} />
@@ -573,8 +578,8 @@ export function ApplicationsList() {
                   </td>
                   <td className="p-3">
                     <Link
-                      to="/dashboard"
-                      search={{ client: r.id }}
+                      to="/admin/applications/$id"
+                      params={{ id: r.id }}
                       className="font-bold text-primary underline"
                       onClick={(e) => { e.stopPropagation(); setClientId(r.id); }}
                     >
@@ -583,7 +588,7 @@ export function ApplicationsList() {
                     <span className="mt-1 block text-sm text-muted-foreground">
                       {r.application_number}
                     </span>
-                    <Link to="/admin/applications/$id" params={{ id: r.id }} onClick={(event) => event.stopPropagation()} className="mt-1 block text-sm text-primary underline">신청·자료 관리</Link>
+                    <Link to="/dashboard" search={{ client: r.id }} onClick={(event) => { event.stopPropagation(); setClientId(r.id); }} className="mt-1 block text-sm text-primary underline">대시보드 보기</Link>
                   </td>
                   <td className="p-3">{r.applicant_type}</td>
                   <td className="p-3">{r.industry || "-"}</td>

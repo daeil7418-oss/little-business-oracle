@@ -189,7 +189,10 @@ export function ClientPicker() {
   const { clientId, setClientId, isOperator } = useBusinessState();
   const clients = useClients();
   if (!isOperator) return null;
+  const selected = (clients.data ?? []).find((c) => c.id === clientId);
   return (
+    <>
+    {selected && <p className={`mb-2 font-bold ${big}`} data-testid="selected-client-name">분석 중인 업체: {displayName(selected)}</p>}
     <label className={`panel mb-4 p-4 flex flex-wrap items-center gap-3 ${big}`}>
       <span className="font-bold">업체 선택</span>
       <select
@@ -214,6 +217,7 @@ export function ClientPicker() {
         </Link>
       )}
     </label>
+    </>
   );
 }
 
@@ -291,6 +295,7 @@ export function ClientDetailHeader({
   importing: boolean;
   importError: string;
 }) {
+  const { setClientId } = useBusinessState();
   const get = useServerFn(getApplication);
   const openUrl = useServerFn(getAttachmentUrl);
   const q = useQuery({
@@ -348,7 +353,17 @@ export function ClientDetailHeader({
       <section className="panel space-y-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-[24px] font-bold">{displayName(r)}</h2>
-          <StatusBadge value={r.status} />
+          <div className="flex flex-wrap items-center gap-3">
+            <StatusBadge value={r.status} />
+            <Link
+              to="/dashboard"
+              search={{ client: r.id }}
+              onClick={() => setClientId(r.id)}
+              className={`${btn} inline-flex items-center bg-primary text-primary-foreground`}
+            >
+              이 업체 분석하기
+            </Link>
+          </div>
         </div>
         <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
           {info.map(([k, v]) => (

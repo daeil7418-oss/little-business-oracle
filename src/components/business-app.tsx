@@ -88,13 +88,6 @@ const formViews: string[] = [
   "applications",
 ];
 const clientViews: string[] = ["dashboard", "sales", "inventory", "profit", "operations", "clientDetail"];
-const PARTNER_ORDER: string[] = [
-  "assistant",
-  "consultingApply",
-  "applicationStatus",
-  "lecturesApply",
-  "support",
-];
 const adminNav = [
   {
     view: "applications",
@@ -102,6 +95,31 @@ const adminNav = [
     label: "컨설팅 신청 관리",
     icon: ClipboardList,
   },
+] as const;
+type MenuItem = { view: string; path: "/admin/diagnostics" | "/admin/applications" | "/admin/consulting" | "/dashboard" | "/sales" | "/inventory" | "/profit" | "/operations"; label: string; icon: typeof Sparkles };
+const OPERATOR_MENU: { label: string; items: MenuItem[] }[] = [
+  {
+    label: "신청 관리",
+    items: [
+      { view: "diagnostics", path: "/admin/diagnostics", label: "창업 진단 관리", icon: SearchCheck },
+      { view: "applications", path: "/admin/applications", label: "컨설팅 신청 목록", icon: ClipboardList },
+      { view: "consulting", path: "/admin/consulting", label: "컨설팅 운영 현황", icon: ClipboardList },
+    ],
+  },
+  {
+    label: "업체 분석",
+    items: [
+      { view: "dashboard", path: "/dashboard", label: "대시보드", icon: ChartNoAxesCombined },
+      { view: "sales", path: "/sales", label: "매출 분석", icon: TrendingUp },
+      { view: "inventory", path: "/inventory", label: "재고 관리", icon: Package },
+      { view: "profit", path: "/profit", label: "수익성 분석", icon: Wallet },
+      { view: "operations", path: "/operations", label: "운영 관리", icon: ClipboardList },
+    ],
+  },
+];
+const MEMBER_SIDEBAR = [
+  { view: "startup", path: "/startup", label: "창업·경영 상담", icon: Rocket },
+  { view: "support", path: "/support", label: "지원사업 찾기", icon: HandCoins },
 ] as const;
 const nav = [
   { view: "dashboard", path: "/dashboard", label: "경영 대시보드", icon: ChartNoAxesCombined },
@@ -301,6 +319,8 @@ export function BusinessApp({
     return [...map.values()].sort((a, b) => b.amount - a.amount);
   }, [selected]);
   const title =
+    (view === "assistant" ? "AI 경영비서" : undefined) ??
+    [...OPERATOR_MENU.flatMap((g) => g.items), ...MEMBER_SIDEBAR].find((n) => n.view === view)?.label ??
     [...nav, ...adminNav].find((n) => n.view === view)?.label ??
     (view === "startup"
       ? "창업 상담"
@@ -588,45 +608,46 @@ export function BusinessApp({
           <BrandLogo />
           <span className="workspace-brand-name">더 위드<span>사장님나침반</span></span>
         </Link>
-        {isAdmin && (
+        {isAdmin ? (
           <>
-            <div className="nav-label">내 사업 관리</div>
             <nav>
-              {[...nav.slice(0, 5), ...adminNav].map((n) => (
-                <Link
-                  key={n.view}
-                  to={n.path}
-                  className={`nav-item ${view === n.view ? "active" : ""}`}
-                  onClick={() => setMobile(false)}
-                >
-                  <n.icon />
-                  {n.label}
-                </Link>
-              ))}
+              <Link to="/assistant" className={`nav-item ${view === "assistant" ? "active" : ""}`} onClick={() => setMobile(false)}>
+                <Sparkles />
+                AI 경영비서
+                <span className="badge">AI</span>
+              </Link>
             </nav>
+            {OPERATOR_MENU.map((group) => (
+              <div key={group.label}>
+                <div className="nav-label mt-5">{group.label}</div>
+                <nav>
+                  {group.items.map((n) => (
+                    <Link
+                      key={n.path}
+                      to={n.path}
+                      className={`nav-item ${view === (n.view as string) ? "active" : ""}`}
+                      onClick={() => setMobile(false)}
+                    >
+                      <n.icon />
+                      {n.label}
+                    </Link>
+                  ))}
+                </nav>
+              </div>
+            ))}
           </>
-        )}
-        <div className={`nav-label ${isAdmin ? "mt-5" : ""}`}>사장님의 든든한 파트너</div>
-        <nav>
-          {nav
-            .slice(5)
-            .filter((n) => n.view !== "startup")
-            .sort((a, b) => PARTNER_ORDER.indexOf(a.view) - PARTNER_ORDER.indexOf(b.view))
-            .map((n) => (
-              <Link
-                key={n.view}
-                to={n.path}
-                className={`nav-item ${view === n.view ? "active" : ""}`}
-                onClick={() => setMobile(false)}
-              >
+        ) : (
+          <nav>
+            {MEMBER_SIDEBAR.map((n) => (
+              <Link key={n.path} to={n.path} className={`nav-item ${view === n.view ? "active" : ""}`} onClick={() => setMobile(false)}>
                 <n.icon />
                 {n.label}
-                {n.view === "assistant" && <span className="badge">AI</span>}
               </Link>
             ))}
-        </nav>
+          </nav>
+        )}
         <div className="sidebar-bottom">
-          <div className="sidebar-tip">
+          {isAdmin && <div className="sidebar-tip">
             <div className="flex items-center gap-2">
               <span className="text-primary">
                 <Sparkles size={16} />
@@ -643,7 +664,7 @@ export function BusinessApp({
                 경영비서에게 물어보기 <ArrowUpRight />
               </Link>
             </Button>
-          </div>
+          </div>}
           <Button variant="ghost" className="nav-item" onClick={() => setModal("help")}>
             <CircleHelp />
             도움말

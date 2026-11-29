@@ -1,3 +1,4 @@
+import { GUEST_ENTRY } from "@/components/guest/guest-nav";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { MemberAuth } from "@/components/member-auth";
@@ -44,7 +45,7 @@ function AuthPage() {
           <MemberAuth />
           <div className="lantern-guest">
             <Button variant="secondary" className="lantern-guest-button" asChild>
-              <Link to="/guest">기관 운영자 · 게스트로 둘러보기 <ArrowUpRight size={18} /></Link>
+              <Link to={GUEST_ENTRY.to}>{GUEST_ENTRY.label} <ArrowUpRight size={18} /></Link>
             </Button>
             <p>기관 체험에는 가상 자료만 표시됩니다.</p>
             <p>아직 회원이 아니어도 괜찮아요.</p>

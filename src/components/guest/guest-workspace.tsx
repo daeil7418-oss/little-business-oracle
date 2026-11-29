@@ -22,7 +22,7 @@ export function GuestWorkspace({ view }: { view: keyof typeof titles }) {
 }
 export function GuestApplications() {
   const { clients, change, select } = useGuest();
-  return <><h1 className="text-3xl font-bold">컨설팅 신청 관리</h1><p className="text-muted-foreground">가상 업체 {clients.length}곳</p><div className="table-scroll mt-5"><table className="product-table"><thead><tr><th>상태</th><th>업체명</th><th>업종</th><th>신청 분야</th><th>신청일</th><th>상세</th></tr></thead><tbody>{clients.map(c => <tr key={c.id}><td><span className="badge neutral">{change(c).status}</span></td><td><Link to="/guest" onClick={() => select(c.id)} className="font-bold text-primary underline">{c.name}</Link></td><td>{c.industry}</td><td>{c.areas.join(', ')}</td><td>2026-11-21</td><td><Button variant="outline" asChild><Link to="/guest/applications/$id" params={{ id: c.id }}>신청 상세</Link></Button></td></tr>)}</tbody></table></div></>;
+  return <><h1 className="text-3xl font-bold">컨설팅 신청 관리</h1><p className="text-muted-foreground">가상 업체 {clients.length}곳</p><div className="table-scroll mt-5"><table className="product-table"><thead><tr><th>상태</th><th>업체명</th><th>업종</th><th>신청 분야</th><th>신청일</th><th>상세</th></tr></thead><tbody>{clients.map(c => <tr key={c.id}><td><span className="badge neutral">{change(c).status}</span></td><td><Link to="/guest/applications/$id" params={{ id: c.id }} onClick={() => select(c.id)} className="font-bold text-primary underline">{c.name}</Link></td><td>{c.industry}</td><td>{c.areas.join(', ')}</td><td>2026-11-21</td><td><Button variant="outline" asChild><Link to="/guest/applications/$id" params={{ id: c.id }}>신청 상세</Link></Button></td></tr>)}</tbody></table></div></>;
 }
 function GuestPdfAttachment() {
   const [file, setFile] = useState<File | null>(null);
