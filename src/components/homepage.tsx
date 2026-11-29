@@ -1,5 +1,4 @@
 import { MarketingConsent, PrivacyNotice } from "@/components/privacy-notice";
-import { SITE_FAQS } from "@/lib/site-guidance";
 import { useState, type FormEvent } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { SiteShell } from "@/components/site-shell";
@@ -14,16 +13,20 @@ import { submitApplication } from "@/lib/applications.functions";
 import { CONSULTATION_INTERESTS, quickConsultationInput, type ConsultationInterest } from "@/lib/quick-consultation";
 import { DONE_MESSAGE, isValidPhone } from "@/lib/applications";
 import consultationPhoto from "@/assets/business-consultation.jpg.asset.json";
-import { BenefitSections, ComparisonSection, RealReviewsSection } from "@/components/homepage-additions";
+import { BenefitSections, RealReviewsSection } from "@/components/homepage-additions";
 
 const worries = ["내 상황에 맞는 업종은 무엇일까요?", "이 상권에서 장사가 될까요?", "창업에 필요한 돈과 남는 돈을 알고 싶어요."];
 const ownerWorries = ["매출은 있는데 실제로 남는 돈이 적어요.", "재료비와 운영비를 어떻게 줄일까요?", "우리 가게를 앞으로 어떻게 운영하면 좋을까요?"];
-const steps = ["창업 기초 진단", "전문가 상담", "맞춤형 창업 분석", "분석 보고서 제공", "실행 계획 수립", "선택형 지속 관리"];
+const steps = ["무료 진단 및 접수", "경영 자료 분석", "맞춤 리포트 전달"];
+const quickLinks = [
+  { to: "/diagnosis", title: "내 가게 무료 진단", text: "8단계 질문으로 내 상황 점검" },
+  { to: "/pricing", title: "서비스·비용 안내", text: "무료·유료 범위와 비용 확인" },
+  { to: "/lectures-apply", title: "강의 신청", text: "창업·경영 실전 강의 신청" },
+  { to: "/consulting-apply", title: "컨설팅 신청", text: "전문 분석 분야 선택 후 신청" },
+] as const;
 const trust = ["객관적인 데이터 기반 분석", "고객 상황을 고려한 맞춤 상담", "분석 결과 및 비용의 투명한 공개", "개인정보 및 사업 정보 보호", "과장된 성공이나 수익을 약속하지 않는 정직함"];
-const faqs = SITE_FAQS;
 
 export function Homepage() {
-  const products = useSuspenseQuery(serviceProductsQuery);
   return <SiteShell>
     <section className="home-hero" data-home-section="첫화면" aria-labelledby="home-title">
       <img src={consultationPhoto.url} alt="사업 자료를 함께 살펴보는 상담 안내 이미지" className="home-hero-photo" fetchPriority="high" />
@@ -43,18 +46,16 @@ export function Homepage() {
       <div className="home-worry-group"><h3>기존 자영업자의 고민</h3><div className="site-worry-grid">{ownerWorries.map((w) => <article key={w} className="site-worry"><MessageCircleQuestion /><p>{w}</p></article>)}</div></div>
     </div></section>
     <section id="services" data-home-section="해결" aria-label="내 사업에 맞는 해결 방법"><BenefitSections /></section>
+    <section data-home-section="바로가기" className="home-section" aria-labelledby="quick-title"><div className="home-container">
+      <p className="home-eyebrow">원하는 안내로 바로 가기</p><h2 id="quick-title">필요한 내용을 골라 확인하세요.</h2>
+      <div className="site-worry-grid">{quickLinks.map((q) => <Link key={q.to} to={q.to} className="site-worry"><ArrowRight /><p><strong>{q.title}</strong><br />{q.text}</p></Link>)}</div>
+    </div></section>
     <section data-home-section="차별점" aria-labelledby="trust-title">
-      <div className="home-section site-alt"><div className="home-container"><p className="home-eyebrow">더 위드의 약속</p><h2 id="trust-title">무조건 시작하라고 권하지 않습니다.</h2><p>내 상황에 맞는 선택인지 먼저 살펴보고, 가능성과 현실적인 위험을 함께 안내합니다.</p><ul className="site-trust">{trust.map((t) => <li key={t}><ShieldCheck />{t}</li>)}</ul></div></div>
-      <ComparisonSection />
-    </section>
-    <section data-home-section="신뢰" aria-labelledby="faq-title">
-      <div className="home-section"><div className="home-container site-narrow"><p className="home-eyebrow">자주 묻는 질문</p><h2 id="faq-title">궁금한 점을 먼저 확인하세요.</h2><div className="site-faq">{faqs.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></div></div>
+      <div className="home-section site-alt"><div className="home-container"><p className="home-eyebrow">더 위드의 약속</p><h2 id="trust-title">무조건 시작하라고 권하지 않습니다.</h2><p>내 상황에 맞는 선택인지 먼저 살펴보고, 가능성과 현실적인 위험을 함께 안내합니다.</p><ul className="site-trust">{trust.map((t) => <li key={t}><ShieldCheck />{t}</li>)}</ul><Link to="/about" className="text-primary underline">더 위드의 운영 목적과 원칙 보기</Link></div></div>
       <RealReviewsSection />
-      <div className="home-section home-about"><div className="home-container site-narrow"><p className="home-eyebrow">더 위드 | 사장님나침반</p><h2>사장님의 시선에서 함께 계산하고 점검합니다.</h2><p className="home-about-message">혼자 고민하지 마세요. 창업을 준비하는 분과 가게를 운영하는 사장님이 객관적인 자료로 판단하고 실행 방향을 찾도록 함께하겠습니다.</p><p className="text-muted-foreground">과장된 성공 약속 대신, 제공된 매출·비용 자료와 확인 가능한 숫자로 분석하고 가정과 위험 요소를 함께 안내합니다. 현재 초기 운영 단계이며, 유료 서비스는 범위·결과물·비용을 설명하고 동의 후 진행합니다.</p><Link to="/about" className="text-primary underline">더 위드의 운영 목적과 원칙 보기</Link></div></div>
     </section>
-    <section data-home-section="구매안내" aria-labelledby="product-title">
-      <div className="home-section"><div className="home-container"><p className="home-eyebrow">서비스 이용 안내</p><h2 id="product-title">무료로 상황을 확인하고, 필요한 서비스만 선택하세요.</h2><ConsultationScope /><ProposedPricing /><details className="home-product-details"><summary>현재 등록된 서비스의 상세 내용 보기</summary><ProductGrid products={products.data.products} error={products.data.error} onRetry={() => void products.refetch()} /></details><p className="site-lead">경기·수도권 대면 상담 및 전국 온라인 상담</p><div className="site-button-row"><Button variant="consultation" size="lg" asChild><Link to="/diagnosis">무료 기초 진단 시작하기 <ArrowRight /></Link></Button><Button variant="outline" size="lg" asChild><a href="#consultation">전문가 상담 신청</a></Button></div></div></div>
-      <div id="process" className="home-section site-alt"><div className="home-container"><p className="home-eyebrow">서비스 이용 절차 · {steps.length}단계</p><h2>진단부터 선택형 관리까지, 함께하는 순서입니다.</h2><p className="text-muted-foreground">전체 서비스 이용 순서는 {steps.length}단계입니다. 첫 단계의 무료 기초 진단은 {DIAGNOSIS_STEPS.length}단계 질문(마지막 입력 확인 포함)입니다. 진단 후 상담 범위와 비용을 안내하고 고객 동의를 받은 뒤 유료 서비스를 진행합니다.</p><ol className="site-steps">{steps.map((s, i) => <li key={s}><span>{i + 1}단계</span><strong>{s}</strong></li>)}</ol></div></div>
+    <section data-home-section="구매안내" aria-labelledby="process-title">
+      <div id="process" className="home-section site-alt"><div className="home-container"><p className="home-eyebrow">이용 절차 · 3단계</p><h2 id="process-title">무료 진단부터 맞춤 리포트까지</h2><p className="text-muted-foreground">상황 확인과 방향 안내는 무료이며, 유료 서비스는 범위와 비용에 동의하신 뒤에만 진행합니다.</p><ol className="site-steps">{steps.map((s, i) => <li key={s}><span>{i + 1}단계</span><strong>{s}</strong></li>)}</ol><div className="site-button-row"><Button variant="outline" size="lg" asChild><Link to="/pricing">서비스·비용 자세히 보기 <ArrowRight /></Link></Button><Button variant="outline" size="lg" asChild><Link to="/faq">자주 묻는 질문 보기</Link></Button></div></div></div>
       <div id="consultation" className="home-consultation home-section"><div className="home-container home-consultation-inner"><div><p className="home-eyebrow">첫걸음은 가볍게</p><h2>전문가 상담 신청</h2><p className="text-muted-foreground">자료가 없어도 괜찮아요. 상황 확인과 방향 안내는 무료이며, 추가 유료 서비스는 범위와 비용에 동의하신 뒤에만 진행합니다.</p><div className="home-contact-note"><Check /> 회원가입 없이 신청<Check /> 상황 확인·방향 안내 무료</div><Button variant="link" className="p-0" asChild><Link to="/diagnosis">{DIAGNOSIS_STEPS.length}단계 무료 기초 진단 시작하기 <ChevronRight /></Link></Button></div><QuickConsultationForm /></div></div>
     </section>
     <div className="home-mobile-bar"><Button variant="consultation" size="lg" asChild><a href="#consultation">전문가 상담 신청 <ArrowRight /></a></Button></div>

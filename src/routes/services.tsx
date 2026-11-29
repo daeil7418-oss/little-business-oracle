@@ -3,6 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
 import { ConsultationScope, ProductGrid, ProposedPricing } from "@/components/homepage";
+import { ComparisonSection } from "@/components/homepage-additions";
 import { PageContextImage } from "@/components/page-context-image";
 import serviceImage from "@/assets/tailored-business-consultation.png.asset.json";
 import { Button } from "@/components/ui/button";
@@ -46,5 +47,6 @@ function Services() {
       <ProductGrid products={products.data.products} error={products.data.error} onRetry={() => void products.refetch()} />
       <div className="site-button-row"><Button variant="consultation" size="lg" asChild><Link to="/diagnosis">무료 창업 기초 진단 시작하기 <ArrowRight /></Link></Button><Button variant="outline" size="lg" asChild><Link to="/analysis-example">분석 결과 예시 보기</Link></Button></div>
     </div></section>
+    <ComparisonSection />
   </SiteShell>;
 }
