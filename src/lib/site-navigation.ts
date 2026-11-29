@@ -4,11 +4,11 @@ export const PUBLIC_MENU = [
     { to: "/analysis-example", label: "실전 분석 리포트 미리보기" },
     { to: "/faq", label: "자주 묻는 질문" },
   ] },
-  { to: "/diagnosis", label: "내 가게 무료 진단", children: [] },
   { to: "/services", label: "서비스·비용 안내", children: [
     { to: "/services", label: "핵심 서비스" },
     { to: "/pricing", label: "서비스 비용 안내" },
   ] },
+  { to: "/diagnosis", label: "내 가게 무료 진단", children: [] },
   { to: "/consulting-apply", label: "컨설팅 신청", children: [] },
   { to: "/lectures-apply", label: "강의 신청", children: [] },
   { to: "/assistant", label: "사장님 AI 비서", children: [] },

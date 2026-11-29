@@ -60,6 +60,7 @@ use the editor.
 - Institution guest routes use a separate browser-only synthetic-data provider, exclude the production business provider, and never call private read/write functions; this enables anonymous demonstrations without granting operator permissions.
 - Share consent terms and validation in a browser-safe module; save versioned consent with server timestamps on existing private applications, never infer marketing consent for legacy rows or expose it through public lookup.
 - Public, member, operator and guest menus are defined as data (src/lib/site-navigation.ts, OPERATOR_MENU in business-app, src/components/guest/guest-nav.ts); the guest menu and entry link stay separate so the temporary demo can be removed without touching operator menus.
+- Public menu order matches the page-nav next-step flow (about → services → diagnosis → consulting) so navigation never feels reversed.
 - Public header shows the full menu with hover submenus above 768px; operators see '관리자 모드' instead of the consultation CTA, and the operator top bar has '고객 화면 보기', so mode switching never changes permissions.
 - Client AI reads selected-client aggregates server-side after operator verification; customer chat has a separate topic without business context to prevent cross-mode disclosure.
 - Store per-application appointments in the existing private application row; verified public lookup projects appointments only and excludes internal notes.

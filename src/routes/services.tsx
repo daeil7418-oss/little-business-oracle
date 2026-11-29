@@ -12,7 +12,6 @@ import { serviceProductsQuery } from "@/lib/service-products-query";
 const ops = [
   { title: "경기·수도권 고객", text: "직접 만나 상담하고, 점포와 상권을 현장에서 함께 살펴봅니다." },
   { title: "전국 고객", text: "전화나 온라인 화상으로 상담하고, 분석 결과를 보고서로 전해 드립니다." },
-  { title: "비용 안내", text: "기초 진단과 첫 상담은 무료입니다. 추가 분석과 실행 지원은 범위와 유료 견적을 먼저 확인한 뒤 선택합니다." },
 ];
 
 export const Route = createFileRoute("/services")({
