@@ -33,7 +33,7 @@ export const Route = createFileRoute("/api/public/consultation")({
         const parsed = z
           .object({
             question: z.string().min(1).max(2000),
-            topic: z.enum(["startup", "business"]),
+            topic: z.enum(["startup", "business", "customer"]),
             history: z
               .array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().max(10000) }))
               .max(10),
@@ -41,7 +41,7 @@ export const Route = createFileRoute("/api/public/consultation")({
           .safeParse(await request.json().catch(() => null));
         if (!parsed.success) return new Response("질문 형식을 확인해 주세요.", { status: 400 });
         const { buildAssistantContext } = await import("@/lib/assistant-context.server");
-        const operator = await isOperator(client as never, user.user.id);
+        const operator = parsed.data.topic === "business" && await isOperator(client as never, user.user.id);
         let summary: unknown = null;
         if (operator) try {
           summary = await buildAssistantContext(client, user.user.id, process.env["DATA_GO_KEY"]);

@@ -35,7 +35,9 @@ import { Route as ServicesRouteImport } from './routes/services'
 import { Route as StartupRouteImport } from './routes/startup'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as AdminAnalysisRouteImport } from './routes/admin.analysis'
 import { Route as AdminApplicationsRouteImport } from './routes/admin.applications'
+import { Route as AdminCalendarRouteImport } from './routes/admin.calendar'
 import { Route as AdminConsultingRouteImport } from './routes/admin.consulting'
 import { Route as AdminDiagnosticsRouteImport } from './routes/admin.diagnostics'
 import { Route as GuestIndexRouteImport } from './routes/guest.index'
@@ -179,9 +181,19 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminAnalysisRoute = AdminAnalysisRouteImport.update({
+  id: '/admin/analysis',
+  path: '/admin/analysis',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminApplicationsRoute = AdminApplicationsRouteImport.update({
   id: '/admin/applications',
   path: '/admin/applications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminCalendarRoute = AdminCalendarRouteImport.update({
+  id: '/admin/calendar',
+  path: '/admin/calendar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminConsultingRoute = AdminConsultingRouteImport.update({
@@ -272,7 +284,9 @@ export interface FileRoutesByFullPath {
   '/startup': typeof StartupRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
+  '/admin/analysis': typeof AdminAnalysisRoute
   '/admin/applications': typeof AdminApplicationsRoute
+  '/admin/calendar': typeof AdminCalendarRoute
   '/admin/consulting': typeof AdminConsultingRoute
   '/admin/diagnostics': typeof AdminDiagnosticsRoute
   '/guest/applications': typeof GuestApplicationsRoute
@@ -312,7 +326,9 @@ export interface FileRoutesByTo {
   '/startup': typeof StartupRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
+  '/admin/analysis': typeof AdminAnalysisRoute
   '/admin/applications': typeof AdminApplicationsRoute
+  '/admin/calendar': typeof AdminCalendarRoute
   '/admin/consulting': typeof AdminConsultingRoute
   '/admin/diagnostics': typeof AdminDiagnosticsRoute
   '/guest/applications': typeof GuestApplicationsRoute
@@ -354,7 +370,9 @@ export interface FileRoutesById {
   '/startup': typeof StartupRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
+  '/admin/analysis': typeof AdminAnalysisRoute
   '/admin/applications': typeof AdminApplicationsRoute
+  '/admin/calendar': typeof AdminCalendarRoute
   '/admin/consulting': typeof AdminConsultingRoute
   '/admin/diagnostics': typeof AdminDiagnosticsRoute
   '/guest/applications': typeof GuestApplicationsRoute
@@ -397,7 +415,9 @@ export interface FileRouteTypes {
     | '/startup'
     | '/support'
     | '/terms'
+    | '/admin/analysis'
     | '/admin/applications'
+    | '/admin/calendar'
     | '/admin/consulting'
     | '/admin/diagnostics'
     | '/guest/applications'
@@ -437,7 +457,9 @@ export interface FileRouteTypes {
     | '/startup'
     | '/support'
     | '/terms'
+    | '/admin/analysis'
     | '/admin/applications'
+    | '/admin/calendar'
     | '/admin/consulting'
     | '/admin/diagnostics'
     | '/guest/applications'
@@ -478,7 +500,9 @@ export interface FileRouteTypes {
     | '/startup'
     | '/support'
     | '/terms'
+    | '/admin/analysis'
     | '/admin/applications'
+    | '/admin/calendar'
     | '/admin/consulting'
     | '/admin/diagnostics'
     | '/guest/applications'
@@ -520,7 +544,9 @@ export interface RootRouteChildren {
   StartupRoute: typeof StartupRoute
   SupportRoute: typeof SupportRoute
   TermsRoute: typeof TermsRoute
+  AdminAnalysisRoute: typeof AdminAnalysisRoute
   AdminApplicationsRoute: typeof AdminApplicationsRoute
+  AdminCalendarRoute: typeof AdminCalendarRoute
   AdminConsultingRoute: typeof AdminConsultingRoute
   AdminDiagnosticsRoute: typeof AdminDiagnosticsRoute
   AdminApplicationsIdRoute: typeof AdminApplicationsIdRoute
@@ -711,11 +737,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/analysis': {
+      id: '/admin/analysis'
+      path: '/admin/analysis'
+      fullPath: '/admin/analysis'
+      preLoaderRoute: typeof AdminAnalysisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/applications': {
       id: '/admin/applications'
       path: '/admin/applications'
       fullPath: '/admin/applications'
       preLoaderRoute: typeof AdminApplicationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/calendar': {
+      id: '/admin/calendar'
+      path: '/admin/calendar'
+      fullPath: '/admin/calendar'
+      preLoaderRoute: typeof AdminCalendarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/consulting': {
@@ -856,7 +896,9 @@ const rootRouteChildren: RootRouteChildren = {
   StartupRoute: StartupRoute,
   SupportRoute: SupportRoute,
   TermsRoute: TermsRoute,
+  AdminAnalysisRoute: AdminAnalysisRoute,
   AdminApplicationsRoute: AdminApplicationsRoute,
+  AdminCalendarRoute: AdminCalendarRoute,
   AdminConsultingRoute: AdminConsultingRoute,
   AdminDiagnosticsRoute: AdminDiagnosticsRoute,
   AdminApplicationsIdRoute: AdminApplicationsIdRoute,

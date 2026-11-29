@@ -1,4 +1,5 @@
 import { ReportDownloads } from "@/components/report-downloads";
+import { ClientAiPanel } from "@/components/client-ai";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -151,11 +152,12 @@ export function ClientReportEditor({
   return (
     <section className={`panel mt-5 space-y-5 p-5 ${big}`} aria-label="분석 의견과 리포트">
       <div>
-        <h2 className="text-[22px] font-bold">분야별 AI 분석 의견</h2>
+        <h2 className="text-[22px] font-bold">분야별 분석 의견</h2>
         <p className="mt-1 text-muted-foreground">
           현재 화면의 계산 결과로 만든 초안입니다. 내용을 직접 고친 뒤 저장할 수 있습니다.
         </p>
       </div>
+      <ClientAiPanel key={`${applicationId}-${active.label}`} applicationId={applicationId} area={active.label} onApply={editOpinion} />
       <label className="block space-y-2">
         <span className="font-bold">{active.label} 분석 의견</span>
         <textarea

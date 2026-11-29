@@ -41,7 +41,7 @@ export const saveConsultation = createServerFn({ method: "POST" })
       id: z.string().uuid(),
       role: z.enum(["user", "assistant"]),
       text: z.string().min(1),
-      topic: z.enum(["startup", "business"]),
+      topic: z.enum(["startup", "business", "customer"]),
     }),
   )
   .handler(async ({ context, data }) => {

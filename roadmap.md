@@ -1,5 +1,12 @@
 # Tasks
 
+## 메뉴·업체 AI 분석·운영 일정
+- [ ] 고객 메뉴에 컨설팅 신청·강의 신청·사장님 AI 비서를 복원하고 운영자 AI 입구를 업체 분석으로 분리.
+- [ ] 선택 업체의 서버 계산 요약 기반 AI 초안·질문과 검토 후 기존 보고서 반영.
+- [ ] 자료 마감·피드백 약속·상담 일정의 운영자 캘린더와 검증된 신청 조회 표시.
+- [ ] 접수 문자 알림 연결 (문자로 선택됨; 발송 서비스 연결과 승인된 발신번호 필요).
+- [ ] 운영자 실제 저장·재조회·AI 및 고객/게스트 접근 경계·PC/모바일 검증.
+
 ## Readability and customer consent
 - [x] Align shared reading and control line spacing without changing page structures.
 - [x] Remove representative wording and add separate required privacy / optional Kakao marketing consent with private saved records.

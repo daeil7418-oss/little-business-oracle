@@ -63,6 +63,8 @@ import { ApplicationsList, ConsultingApply, LectureApply } from "./application-f
 import { ApplicationStatusLookup } from "./application-status";
 import { ClientDetailHeader, ClientPicker } from "./client-views";
 import { ClientReportEditor } from "./client-report-editor";
+import { ClientAiAnalysis } from "./client-ai";
+import { ConsultationCalendar } from "./consultation-schedule";
 import type { AnalysisView } from "@/lib/clients";
 import { normalizeInventory, latestInventory, type InventoryRow } from "@/lib/business";
 
@@ -81,6 +83,8 @@ type View =
   | "clientDetail"
   | "lecturesApply"
   | "applications"
+  | "clientAI"
+  | "calendar"
   | "consulting";
 const placeholderViews: string[] = ["lectures", "consulting"];
 const formViews: string[] = [
@@ -88,8 +92,10 @@ const formViews: string[] = [
   "applicationStatus",
   "lecturesApply",
   "applications",
+  "clientAI",
+  "calendar",
 ];
-const clientViews: string[] = ["dashboard", "sales", "inventory", "profit", "operations", "clientDetail"];
+const clientViews: string[] = ["dashboard", "sales", "inventory", "profit", "operations", "clientDetail", "clientAI"];
 const adminNav = [
   {
     view: "applications",
@@ -98,7 +104,7 @@ const adminNav = [
     icon: ClipboardList,
   },
 ] as const;
-type MenuItem = { view: string; path: "/admin/diagnostics" | "/admin/applications" | "/admin/consulting" | "/dashboard" | "/sales" | "/inventory" | "/profit" | "/operations"; label: string; icon: typeof Sparkles };
+type MenuItem = { view: string; path: "/admin/analysis" | "/admin/calendar" | "/admin/diagnostics" | "/admin/applications" | "/admin/consulting" | "/dashboard" | "/sales" | "/inventory" | "/profit" | "/operations"; label: string; icon: typeof Sparkles };
 const OPERATOR_MENU: { label: string; items: MenuItem[] }[] = [
   {
     label: "신청 관리",
@@ -106,12 +112,14 @@ const OPERATOR_MENU: { label: string; items: MenuItem[] }[] = [
       { view: "diagnostics", path: "/admin/diagnostics", label: "창업 진단 관리", icon: SearchCheck },
       { view: "applications", path: "/admin/applications", label: "컨설팅 신청 목록", icon: ClipboardList },
       { view: "consulting", path: "/admin/consulting", label: "컨설팅 운영 현황", icon: ClipboardList },
+      { view: "calendar", path: "/admin/calendar", label: "상담·피드백 캘린더", icon: CalendarDays },
     ],
   },
   {
     label: "업체 분석",
     items: [
       { view: "dashboard", path: "/dashboard", label: "대시보드", icon: ChartNoAxesCombined },
+      { view: "clientAI", path: "/admin/analysis", label: "업체 AI 분석", icon: Sparkles },
       { view: "sales", path: "/sales", label: "매출 분석", icon: TrendingUp },
       { view: "inventory", path: "/inventory", label: "재고 관리", icon: Package },
       { view: "profit", path: "/profit", label: "수익성 분석", icon: Wallet },
@@ -120,6 +128,9 @@ const OPERATOR_MENU: { label: string; items: MenuItem[] }[] = [
   },
 ];
 const MEMBER_SIDEBAR = [
+  { view: "assistant", path: "/assistant", label: "사장님 AI 비서", icon: Sparkles },
+  { view: "consultingApply", path: "/consulting-apply", label: "컨설팅 신청", icon: ClipboardList },
+  { view: "lecturesApply", path: "/lectures-apply", label: "강의 신청", icon: Rocket },
   { view: "startup", path: "/startup", label: "창업·경영 상담", icon: Rocket },
   { view: "support", path: "/support", label: "지원사업 찾기", icon: HandCoins },
 ] as const;
@@ -321,7 +332,7 @@ export function BusinessApp({
     return [...map.values()].sort((a, b) => b.amount - a.amount);
   }, [selected]);
   const title =
-    (view === "assistant" ? "AI 경영비서" : undefined) ??
+    (view === "assistant" ? "사장님 AI 비서" : undefined) ??
     [...OPERATOR_MENU.flatMap((g) => g.items), ...MEMBER_SIDEBAR].find((n) => n.view === view)?.label ??
     [...nav, ...adminNav].find((n) => n.view === view)?.label ??
     (view === "startup"
@@ -612,13 +623,6 @@ export function BusinessApp({
         </Link>
         {isAdmin ? (
           <>
-            <nav>
-              <Link to="/assistant" className={`nav-item ${view === "assistant" ? "active" : ""}`} onClick={() => setMobile(false)}>
-                <Sparkles />
-                AI 경영비서
-                <span className="badge">AI</span>
-              </Link>
-            </nav>
             {OPERATOR_MENU.map((group) => (
               <div key={group.label}>
                 <div className="nav-label mt-5">{group.label}</div>
@@ -654,16 +658,16 @@ export function BusinessApp({
               <span className="text-primary">
                 <Sparkles size={16} />
               </span>
-              <strong>혼자 고민하지 마세요</strong>
+              <strong>업체 분석을 함께 검토해요</strong>
             </div>
             <p>
-              작은 질문부터 중요한 결정까지
+              업체별 자료를 확인하고
               <br />
-              AI 경영비서와 함께하세요.
+              분석 의견을 검토하세요.
             </p>
             <Button variant="outline" className="w-full text-xs" asChild>
-              <Link to="/assistant">
-                경영비서에게 물어보기 <ArrowUpRight />
+              <Link to="/admin/analysis">
+                업체 AI 분석 열기 <ArrowUpRight />
               </Link>
             </Button>
           </div>}
@@ -741,7 +745,7 @@ export function BusinessApp({
               </Button>
             </div>
           )}
-          {view !== "dashboard" && !loading && user && !sales.length && (
+          {clientViews.includes(view) && !["dashboard", "clientAI"].includes(view) && !loading && user && !sales.length && (
             <div className="storage-banner">
               저장된 매출이 없습니다. 매출 파일을 업로드해 주세요.
             </div>
@@ -753,7 +757,7 @@ export function BusinessApp({
                 {view === "dashboard"
                   ? "선택한 업체의 자료와 경영 상태를 확인하세요."
                   : view === "assistant"
-                    ? "매일 저장되는 오늘의 브리핑과 데이터 기반 상담"
+                    ? "창업과 가게 운영의 고민을 편하게 남겨 주세요."
                     : view === "startup"
                       ? "실제 창업 질문을 입력하고 준비 순서를 확인해 보세요."
                       : view === "support"
@@ -791,7 +795,7 @@ export function BusinessApp({
                 </>
               ) : (
                 <Button variant="outline" asChild>
-                  <Link to="/assistant">
+                  <Link to={isOperator ? "/admin/analysis" : "/assistant"}>
                     <Sparkles />
                     AI에게 물어보기
                   </Link>
@@ -807,13 +811,17 @@ export function BusinessApp({
             <LectureApply />
           ) : view === "applications" ? (
             <ApplicationsList />
+          ) : view === "clientAI" ? (
+            <ClientAiAnalysis />
+          ) : view === "calendar" ? (
+            <ConsultationCalendar />
           ) : placeholderViews.includes(view) ? (
             <div className="storage-banner">준비 중입니다. 곧 이 화면에서 이용하실 수 있어요.</div>
           ) : view === "support" ? (
             <SupportPrograms />
           ) : ["assistant", "startup"].includes(view) ? (
             <ConsultationChat
-              topic={view === "startup" ? "startup" : "business"}
+              topic={view === "startup" ? "startup" : "customer"}
               onLogin={() => navigate({ to: "/auth" })}
             />
           ) : (
@@ -831,7 +839,7 @@ export function BusinessApp({
                 />
               )}
               {view === "dashboard" && isOperator && (
-                <DailyBriefing onAsk={() => navigate({ to: "/assistant" })} />
+                <DailyBriefing onAsk={() => navigate({ to: "/admin/analysis" })} />
               )}
               {view === "dashboard" && (
                 <div className="mb-6 space-y-3">
@@ -1104,7 +1112,7 @@ export function BusinessApp({
                       <div className="panel-header">
                         <h2>고객 문의</h2>
                         <Button variant="outline" size="sm" asChild>
-                          <Link to="/assistant">
+                          <Link to="/admin/analysis">
                             답변 초안 작성 <MessageSquare />
                           </Link>
                         </Button>
@@ -1143,11 +1151,11 @@ export function BusinessApp({
             <span>더 위드 : 사장님나침반 · 작은 사업의 든든한 파트너</span>
           </footer>
         </main>
-        {!["assistant", "startup", "support"].includes(view) && (
+        {!["assistant", "startup", "support", "clientAI", "calendar"].includes(view) && (
           <Button className="floating-ai" asChild>
-            <Link to="/assistant">
+            <Link to={isOperator ? "/admin/analysis" : "/assistant"}>
               <Sparkles />
-              AI 경영비서에게 질문하기
+              {isOperator ? "업체 AI 분석" : "사장님 AI 비서"}
             </Link>
           </Button>
         )}

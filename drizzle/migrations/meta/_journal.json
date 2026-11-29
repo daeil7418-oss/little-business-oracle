@@ -134,6 +134,13 @@
       "when": 1795850427369,
       "tag": "0018_customer_consent_records",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1795961245628,
+      "tag": "0019_consultation_schedule",
+      "breakpoints": true
     }
   ]
 }

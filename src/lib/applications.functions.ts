@@ -3,6 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertOperator } from "@/lib/operator-check.server-safe";
 import { z } from "zod";
 import { createConsentRecord } from "@/lib/customer-consent";
+import { publicAppointments } from "@/lib/consultation-schedule";
 import {
   applicationSchema,
   attachmentSchema,
@@ -93,7 +94,7 @@ export const lookupApplication = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row } = await supabaseAdmin
       .from("applications")
-      .select("status,material_request_message,rejection_reason,phone")
+      .select("status,material_request_message,rejection_reason,phone,consultation_schedule")
       .eq("kind", "consulting")
       .eq("application_number", normalizeApplicationNumber(data.applicationNumber))
       .maybeSingle();
@@ -107,6 +108,7 @@ export const lookupApplication = createServerFn({ method: "POST" })
       status: z.enum(STATUSES).parse(row.status),
       requestMessage: row.material_request_message,
       rejectionReason: row.rejection_reason,
+      appointments: publicAppointments(row.consultation_schedule),
     };
   });
 

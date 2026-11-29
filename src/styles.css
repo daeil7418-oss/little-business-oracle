@@ -2357,3 +2357,10 @@ body :is(button, [data-slot="button"], .nav-item, input, select) {
   .home-navigation { display: none; }
   .home-menu-toggle { display: inline-flex; margin-left: auto; }
 }
+
+/* Extended customer navigation wraps rather than squeezing tablet labels. */
+@media (min-width: 769px) {
+  .home-header-inner { flex-wrap: wrap; gap: 12px; padding-block: 16px; }
+  .home-navigation, .home-navigation.open { width: 100%; flex-wrap: wrap; gap: 12px 20px; margin-left: 0; }
+  .home-navigation a { font-size: 17px; }
+}

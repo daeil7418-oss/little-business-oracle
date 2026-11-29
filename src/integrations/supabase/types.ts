@@ -84,6 +84,7 @@ export type Database = {
           concern: string
           consent: boolean
           consent_record: Json | null
+          consultation_schedule: Json
           created_at: string
           id: string
           industry: string
@@ -107,6 +108,7 @@ export type Database = {
           concern?: string
           consent?: boolean
           consent_record?: Json | null
+          consultation_schedule?: Json
           created_at?: string
           id?: string
           industry?: string
@@ -130,6 +132,7 @@ export type Database = {
           concern?: string
           consent?: boolean
           consent_record?: Json | null
+          consultation_schedule?: Json
           created_at?: string
           id?: string
           industry?: string

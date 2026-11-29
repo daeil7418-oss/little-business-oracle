@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, Search } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { FilePicker } from "@/components/file-picker";
+import { appointmentDisplay } from "@/lib/consultation-schedule";
 import {
   createApplicantUploadUrls,
   lookupApplication,
@@ -16,7 +17,7 @@ const btn = "min-h-14 rounded-xl px-6 text-[18px] font-bold disabled:opacity-40"
 const primaryBtn = `${btn} bg-primary text-primary-foreground`;
 const warmBtn = `${btn} bg-warm text-warm-foreground`;
 const inputCls = "w-full min-h-14 rounded-xl border-2 border-border bg-card px-4 text-[18px]";
-type Result = { consultationStatus?: string; status: Status; requestMessage: string; rejectionReason: string };
+type Result = { appointments?: { label: string; at: string; done: boolean }[]; consultationStatus?: string; status: Status; requestMessage: string; rejectionReason: string };
 
 export function ApplicationStatusLookup() {
   const lookup = useServerFn(lookupApplication);
@@ -139,6 +140,7 @@ export function ApplicationStatusLookup() {
               ? result.requestMessage || STATUS_MESSAGES[result.status]
               : STATUS_MESSAGES[result.status]}
           </h2>
+          {Boolean(result.appointments?.length) && <section className="mt-5 border-y border-border py-4" aria-label="약속 일정"><h3 className="font-bold">담당자와 정한 약속</h3><ul className="mt-2 space-y-2">{result.appointments?.map(item => <li key={item.label}><b>{item.label}</b>: {appointmentDisplay(item.at)}{item.done ? " · 완료" : ""}</li>)}</ul></section>}
           {result.status === "거부" && (
             <p className="mt-4 rounded-xl bg-secondary p-4">
               <b>거부 사유:</b> {result.rejectionReason}

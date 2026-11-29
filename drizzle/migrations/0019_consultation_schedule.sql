@@ -1,0 +1,2 @@
+ALTER TABLE public.applications ADD COLUMN consultation_schedule jsonb NOT NULL DEFAULT '{}'::jsonb;
+COMMENT ON COLUMN public.applications.consultation_schedule IS 'Operator-managed material, feedback and consultation appointments; public lookup returns verified appointment fields only, never internal note.';

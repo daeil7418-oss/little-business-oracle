@@ -32,7 +32,7 @@ export function ConsultationChat({
   topic,
   onLogin,
 }: {
-  topic: "startup" | "business";
+  topic: "startup" | "business" | "customer";
   onLogin: () => void;
 }) {
   const { user, isOperator } = useBusinessState();
@@ -134,7 +134,7 @@ export function ConsultationChat({
         body: JSON.stringify({
           question,
           topic,
-          history: (query.data ?? [])
+          history: (query.data ?? []).filter(row => row.topic === topic)
             .slice(-8)
             .map((m) => ({ role: m.role, text: m.parts.map((p) => p.text).join("") })),
         }),
@@ -222,7 +222,7 @@ export function ConsultationChat({
           "디지털 도구가 익숙하지 않은 자영업자에게 홍보 서비스를 어떻게 설명할까요?",
           "창업 지원사업을 비교할 때 어떤 자격 조건을 먼저 확인할까요?",
         ]
-      : ["이번 주 뭘 준비할까?", "지난달과 비교해줘", "비 온 날 매출은?"];
+      : topic === "customer" ? ["매출은 늘었는데 남는 돈이 적어요. 무엇을 확인할까요?", "재고가 남아 고민이에요. 어디서부터 정리할까요?", "처음 가게를 열기 전에 무엇을 준비할까요?"] : ["이번 주 뭘 준비할까?", "지난달과 비교해줘", "비 온 날 매출은?"];
   return (
     <div className="chat-layout">
       <div className="chat-intro">
@@ -293,7 +293,7 @@ export function ConsultationChat({
       )}
       <Conversation className="consultation-transcript">
         <ConversationContent>
-          {[...(query.data ?? []), ...draft].map((m) => (
+          {[...(query.data ?? []).filter(row => row.topic === topic), ...draft].map((m) => (
             <Message key={m.id} from={m.role}>
               <MessageContent
                 className={m.role === "user" ? "consultation-user" : "consultation-answer"}
