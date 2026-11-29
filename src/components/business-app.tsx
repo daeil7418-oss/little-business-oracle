@@ -675,21 +675,23 @@ export function BusinessApp({
             <CircleHelp />
             도움말
           </Button>
-          <div className="account">
-            <div className="avatar">{isAdmin ? "관" : "사"}</div>
-            <div>
-              <strong>{isAdmin ? "컨설팅 운영자" : "사장님"}</strong>
-              <small>{isAdmin ? "고객 신청 · 업체 분석 관리" : "상담 · 강의 신청"}</small>
+          {!isAdmin && (
+            <div className="account">
+              <div className="avatar">사</div>
+              <div>
+                <strong>사장님</strong>
+                <small>상담 · 강의 신청</small>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="가게 정보"
+                onClick={() => setModal("store")}
+              >
+                <ChevronDown size={14} />
+              </Button>
             </div>
-            {!isAdmin && <Button
-              variant="ghost"
-              size="icon"
-              aria-label="가게 정보"
-              onClick={() => setModal("store")}
-            >
-              <ChevronDown size={14} />
-            </Button>}
-          </div>
+          )}
         </div>
       </aside>
       <div className="main-shell">
