@@ -12,6 +12,7 @@ import { serviceProductsQuery } from "@/lib/service-products-query";
 const ops = [
   { title: "경기·수도권 고객", text: "직접 만나 상담하고, 점포와 상권을 현장에서 함께 살펴봅니다." },
   { title: "전국 고객", text: "전화나 온라인 화상으로 상담하고, 분석 결과를 보고서로 전해 드립니다." },
+  { title: "상담 후 결과 전달", text: "확인된 숫자와 바로 할 수 있는 실행 과제를 정리한 리포트로 전해 드립니다." },
 ];
 
 export const Route = createFileRoute("/services")({
@@ -37,7 +38,6 @@ function Services() {
       <h1 className="site-page-title">창업의 시작부터 경영의 성장까지,<br />더 위드가 함께합니다.</h1>
       <p className="site-lead">일반적인 창업 정보가 아니라, 사장님의 창업 목적·자금·아이템·지역을 먼저 파악해 맞춤 분석과 구체적인 실행 계획을 드립니다.</p>
       <PageContextImage src={serviceImage.url} alt="사업 상황에 맞춰 자료와 계획을 함께 검토하는 상담 안내 이미지" />
-      <div className="home-service-grid">{ops.map((o) => <article key={o.title} className="home-service-card"><h3>{o.title}</h3><p>{o.text}</p></article>)}</div>
     </div></section>
     <section className="home-section site-alt"><div className="home-container">
       <div className="home-section-heading"><div><p className="home-eyebrow">핵심 서비스</p><h2>어떤 것을 도와드리나요?</h2></div></div>
@@ -48,6 +48,10 @@ function Services() {
       </div>
     </div></section>
     <section className="home-section"><div className="home-container">
+      <div className="home-section-heading"><div><p className="home-eyebrow">상담 방식</p><h2>어떻게 만나 뵙나요?</h2></div></div>
+      <div className="home-service-grid">{ops.map((o) => <article key={o.title} className="home-service-card"><h3>{o.title}</h3><p>{o.text}</p></article>)}</div>
+    </div></section>
+    <section className="home-section site-alt"><div className="home-container">
       <div className="home-section-heading"><div><p className="home-eyebrow">서비스 상품</p><h2>단계별 서비스 상품</h2></div></div>
       <ProductGrid products={products.data.products} error={products.data.error} onRetry={() => void products.refetch()} />
       <div className="site-button-row"><Button variant="consultation" size="lg" asChild><Link to="/diagnosis">무료 창업 기초 진단 시작하기 <ArrowRight /></Link></Button><Button variant="outline" size="lg" asChild><Link to="/pricing">서비스 비용 확인하기</Link></Button><Button variant="outline" size="lg" asChild><Link to="/analysis-example">분석 결과 예시 보기</Link></Button></div>
