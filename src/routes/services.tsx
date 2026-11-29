@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
-import { ConsultationScope, ProductGrid, ProposedPricing } from "@/components/homepage";
+import { ProductGrid } from "@/components/homepage";
 import { ComparisonSection } from "@/components/homepage-additions";
 import { PageContextImage } from "@/components/page-context-image";
 import serviceImage from "@/assets/tailored-business-consultation.png.asset.json";
@@ -49,11 +49,9 @@ function Services() {
       </div>
     </div></section>
     <section className="home-section"><div className="home-container">
-      <div className="home-section-heading"><div><p className="home-eyebrow">서비스 상품</p><h2>상황에 맞게 고르세요.</h2></div></div>
-      <ConsultationScope />
-      <ProposedPricing />
+      <div className="home-section-heading"><div><p className="home-eyebrow">서비스 상품</p><h2>단계별 서비스 상품</h2></div></div>
       <ProductGrid products={products.data.products} error={products.data.error} onRetry={() => void products.refetch()} />
-      <div className="site-button-row"><Button variant="consultation" size="lg" asChild><Link to="/diagnosis">무료 창업 기초 진단 시작하기 <ArrowRight /></Link></Button><Button variant="outline" size="lg" asChild><Link to="/analysis-example">분석 결과 예시 보기</Link></Button></div>
+      <div className="site-button-row"><Button variant="consultation" size="lg" asChild><Link to="/diagnosis">무료 창업 기초 진단 시작하기 <ArrowRight /></Link></Button><Button variant="outline" size="lg" asChild><Link to="/pricing">서비스 비용 확인하기</Link></Button><Button variant="outline" size="lg" asChild><Link to="/analysis-example">분석 결과 예시 보기</Link></Button></div>
     </div></section>
     <ComparisonSection />
   </SiteShell>;
