@@ -381,7 +381,7 @@ export function ClientDetailHeader({
         <ConsentRecord value={r.consent_record} />
       </section>
       {r.status === "승인 대기" && <ApplicationReview id={r.id} />}
-      <ScheduleEditor key={`${r.id}-${JSON.stringify(r.consultation_schedule)}`} applicationId={r.id} value={r.consultation_schedule} />
+      <ScheduleEditor key={r.id} applicationId={r.id} value={r.consultation_schedule} />
       {r.status === "자료 요청" && (
         <p className="rounded-xl bg-secondary p-4 font-semibold">
           신청자에게 보여 주는 메시지: {r.material_request_message}

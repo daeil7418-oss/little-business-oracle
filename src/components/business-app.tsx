@@ -758,6 +758,10 @@ export function BusinessApp({
                   ? "선택한 업체의 자료와 경영 상태를 확인하세요."
                   : view === "assistant"
                     ? "창업과 가게 운영의 고민을 편하게 남겨 주세요."
+                    : view === "clientAI"
+                      ? "선택 업체의 고민과 자료를 검토하고 분석 의견을 정리하세요."
+                    : view === "calendar"
+                      ? "자료 마감과 피드백 약속, 상담 일정을 확인하세요."
                     : view === "startup"
                       ? "실제 창업 질문을 입력하고 준비 순서를 확인해 보세요."
                       : view === "support"
@@ -793,14 +797,14 @@ export function BusinessApp({
                     리포트 다운로드
                   </Button>
                 </>
-              ) : (
+              ) : view !== "clientAI" && view !== "calendar" ? (
                 <Button variant="outline" asChild>
                   <Link to={isOperator ? "/admin/analysis" : "/assistant"}>
                     <Sparkles />
                     AI에게 물어보기
                   </Link>
                 </Button>
-              )}
+              ) : null}
             </div>
           </div>
           {view === "consultingApply" ? (
@@ -1324,6 +1328,7 @@ export function BusinessApp({
       {modal === "notifications" && (
         <Modal title="알림" onClose={() => setModal(null)}>
           <div className="notification-list">
+            {isOperator && <p className="mb-4">접수 문자 알림은 아직 연결되지 않았습니다. 신청 접수는 신청 목록에서 확인해 주세요.</p>}
             {demo ? (
               <>
                 <p>

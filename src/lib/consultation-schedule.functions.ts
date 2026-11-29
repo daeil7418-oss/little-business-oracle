@@ -9,8 +9,13 @@ export const saveConsultationSchedule = createServerFn({ method: "POST" })
   .inputValidator(z.object({ applicationId: z.string().uuid(), schedule: scheduleSchema }))
   .handler(async ({ context, data }) => {
     await assertOperator(context.supabase, context.userId);
-    const { data: row, error } = await context.supabase.from("applications")
-      .update({ consultation_schedule: data.schedule }).eq("id", data.applicationId).eq("kind", "consulting").select("id").maybeSingle();
+    const { data: row, error } = await context.supabase
+      .from("applications")
+      .update({ consultation_schedule: data.schedule })
+      .eq("id", data.applicationId)
+      .eq("kind", "consulting")
+      .select("id")
+      .maybeSingle();
     if (error || !row) throw new Error("일정을 저장하지 못했습니다.");
     return { ok: true };
   });

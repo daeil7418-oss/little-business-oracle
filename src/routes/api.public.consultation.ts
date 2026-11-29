@@ -4,6 +4,7 @@ import { ASSISTANT_INSTRUCTIONS, GENERAL_INSTRUCTIONS } from "@/lib/assistant-po
 import { redactPersonalInfo } from "@/lib/privacy";
 import { isOperator } from "@/lib/operator-check.server-safe";
 import { calculateDailyStartupCustomers } from "@/lib/startup-calculations";
+import { canUseBusinessContext } from "@/lib/consultation-context";
 
 export const Route = createFileRoute("/api/public/consultation")({
   server: {
@@ -41,7 +42,7 @@ export const Route = createFileRoute("/api/public/consultation")({
           .safeParse(await request.json().catch(() => null));
         if (!parsed.success) return new Response("질문 형식을 확인해 주세요.", { status: 400 });
         const { buildAssistantContext } = await import("@/lib/assistant-context.server");
-        const operator = parsed.data.topic === "business" && await isOperator(client as never, user.user.id);
+        const operator = canUseBusinessContext(parsed.data.topic, parsed.data.topic === "business" && await isOperator(client as never, user.user.id));
         let summary: unknown = null;
         if (operator) try {
           summary = await buildAssistantContext(client, user.user.id, process.env["DATA_GO_KEY"]);
